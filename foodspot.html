@@ -947,6 +947,8 @@
   .sync-line .sl-go { border:none; background:#111; color:#fff; border-radius:100px; padding:6px 12px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; }
   .sync-line .sl-x { border:none; background:none; color:#aeaeb2; font-size:13px; padding:4px 6px; cursor:pointer; }
   html.dark .sync-line { background:#1c1c1e; color:#aeaeb2; } html.dark .sync-line .sl-go { background:#f2f2f7; color:#111; }
+  body.track-lift .diet-only { display:none !important; }
+  .track-hint { margin:8px 24px 0; font-size:12.5px; color:#8e8e93; text-align:center; } .track-hint button { border:none; background:#111; color:#fff; border-radius:100px; padding:5px 12px; margin-left:6px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; } html.dark .track-hint button { background:#f2f2f7; color:#111; }
   .rou-btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; } .rou-btns .mini-btn { margin:0; width:100%; }
   .sync-files { margin:6px 28px 0; font-size:12px; color:#8e8e93; } .sync-files summary { cursor:pointer; } .sync-files .sync-actions { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
   .sync-files button { border:none; border-radius:10px; padding:8px 12px; font-size:12px; font-weight:700; cursor:pointer; background:#f2f2f7; color:#111; } html.dark .sync-files button { background:#2c2c2e; color:#f2f2f7; }
@@ -1078,7 +1080,7 @@
 <div id="viewTrend" class="hidden">
   <section>
     <div class="stat-row" style="display:grid;grid-template-columns:1fr 1fr;">
-      <div class="stat"><div class="v" id="stAvgKcal">–</div><div class="l">7일 평균 kcal</div></div>
+      <div class="stat diet-only"><div class="v" id="stAvgKcal">–</div><div class="l">7일 평균 kcal</div></div>
       <div class="stat"><div class="v" id="stAvgP">–</div><div class="l">7일 평균 단백질</div></div>
       <div class="stat"><div class="v" id="stWChange">–</div><div class="l">14일 체중</div></div>
       <div class="stat"><div class="v" id="stBfChange">–</div><div class="l">14일 체지방</div></div>
@@ -1093,7 +1095,7 @@
       <h4>체지방률 <span id="bfNow" style="float:right;font-weight:800;color:#ff9f0a;"></span></h4><div class="sub">위 기간과 같아요</div>
       <div id="bfChart"></div>
     </div>
-    <div class="chart-card">
+    <div class="chart-card diet-only">
       <h4>칼로리</h4><div class="sub">최근 7일 · 선 = 목표</div>
       <div id="kcalChart"></div>
     </div>
@@ -1142,7 +1144,7 @@
 </div>
 
 <nav>
-  <button class="tab on" id="tabHome" onclick="showView('home')"><span class="ico"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span>식단</button>
+  <button class="tab on" id="tabHome" onclick="showView('home')"><span class="ico"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span><span id="tabHomeLbl">식단</span></button>
   <button class="fab" onclick="openSheet()" aria-label="식단 기록 추가"><svg class="i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
   <button class="tab" id="tabTrend" onclick="showView('trend')"><span class="ico"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>추이</button>
 </nav>
@@ -1239,6 +1241,13 @@
   <div class="grabber"></div>
   <button class="sheet-x" onclick="closeSheet()" aria-label="닫기">✕</button>
   <h3 id="settingsTitle">내 목표 설정</h3>
+
+  <div class="flabel">기록할 것</div>
+  <div class="seg" id="segTrack">
+    <button data-v="both" onclick="setTrackMode('both')">식단+운동</button>
+    <button data-v="lift" onclick="setTrackMode('lift')">운동만</button>
+    <button data-v="diet" onclick="setTrackMode('diet')">식단만</button>
+  </div>
 
   <div class="flabel">화면</div>
   <div class="seg" id="segTheme">
@@ -5254,7 +5263,7 @@ function tryAddQuery(){
   }catch(_){}
 }
 /* ============ 운동 — 탑세트 + 백오프만. 범용 세트 입력기 아님 ============ */
-let homeMode = 'diet';
+let homeMode = (S.trackMode==='lift') ? 'lift' : (S.trackMode==='diet') ? 'diet' : (S.lastHome==='lift' ? 'lift' : 'diet');
 const WK = {
   ex: '3cho:workout:exercises',
   log: '3cho:workout:log',
@@ -5661,7 +5670,10 @@ const WK_PRESETS = [
 ];
 
 function setHomeMode(v){
+  if(S.trackMode==='lift') v = 'lift'; else if(S.trackMode==='diet') v = 'diet';
   homeMode = v==='lift' ? 'lift' : 'diet';
+  if(S.lastHome !== homeMode){ S.lastHome = homeMode; try{ localStorage.setItem('foodspot', JSON.stringify(S)); }catch(_){} }
+  if(typeof applyTrackMode==='function') applyTrackMode();
   setSegOnly('homeMode', homeMode);
   const lift = homeMode==='lift';
   const d = document.getElementById('dietChrome');
@@ -8312,6 +8324,28 @@ function cyclePlanHtml(){
       if(c2) c2.style.display = (has && j && j.textContent.trim() && !/^판정하려면/.test(j.textContent.trim())) ? '' : 'none';
     }catch(_){} return r; };
 })();
+/* 기록할 것: 식단+운동 / 운동만 / 식단만 */
+function applyTrackMode(){
+  const t = S.trackMode || 'both';
+  document.body.classList.toggle('track-lift', t==='lift');
+  document.body.classList.toggle('track-diet', t==='diet');
+  const seg = document.getElementById('homeMode'); if(seg) seg.style.display = t==='both' ? '' : 'none';
+  const lbl = document.getElementById('tabHomeLbl'); if(lbl) lbl.textContent = t==='lift' ? '운동' : t==='diet' ? '식단' : '기록';
+  const fab = document.querySelector('.fab'); if(fab && t==='lift') fab.setAttribute('aria-label','종목 추가');
+  if(typeof setSegOnly==='function') setSegOnly('segTrack', t);
+  const h = document.getElementById('trackHint');
+  if(h){ const fresh = !S.trackMode && !Object.values(S.meals||{}).flat().length && homeMode==='diet'; h.style.display = fresh ? '' : 'none'; }
+}
+function setTrackMode(v){
+  S.trackMode = v; save();
+  setHomeMode(v==='diet' ? 'diet' : v==='lift' ? 'lift' : homeMode);
+  applyTrackMode(); render();
+  toast(v==='lift' ? '운동만 기록해요 · 설정에서 바꿀 수 있어요' : v==='diet' ? '식단만 기록해요' : '식단과 운동 둘 다 기록해요');
+}
+(function(){ const seg = document.getElementById('homeMode'); if(seg && !document.getElementById('trackHint')){
+  const d = document.createElement('div'); d.id = 'trackHint'; d.className = 'track-hint';
+  d.innerHTML = '운동만 기록하시나요? <button type="button" onclick="setTrackMode(\'lift\')">운동만 쓰기</button>';
+  seg.insertAdjacentElement('afterend', d); } applyTrackMode(); })();
 try{ render(); renderWork(); }catch(_){}
 </script>
 </body>
