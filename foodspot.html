@@ -1008,6 +1008,15 @@
   html.dark .maker-sub { color:#6ee39a; }
   html.dark .maker-msg, html.dark .maker-log summary, html.dark .maker-log ul { color:#d1d1d6; }
   html.dark .maker-av, html.dark .maker-btn, html.dark .more-share { background:#f2f2f7; color:#000; }
+  .maker-h { font-size:12px; font-weight:800; color:#2f7a47; margin:14px 0 6px; }
+  .maker-pts { margin:0; padding-left:18px; font-size:13.5px; line-height:1.7; color:#3a3a3c; }
+  .maker-pts b { color:#111; }
+  .maker-btns { display:flex; flex-direction:column; gap:8px; margin-top:16px; }
+  .maker-btn.ghost { background:#fff; color:#111; border:1.5px solid #d1d1d6; }
+  html.dark .maker-h { color:#6ee39a; }
+  html.dark .maker-pts { color:#d1d1d6; }
+  html.dark .maker-pts b { color:#fff; }
+  html.dark .maker-btn.ghost { background:transparent; color:#f2f2f7; border-color:#48484a; }
   @media (min-width: 900px) { .more-wrap { max-width:640px; margin:0 auto; } }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -1192,8 +1201,27 @@
           <div class="maker-sub">혼자 만들고, 혼자 고칩니다</div>
         </div>
       </div>
-      <p class="maker-msg">헬스장에서 일하면서 3초식단을 혼자 만들고 있어요. 저도 이 앱으로 운동을 기록합니다. 불편한 점이나 있었으면 하는 기능을 보내주시면, 제가 직접 읽고 직접 고칩니다.</p>
-      <a class="maker-btn" href="https://ig.me/m/fit.translator" target="_blank" rel="noopener">의견 보내기 · 인스타 DM</a>
+      <p class="maker-msg">헬스장에서 일하면서 3초식단을 혼자 만들고 있어요. 저도 이 앱으로 운동을 기록합니다. 보내주시는 의견은 제가 직접 읽고 직접 고칩니다.</p>
+
+      <div class="maker-h">믿고 써도 되는 이유</div>
+      <ul class="maker-pts">
+        <li>음식 영양값은 <b>식약처 식품영양성분 DB 3.7만 종</b> 기준</li>
+        <li>운동·영양 계산은 <b>논문 근거</b>를 쉬운 말로 옮겨서</li>
+        <li>로그인하지 않으면 기록은 <b>이 폰에만</b> 저장</li>
+      </ul>
+
+      <div class="maker-h">나한테 맞춰주는 것</div>
+      <ul class="maker-pts">
+        <li>내 운동 기록으로 <b>근육 회복</b>을 계산해 오늘 할 운동을 골라줘요</li>
+        <li>몸무게가 바뀌면 <b>목표 칼로리</b>도 따라 바뀌어요</li>
+        <li><b>생리 주기</b>에 맞춰 체중 그래프와 칼로리를 조정해요</li>
+        <li>운동만 하면 <b>운동 화면만</b>, 식단만 하면 식단만</li>
+      </ul>
+
+      <div class="maker-btns">
+        <a class="maker-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSf93trQg9GRjow8_9i4PwGEwtGggWX1X2ZzpYfd7c6NSgogcA/viewform" target="_blank" rel="noopener">설문 3분 · 다음 업데이트 정하기</a>
+        <a class="maker-btn ghost" href="https://ig.me/m/fit.translator" target="_blank" rel="noopener">인스타 DM으로 의견 보내기</a>
+      </div>
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
