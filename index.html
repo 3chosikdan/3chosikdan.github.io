@@ -1233,6 +1233,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>운동 기록 사라짐 수정</b> — 기기 간 동기화 때 하루 운동이 한 종목만 남던 문제 (설문 의견 반영)</li>
           <li><b>탭 구분</b> — 아래 탭 글씨를 진하게, 컴퓨터에서는 위에 식단/운동 전환도</li>
           <li><b>메뉴 정리</b> — 아래 탭에 운동·더보기, 설정은 묶음별로</li>
           <li><b>기록할 것 설정</b> — 운동만 쓰면 운동 화면으로 바로</li>
@@ -2344,8 +2345,8 @@ function mergeWkLog(local, incoming){
     const R = incoming[day] || {};
     if(!L){ out[day]=R; return; }
     const byEx = new Map();
-    (R.entries||[]).forEach(e=>byEx.set(e.exId||e.name, e));
-    (L.entries||[]).forEach(e=>byEx.set(e.exId||e.name, e));
+    (R.entries||[]).forEach(e=>byEx.set(e.exerciseId||e.exId||e.name, e));
+    (L.entries||[]).forEach(e=>byEx.set(e.exerciseId||e.exId||e.name, e));
     const n = Object.assign({}, R, L, { entries:[...byEx.values()] });
     if(L.sleepHours==null && R.sleepHours!=null) n.sleepHours = R.sleepHours;
     out[day]=n;

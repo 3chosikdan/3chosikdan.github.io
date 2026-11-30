@@ -152,8 +152,8 @@ function mergeDoc(id, lv, rv){
     if(kind==='w'){
       const L = JSON.parse(lv)||{}, R = JSON.parse(rv)||{};
       const byEx = new Map();
-      (R.entries||[]).forEach(e=>byEx.set(e.exId||e.name, e));
-      (L.entries||[]).forEach(e=>byEx.set(e.exId||e.name, e));
+      (R.entries||[]).forEach(e=>byEx.set(e.exerciseId||e.exId||e.name, e));
+      (L.entries||[]).forEach(e=>byEx.set(e.exerciseId||e.exId||e.name, e));
       return JSON.stringify(Object.assign({}, R, L, { entries:[...byEx.values()] }));
     }
     if(kind==='k'){
