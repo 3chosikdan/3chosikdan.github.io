@@ -970,6 +970,45 @@
   html.dark .wk-card, html.dark .rc-card { background:#1c1c1e; border-color:#2c2c2e; box-shadow:none; }
   html.dark .wk-quick { background:#2c2c2e; }
   html.dark .wk-in { background:#2c2c2e; border-color:transparent; color:#f2f2f7; } html.dark .wk-in:focus { border-color:#30d158; background:#111; }
+
+  /* v117 메뉴 정리: 하단 탭 5개 + 더보기 */
+  #homeMode { display:none !important; }
+  .tab { width:64px; }
+  .more-wrap { padding:20px 20px 40px; }
+  .more-h { font-size:26px; font-weight:800; letter-spacing:-.5px; margin:4px 4px 14px; }
+  .more-lbl { font-size:12px; font-weight:700; color:#6c6c70; margin:22px 4px 8px; }
+  .more-card { background:#f7f7f9; border-radius:16px; overflow:hidden; }
+  .more-row { display:flex; width:100%; justify-content:space-between; align-items:center; gap:10px; padding:15px 16px; border:none; background:none; border-bottom:1px solid #ececf0; font:inherit; font-size:15px; font-weight:700; color:#111; text-align:left; cursor:pointer; }
+  .more-row:last-child { border-bottom:none; }
+  .more-row em { font-style:normal; font-size:13px; font-weight:600; color:#8e8e93; white-space:nowrap; }
+  .more-row em::after { content:' ›'; }
+  .more-row .danger { color:#d70015; }
+  .more-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
+  .more-tile { display:block; text-align:left; background:#f7f7f9; border:none; border-radius:14px; padding:14px; text-decoration:none; color:#111; font:inherit; cursor:pointer; }
+  .more-tile b { display:block; font-size:15px; }
+  .more-tile span { display:block; font-size:12px; color:#6c6c70; margin-top:3px; font-weight:500; }
+  .more-share { width:100%; margin-top:22px; padding:15px; border:none; border-radius:14px; background:#111; color:#fff; font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+  .more-foot { font-size:12px; color:#8e8e93; text-align:center; margin-top:14px; line-height:1.6; }
+  .more-foot a { color:#8e8e93; }
+  .maker { background:#f0faf3; border-radius:18px; padding:18px; }
+  .maker-top { display:flex; align-items:center; gap:12px; }
+  .maker-av { width:46px; height:46px; border-radius:50%; background:#111; color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; flex:none; }
+  .maker-name { font-size:15px; font-weight:800; }
+  .maker-sub { font-size:12.5px; color:#2f7a47; font-weight:700; margin-top:2px; }
+  .maker-msg { font-size:14px; line-height:1.6; color:#3a3a3c; margin:12px 0 14px; }
+  .maker-btn { display:block; text-align:center; background:#111; color:#fff; text-decoration:none; border-radius:12px; padding:13px; font-size:14px; font-weight:700; }
+  .maker-log { margin-top:12px; }
+  .maker-log summary { font-size:13px; font-weight:700; color:#3a3a3c; cursor:pointer; padding:4px 0; }
+  .maker-log ul { margin:8px 0 0; padding-left:18px; font-size:13px; line-height:1.7; color:#3a3a3c; }
+  html.dark .more-card, html.dark .more-tile { background:#1c1c1e; }
+  html.dark .more-row { color:#f2f2f7; border-bottom-color:#2c2c2e; }
+  html.dark .more-tile { color:#f2f2f7; }
+  html.dark .more-tile span, html.dark .more-lbl { color:#98989d; }
+  html.dark .maker { background:#10261a; }
+  html.dark .maker-sub { color:#6ee39a; }
+  html.dark .maker-msg, html.dark .maker-log summary, html.dark .maker-log ul { color:#d1d1d6; }
+  html.dark .maker-av, html.dark .maker-btn, html.dark .more-share { background:#f2f2f7; color:#000; }
+  @media (min-width: 900px) { .more-wrap { max-width:640px; margin:0 auto; } }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -989,9 +1028,6 @@
   </div>
   <div style="display:flex; align-items:center; gap:8px;">
     <span class="streak" id="streak"></span>
-    <button class="hdr-btn" id="themeBtn" onclick="cycleTheme()" aria-label="화면 밝기">☾</button>
-    <button class="hdr-btn" onclick="openGuide()"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>가이드</button>
-    <button class="hdr-btn" onclick="openSettings()"><svg class="i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>목표</button>
   </div>
 </header>
 
@@ -1143,10 +1179,74 @@
   </footer>
 </div>
 
+<!-- MORE (더보기) -->
+<div id="viewMore" class="hidden">
+  <div class="more-wrap">
+    <h1 class="more-h">더보기</h1>
+
+    <div class="maker">
+      <div class="maker-top">
+        <div class="maker-av" aria-hidden="true">승혁</div>
+        <div>
+          <div class="maker-name">만든 사람 · 운동번역가 박승혁</div>
+          <div class="maker-sub">혼자 만들고, 혼자 고칩니다</div>
+        </div>
+      </div>
+      <p class="maker-msg">헬스장에서 일하면서 3초식단을 혼자 만들고 있어요. 저도 이 앱으로 운동을 기록합니다. 불편한 점이나 있었으면 하는 기능을 보내주시면, 제가 직접 읽고 직접 고칩니다.</p>
+      <a class="maker-btn" href="https://ig.me/m/fit.translator" target="_blank" rel="noopener">의견 보내기 · 인스타 DM</a>
+      <details class="maker-log">
+        <summary>최근에 고친 것</summary>
+        <ul>
+          <li><b>메뉴 정리</b> — 아래 탭에 운동·더보기, 설정은 묶음별로</li>
+          <li><b>기록할 것 설정</b> — 운동만 쓰면 운동 화면으로 바로</li>
+          <li><b>생리 주기</b> — 체중 그래프에 표시, 생리 전주 +150kcal</li>
+          <li><b>머신 브랜드 사전</b> — 29곳 1,190종, 브랜드별 사용법</li>
+          <li><b>30일 바디 챌린지</b> — 비포·애프터 리포트 카드</li>
+          <li><b>오늘 뭐하지</b> — 회복된 근육 기준 루틴 추천</li>
+        </ul>
+      </details>
+    </div>
+
+    <div class="more-lbl">내 몸 · 목표</div>
+    <div class="more-card">
+      <button type="button" class="more-row" onclick="openSettings('goal')"><span>목표 · 몸 정보</span><em id="moreGoalSub"></em></button>
+      <button type="button" class="more-row" onclick="openSettings('track')"><span>기록할 것</span><em id="moreTrackSub"></em></button>
+      <button type="button" class="more-row" onclick="cycleTheme();renderMore()"><span>화면 밝기</span><em id="moreThemeSub"></em></button>
+    </div>
+
+    <div class="more-lbl">가이드 · 도구</div>
+    <div class="more-grid">
+      <a class="more-tile" href="move.html"><b>머신 사용법</b><span>3D 동작으로 보기</span></a>
+      <a class="more-tile" href="routines.html"><b>헬스 루틴</b><span>분할 13가지</span></a>
+      <button type="button" class="more-tile" onclick="openGuide()"><b>식단 가이드</b><span>짜는 순서 · 바꿔치기</span></button>
+      <a class="more-tile" href="hypert.html"><b>근비대 원리</b><span>왜 이렇게 하나</span></a>
+      <a class="more-tile" href="machines.html"><b>머신 브랜드 사전</b><span>29곳 1,190종</span></a>
+      <a class="more-tile" href="food.html"><b>음식 칼로리 사전</b><span>식약처 기준</span></a>
+      <a class="more-tile" href="calc.html"><b>하루 권장 칼로리</b><span>계산기</span></a>
+      <a class="more-tile" href="micro.html"><b>미세영양소</b><span>비타민 · 무기질</span></a>
+      <a class="more-tile" href="shop.html"><b>장보기</b><span>단백질 식품</span></a>
+    </div>
+
+    <div class="more-lbl">내 기록 지키기</div>
+    <div class="more-card">
+      <button type="button" class="more-row" onclick="openSettings('data','cloudTitle')"><span>구글 계정에 저장</span><em id="moreCloudSub">로그인</em></button>
+      <button type="button" class="more-row" onclick="openSettings('data','fileTitle')"><span>다른 기기로 옮기기</span><em>파일 · 링크</em></button>
+      <button type="button" class="more-row" onclick="showLocalBackups()"><span>날짜별 백업 (21일)</span><em></em></button>
+      <button type="button" class="more-row" onclick="openSettings('data','myFoodTitle')"><span>내 음식</span><em>직접 넣은 음식</em></button>
+      <button type="button" class="more-row" onclick="openSettings('data','wipeTitle')"><span class="danger">기록 지우기</span><em></em></button>
+    </div>
+
+    <button type="button" class="more-share" onclick="shareApp()">친구에게 알리기 — 링크로 바로 시작</button>
+    <div class="more-foot"><a href="privacy.html">개인정보처리방침</a> · 음식 영양 출처: 식약처 식품영양성분 DB</div>
+  </div>
+</div>
+
 <nav>
-  <button class="tab on" id="tabHome" onclick="showView('home')"><span class="ico"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span><span id="tabHomeLbl">식단</span></button>
+  <button class="tab on" id="tabDiet" onclick="goTab('diet')"><span class="ico"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2V2M6 2v20M18 15V2a5 5 0 0 0-3 5v6c0 1.1.9 2 2 2h1zm0 0v7"/></svg></span>식단</button>
+  <button class="tab" id="tabLift" onclick="goTab('lift')"><span class="ico"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg></span>운동</button>
   <button class="fab" onclick="openSheet()" aria-label="식단 기록 추가"><svg class="i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
   <button class="tab" id="tabTrend" onclick="showView('trend')"><span class="ico"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg></span>추이</button>
+  <button class="tab" id="tabMore" onclick="showView('more')"><span class="ico"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></span>더보기</button>
 </nav>
 
 <!-- ADD SHEET -->
@@ -1242,6 +1342,7 @@
   <button class="sheet-x" onclick="closeSheet()" aria-label="닫기">✕</button>
   <h3 id="settingsTitle">내 목표 설정</h3>
 
+  <div class="set-grp" data-grp="track">
   <div class="flabel">기록할 것</div>
   <div class="seg" id="segTrack">
     <button data-v="both" onclick="setTrackMode('both')">식단+운동</button>
@@ -1256,6 +1357,8 @@
     <button data-v="dark" onclick="setTheme('dark')">어둡게</button>
   </div>
 
+  </div>
+  <div class="set-grp" data-grp="goal">
   <div class="flabel">성별</div>
   <div class="seg" id="segSex">
     <button data-v="m" onclick="setSeg('segSex','m')">남성</button>
@@ -1417,7 +1520,9 @@
 
   <button class="save-btn" onclick="saveProfile()">저장 · 몸무게 바뀌면 목표도 자동 조정</button>
 
-  <div class="flabel" style="margin-top:20px;">내 음식</div>
+  </div>
+  <div class="set-grp" data-grp="data">
+  <div class="flabel" style="margin-top:20px;" id="myFoodTitle">내 음식</div>
   <div style="font-size:12px;color:#8e8e93;line-height:1.5;margin-bottom:8px;">검색에 없던 음식을 직접 넣은 목록입니다. 수정·삭제할 수 있어요.</div>
   <div id="myFoodList"></div>
 
@@ -1425,7 +1530,7 @@
   <div id="cloudBox"></div>
   <button type="button" class="helper-link" style="margin-top:8px;" onclick="showLocalBackups()">이 폰에 남은 날짜별 백업 보기 (최근 21일)</button>
 
-  <div class="flabel" style="margin-top:20px;">파일로 옮기기</div>
+  <div class="flabel" style="margin-top:20px;" id="fileTitle">파일로 옮기기</div>
   <p style="font-size:12px;color:#8e8e93;line-height:1.55;margin:0 0 10px;">로그인 없이 쓰는 중이라면, 폰에서 적고 컴퓨터에서 보려면 <b>보내기 → 그 파일을 컴퓨터에서 불러오기</b>입니다. iCloud·드라이브 폴더에 두면 두 기기에서 같은 파일을 씁니다.</p>
   <button class="mini-btn" style="background:#111;color:#fff;margin-bottom:6px;" onclick="shareBackup()">다른 기기로 보내기</button>
   <div class="frow" style="margin-bottom:6px;">
@@ -1440,17 +1545,20 @@
   <div id="transferBox" style="margin-top:8px;"></div>
   <div style="font-size:11px;color:#8e8e93;line-height:1.5;margin-top:6px;">기록이 많아지면 링크로는 안 담깁니다. 그때는 파일을 보내세요.</div>
 
-  <div class="flabel" style="margin-top:20px;">기록 지우기</div>
+  <div class="flabel" style="margin-top:20px;" id="wipeTitle">기록 지우기</div>
   <p style="font-size:12px;color:#8e8e93;line-height:1.5;margin:0 0 8px;">루틴만 바꾸고 싶으면 운동 탭에서 <b>루틴을 새로 짜거나 복사하려면</b>을 누르세요. 식단은 안 지워집니다. 아래는 식단·몸무게·운동을 이 기기에서 전부 지웁니다. 그전에 보내기부터 하세요.</p>
   <button class="mini-btn" style="background:#f2f2f7;color:#111;margin-bottom:6px;" onclick="shareBackup()">먼저 보내기</button>
   <button type="button" class="rec-del" onclick="resetAllData()">식단·운동 전부 지우기</button>
 
+  </div>
+  <div class="set-grp" data-grp="share">
   <div class="flabel" style="margin-top:20px;">💚 3초식단이 도움이 됐다면</div>
   <button class="mini-btn" style="background:#eafaf0;color:#111;" onclick="shareApp()">📤 친구에게 알리기 — 링크로 바로 시작</button>
   <div style="margin-top:18px;padding-top:14px;border-top:1px solid #f2f2f7;">
     <a href="privacy.html" style="font-size:12px;font-weight:700;color:#8e8e93;text-decoration:none;">개인정보처리방침 — 로그인하지 않으면 이 기기에만 저장됩니다</a>
     <div style="font-size:11px;color:#c7c7cc;margin-top:6px;">음식 영양 출처: 식품의약품안전처 식품영양성분 DB</div>
   </div>
+</div>
 </div>
 
 <!-- GUIDE SHEET -->
@@ -4514,11 +4622,40 @@ function renderTrend(){
 }
 
 /* ============ 뷰/시트 ============ */
+let curView = 'home';
 function showView(v){
+  const changed = curView !== v;
+  curView = v;
   document.getElementById('viewHome').classList.toggle('hidden', v!=='home');
   document.getElementById('viewTrend').classList.toggle('hidden', v!=='trend');
-  document.getElementById('tabHome').classList.toggle('on', v==='home');
-  document.getElementById('tabTrend').classList.toggle('on', v==='trend');
+  const mv = document.getElementById('viewMore'); if(mv) mv.classList.toggle('hidden', v!=='more');
+  if(v==='more') renderMore();
+  updateTabs();
+  if(changed) try{ window.scrollTo(0,0); }catch(_){}
+}
+function goTab(m){
+  showView('home');
+  setHomeMode(m);
+  updateTabs();
+}
+function updateTabs(){
+  const t = (k,on)=>{ const e=document.getElementById(k); if(e) e.classList.toggle('on', on); };
+  const home = curView==='home';
+  t('tabDiet', home && homeMode!=='lift');
+  t('tabLift', home && homeMode==='lift');
+  t('tabTrend', curView==='trend');
+  t('tabMore', curView==='more');
+}
+function renderMore(){
+  const p = S.profile;
+  const g = document.getElementById('moreGoalSub');
+  if(g) g.textContent = !p ? '아직 안 정함' : p.adjust<0 ? ('감량 '+String(p.adjust).replace('-','−')) : p.adjust>0 ? ('증량 +'+p.adjust) : '유지';
+  const tm = S.trackMode || 'both';
+  const tr = document.getElementById('moreTrackSub');
+  if(tr) tr.textContent = tm==='lift' ? '운동만' : tm==='diet' ? '식단만' : '식단+운동';
+  const th = S.theme || 'system';
+  const ts = document.getElementById('moreThemeSub');
+  if(ts) ts.textContent = th==='light' ? '밝게' : th==='dark' ? '어둡게' : '시스템';
 }
 function openSheet(){
   if(homeMode==='lift'){ openExSheet(); return; }
@@ -4926,7 +5063,7 @@ function saveProfile(){
   save(); closeSheet(); render();
   toast(`목표 ${currentGoal().toLocaleString()} kcal 설정 ✓`);
 }
-function openSettings(){
+function openSettings(grp, anchor){
   const p = S.profile;
   if(p){
     setSeg('segSex', p.sex);
@@ -4966,7 +5103,15 @@ function openSettings(){
   ss.setAttribute('aria-modal','true');
   document.getElementById('overlay').classList.add('show');
   ss.classList.add('show');
-  setTimeout(()=>{ const b=ss.querySelector('button,input'); if(b) b.focus(); }, 50);
+  ss.querySelectorAll('.set-grp').forEach(g=> g.classList.toggle('hidden', !!grp && g.dataset.grp!==grp));
+  const st = document.getElementById('settingsTitle');
+  if(st) st.textContent = ({track:'기록할 것 · 화면', goal:'내 목표 설정', data:'내 기록 지키기'})[grp] || '내 목표 설정';
+  ss.scrollTop = 0;
+  setTimeout(()=>{
+    const a = anchor && document.getElementById(anchor);
+    if(a && a.offsetTop > 120){ ss.scrollTop = a.offsetTop - 70; }
+    const b=ss.querySelector('.set-grp:not(.hidden) button, .set-grp:not(.hidden) input'); if(b) b.focus({preventScroll:true});
+  }, 50);
 }
 
 /* ============ 백업 / 복원 ============ */
@@ -5692,6 +5837,7 @@ function setHomeMode(v){
   const fab = document.querySelector('.fab');
   if(fab) fab.setAttribute('aria-label', lift ? '종목 추가' : '식단 기록 추가');
   if(lift) renderWork();
+  if(typeof updateTabs==='function') updateTabs();
 }
 function openWhy(){
   const box = document.getElementById('whyBody');
@@ -8330,7 +8476,9 @@ function applyTrackMode(){
   document.body.classList.toggle('track-lift', t==='lift');
   document.body.classList.toggle('track-diet', t==='diet');
   const seg = document.getElementById('homeMode'); if(seg) seg.style.display = t==='both' ? '' : 'none';
-  const lbl = document.getElementById('tabHomeLbl'); if(lbl) lbl.textContent = t==='lift' ? '운동' : t==='diet' ? '식단' : '기록';
+  const td = document.getElementById('tabDiet'); if(td) td.classList.toggle('hidden', t==='lift');
+  const tl = document.getElementById('tabLift'); if(tl) tl.classList.toggle('hidden', t==='diet');
+  if(typeof renderMore==='function') renderMore();
   const fab = document.querySelector('.fab'); if(fab && t==='lift') fab.setAttribute('aria-label','종목 추가');
   if(typeof setSegOnly==='function') setSegOnly('segTrack', t);
   const h = document.getElementById('trackHint');
