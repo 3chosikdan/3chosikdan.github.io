@@ -973,7 +973,15 @@
 
   /* v117 메뉴 정리: 하단 탭 5개 + 더보기 */
   #homeMode { display:none !important; }
-  .tab { width:64px; }
+  .tab { width:64px; color:#8e8e93; }
+  .tab.on { color:#111; }
+  .tab.on .ico { transform:scale(1.08); }
+  html.dark .tab { color:#8e8e93; }
+  html.dark .tab.on { color:#fff; }
+  @media (min-width: 900px) {
+    body:not(.track-lift):not(.track-diet) #viewHome #homeMode { display:flex !important; max-width:360px; }
+    body:not(.track-lift):not(.track-diet) #viewHome #homeMode button { flex:1; }
+  }
   .more-wrap { padding:20px 20px 40px; }
   .more-h { font-size:26px; font-weight:800; letter-spacing:-.5px; margin:4px 4px 14px; }
   .more-lbl { font-size:12px; font-weight:700; color:#6c6c70; margin:22px 4px 8px; }
@@ -1225,6 +1233,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>탭 구분</b> — 아래 탭 글씨를 진하게, 컴퓨터에서는 위에 식단/운동 전환도</li>
           <li><b>메뉴 정리</b> — 아래 탭에 운동·더보기, 설정은 묶음별로</li>
           <li><b>기록할 것 설정</b> — 운동만 쓰면 운동 화면으로 바로</li>
           <li><b>생리 주기</b> — 체중 그래프에 표시, 생리 전주 +150kcal</li>
