@@ -1025,6 +1025,8 @@
   html.dark .maker-pts { color:#d1d1d6; }
   html.dark .maker-pts b { color:#fff; }
   html.dark .maker-btn.ghost { background:transparent; color:#f2f2f7; border-color:#48484a; }
+  .miss-note { font-size:12.5px; color:#6c6c70; background:#f7f7f9; border-radius:10px; padding:10px 12px; margin:6px 0 8px; line-height:1.5; }
+  html.dark .miss-note { background:#1c1c1e; color:#98989d; }
   @media (min-width: 900px) { .more-wrap { max-width:640px; margin:0 auto; } }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -1233,6 +1235,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>음식 검색 개선</b> — 순서 바꿔 써도 찾고("신라면 농심"), 없으면 비슷한 이름으로 (설문 의견 반영)</li>
           <li><b>운동 기록 사라짐 수정</b> — 기기 간 동기화 때 하루 운동이 한 종목만 남던 문제 (설문 의견 반영)</li>
           <li><b>탭 구분</b> — 아래 탭 글씨를 진하게, 컴퓨터에서는 위에 식단/운동 전환도</li>
           <li><b>메뉴 정리</b> — 아래 탭에 운동·더보기, 설정은 묶음별로</li>
@@ -3450,8 +3453,8 @@ function queueMatches(){
   clearTimeout(_matchT);
   _matchT = setTimeout(renderMatches, 80);
 }
-function renderMatches(){
-  const raw = document.getElementById('searchInput').value.trim();
+function renderMatches(fallbackQ){
+  const raw = fallbackQ || document.getElementById('searchInput').value.trim();
   const box = document.getElementById('matches');
   if(!raw){ renderFreqChips(); window._firstHit=null; window._qty=null; return; }
   const parsed = parseQty(raw);
@@ -3485,6 +3488,8 @@ function renderMatches(){
     });
   }
   const isCho = /^[ㄱ-ㅎ]+$/.test(nq);
+  const toks = isCho ? [] : q.toLowerCase().split(/\s+/).filter(Boolean);
+  const multi = toks.length > 1;
   const myfoods = loadStore('3cho:myfoods', []);
   const stats = loadStore('3cho:foodstats', {});
   const counts = {};
@@ -3496,6 +3501,7 @@ function renderMatches(){
     if(hay.startsWith(nq) || hayL.startsWith(nqLow)) return 2;
     if(hay.includes(nq) || hayL.includes(nqLow)) return 1;
     if(brandNeedles.some(t=> nn.includes(String(t).replace(/\s/g,'')))) return 1;
+    if(multi && toks.every(t=> hayL.includes(t))) return 1; // 순서 바꿔 써도 ("신라면 농심")
     return 0;
   };
   const used = new Set();
@@ -3560,7 +3566,8 @@ function renderMatches(){
     const extB = [], extC = [];
     for(let i=0;i<EXT_N.length;i++){
       const hay = isCho ? cho[i] : EXT_N[i].replace(/\s/g,'');
-      const r = hay.startsWith(nq) ? 2 : hay.indexOf(nq)>=0 ? 1 : 0;
+      let r = hay.startsWith(nq) ? 2 : hay.indexOf(nq)>=0 ? 1 : 0;
+      if(!r && !isCho){ const hl = hay.toLowerCase(); r = hl.startsWith(nqLow) ? 2 : hl.indexOf(nqLow)>=0 ? 1 : (multi && toks.every(t=>hl.indexOf(t)>=0)) ? 1 : 0; }
       if(!r) continue;
       if(used.has(EXT_N[i].replace(/\s/g,''))) continue;
       const L = EXT_L[i];
@@ -3601,6 +3608,21 @@ function renderMatches(){
   }
   let html = '';
   if(!total){
+    if(!fallbackQ && EXT_N && !isCho){
+      missLog(nq);
+      // 안 나오면 끝 글자를 줄여서 비슷한 이름을 찾아본다 (예: 닭가슴살스테이크허브 → 닭가슴살스테이크)
+      const minN = Math.max(/[가-힣]/.test(nq) ? 2 : 3, Math.ceil(nq.length*0.5));
+      for(let n = nq.length-1; n >= minN; n--){
+        const sub = nq.slice(0, n);
+        renderMatches(sub);
+        if(box.querySelector('.mrow, .match:not(.cust)')){
+          const safe0 = q.replace(/['"<>]/g,"");
+          box.insertAdjacentHTML('afterbegin', `<div class="miss-note">"${safe0}"은(는) 아직 없어서 <b>"${sub}"</b>(으)로 찾았어요. 없는 음식은 모아서 계속 채우고 있어요.</div>`);
+          const cb = box.querySelector('.match.cust'); if(cb) cb.outerHTML = `<button class="match cust" onclick="customAdd('${safe0}')"><b>＋ "${safe0}" 직접 추가</b><span>영양 정보 입력</span></button>`;
+          return;
+        }
+      }
+    }
     const safe = q.replace(/['"<>]/g,"");
     customAdd(safe, !EXT_N);
     return;
@@ -3611,7 +3633,7 @@ function renderMatches(){
     });
     if(collapsed) html += `<button class="db-more" onclick="window._showAllHits=1;renderMatches()">${total}건 모두 보기</button>`;
     const safe = q.replace(/['"<>]/g,"");
-    html += `<button class="match" onclick="customAdd('${safe}')"><b>＋ "${safe}" 직접 추가</b><span>영양 정보 입력</span></button>`;
+    html += `<button class="match cust" onclick="customAdd('${safe}')"><b>＋ "${safe}" 직접 추가</b><span>영양 정보 입력</span></button>`;
   }
   window._showAllHits = false;
   box.innerHTML = html;
@@ -7737,6 +7759,16 @@ function loadMoves(cb){
   const sc = document.createElement('script'); sc.src = 'moves.js?v=3'; sc.async = true;
   sc.onload = ()=>{ cb&&cb(); }; sc.onerror = ()=>{ cb&&cb(); };
   document.head.appendChild(sc);
+}
+function missLog(term){ // 검색해도 아무것도 안 나온 음식 이름만, 기기당 하루 한 번 익명으로 센다 (기록 내용은 안 보냄)
+  try{
+    const t = String(term||'').replace(/[^0-9A-Za-z가-힣]/g,'').slice(0,20);
+    if(t.length < 2) return;
+    const k = '3cho:miss:'+t+':'+todayKey();
+    if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
+    const hex = Array.from(new TextEncoder().encode(t)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    statHit('v.app_miss_'+hex);
+  }catch(_){}
 }
 function statHit(f){ // 익명 사용 집계(개수만). 실패해도 조용히.
   try{
