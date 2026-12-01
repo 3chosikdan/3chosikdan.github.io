@@ -166,7 +166,7 @@ const RIGS = {
     props:[ SEAT, backPad(26,11,52), { at:'O', c:[24,10], len:22, th:6, ang:0 }, { roller:'A', side:-1 } ]
   },
   hip_thrust: {
-    A:{ P:[0,0], tor:159, F:[34,-26], fta:0, H:'P+2,10' }, B:{ P:[2,22], tor:185 },
+    A:{ P:[0,-12], tor:147, F:[34,-26], fta:0, ab:13, H:'P+2,10' }, B:{ P:[2,22], tor:185 },
     bad:{ B:{ P:[3,27], tor:190, tor2:204 } }, legIK:true, kpick:'y', hold:'H', az:0.6,
     props:[ { at:'O', c:[-50,5], len:30, th:8, ang:0 }, { at:'P', off:[0,10], len:24, th:6, ang:0 }, { at:'O', c:[16,-30], len:90, th:3, ang:0 } ]
   },
@@ -436,8 +436,10 @@ function rig3D(el, id, opts){
   const skin = C(dark?'#8a8a91':'#c9c9cf');
   const skinMat = new THREE.MeshPhysicalMaterial({ color:skin, roughness:0.42, metalness:0, clearcoat:0.2, clearcoatRoughness:0.6, envMapIntensity:0.32 });
   const musMat = {}; const glowing = [];
-  function matFor(g){ const L = lvl3(g, mov); if(!L) return skinMat; if(musMat[L]) return musMat[L];
-    const m = new THREE.MeshPhysicalMaterial({ color:C(L===2?'#1fb94a':'#7fd69a'), roughness:0.4, clearcoat:0.3, clearcoatRoughness:0.45, emissive:C(L===2?'#19c24c':'#4fbf70'), emissiveIntensity:0.1, envMapIntensity:0.32 });
+  // opts.hot: 주동근 색을 바꾼다(책·영상용 빨강 등). opts.noSec: 보조근은 칠하지 않는다.
+  function matFor(g){ let L = lvl3(g, mov); if(L===1 && opts.noSec) L = 0; if(!L) return skinMat; if(musMat[L]) return musMat[L];
+    const c1 = L===2 ? (opts.hot||'#0f9d3a') : (opts.hot2||'#a8e3ba'), c2 = L===2 ? (opts.hot||'#0fae3e') : (opts.hot2||'#7fd69a');
+    const m = new THREE.MeshPhysicalMaterial({ color:C(c1), roughness:0.4, clearcoat:0.3, clearcoatRoughness:0.45, emissive:C(c2), emissiveIntensity:0.1, envMapIntensity:0.32 });
     m.userData.L = L; glowing.push(m); return (musMat[L] = m); }
   const metal = new THREE.MeshStandardMaterial({ color:C(dark?'#5a5a60':'#4a4a50'), metalness:0.8, roughness:0.3, envMapIntensity:0.8 });
   const cableMat = new THREE.MeshStandardMaterial({ color:C('#1c1c1e'), metalness:0.3, roughness:0.45 });
@@ -458,6 +460,7 @@ function rig3D(el, id, opts){
   const ell = mat=>{ const m = shadowy(new THREE.Mesh(sph, mat)); m.rotation.order = 'YXZ'; root.add(m); return m; };
   const T = { pelvis: ell(matFor('hip')), core: ell(matFor('core')), chest: ell(matFor('chest')), head: ell(skinMat) };
   const delts = [ell(matFor('delt')), ell(matFor('delt'))];
+  const glutes = [ell(matFor('hip')), ell(matFor('hip'))];  // 엉덩이: 골반 뒤쪽 두 덩이
   const neck = limb(4.6, 4.2, skinMat);
   const hands = [ell(skinMat), ell(skinMat)];
   const L3 = { ua:[4.9,3.9,'ua'], fa:[3.9,2.9,'fa'], th:[7.6,5.0,'th'], sh:[5.0,3.3,'sh'], ft:[3.3,2.4,null] };
@@ -493,7 +496,7 @@ function rig3D(el, id, opts){
   const gripGeo = new THREE.CylinderGeometry(2.3,2.3,12,20); junk.push(gripGeo);
   const grips = [1,-1].map(()=>{ const m = shadowy(new THREE.Mesh(gripGeo, gripMat)); m.rotation.x = Math.PI/2; if(wide && !R.noHandle) root.add(m); return m; });
   // 카메라: 화면비를 보고 전신+기구가 다 들어오게
-  const az0 = R.az!=null ? R.az : (R.view==='front' ? 1.15 : 0.55), el0 = R.el!=null ? R.el : 0.26;
+  const az0 = opts.az!=null ? opts.az : R.az!=null ? R.az : (R.view==='front' ? 1.15 : 0.55), el0 = opts.el!=null ? opts.el : R.el!=null ? R.el : 0.26;
   let az = az0, el2 = el0, dragging=false, lx=0, ly=0;
   const fovV = cam.fov*Math.PI/180, fovH = 2*Math.atan(Math.tan(fovV/2)*cam.aspect);
   const RR = (B3.size*0.5) / Math.tan(Math.min(fovV, fovH)/2) * 1.07;
@@ -503,7 +506,7 @@ function rig3D(el, id, opts){
   cvs.addEventListener('pointerdown', e=>{ dragging=true; auto=false; lx=e.clientX; ly=e.clientY; cvs.setPointerCapture(e.pointerId); });
   cvs.addEventListener('pointermove', e=>{ if(!dragging) return; az -= (e.clientX-lx)*0.01; el2 = Math.max(-0.1, Math.min(1.3, el2 + (e.clientY-ly)*0.006)); lx=e.clientX; ly=e.clientY; setCam(); });
   cvs.addEventListener('pointerup', ()=>{ dragging=false; });
-  let raf=0, t0=performance.now(), auto=true;
+  let raf=0, t0=performance.now(), auto=opts.az==null;
   function frame(now){
     const ph = opts.fixedT!=null ? opts.fixedT : phase(now-t0, fast);
     const J = pose(id, ph, opts.bad);
@@ -511,6 +514,8 @@ function rig3D(el, id, opts){
     ellAlong(T.pelvis, J.P, J.M, -0.05, 11, 10, 15.5, 0);
     ellAlong(T.core, J.P, J.M, 0.6, Math.hypot(J.M[0]-J.P[0], J.M[1]-J.P[1])*0.62+3, 8.6, 13.2, (ty)*0.5);
     ellAlong(T.chest, J.M, J.S, 0.5, Math.hypot(J.S[0]-J.M[0], J.S[1]-J.M[1])*0.62+4, 10.4, 17, ty);
+    { const gx = J.M[0]-J.P[0], gy = J.M[1]-J.P[1], gl = Math.hypot(gx,gy)||1, ux = gx/gl, uy = gy/gl, bx = -uy, by = ux;
+      glutes.forEach((m,i)=>{ const s = i?-1:1; m.position.set(J.P[0]+bx*4.6-ux*2.5, J.P[1]+by*4.6-uy*2.5, s*6.6); m.rotation.set(0,0,Math.atan2(gy,gx)); m.scale.set(9, 7.4, 7.6); }); }
     T.head.position.set(J.Hd[0], J.Hd[1], 0); T.head.scale.set(8.6, 10.2, 8.2); T.head.rotation.set(0, ty, Math.atan2(J.Hd[1]-J.S[1], J.Hd[0]-J.S[0]) - Math.PI/2);
     place(neck, J.S, [J.S[0]+(J.Hd[0]-J.S[0])*0.6, J.S[1]+(J.Hd[1]-J.S[1])*0.6, 0]);
     [1,-1].forEach((s,i)=>{ const o = J.side[s];
@@ -521,7 +526,7 @@ function rig3D(el, id, opts){
     handle.position.set(J.W[0], J.W[1], 0);
     setProps(J);
     // 수축할수록 일하는 근육이 더 밝게
-    glowing.forEach(m=>{ m.emissiveIntensity = (m.userData.L===2 ? 0.12 + 0.55*ph : 0.06 + 0.22*ph) * (dark?1.2:1); });
+    glowing.forEach(m=>{ m.emissiveIntensity = (m.userData.L===2 ? 0.12 + 0.55*ph : 0.04 + 0.1*ph) * (dark?1.2:1); });
     if(auto){ az = az0 + Math.sin((now-t0)/4000)*0.5; setCam(); }
     renderer.render(scene, cam);
     if(opts.fixedT==null || !frame.once){ frame.once = true; raf = requestAnimationFrame(frame); }

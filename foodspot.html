@@ -1250,6 +1250,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>고친 내용이 바로 보이게</b> — 새 버전이 나오면 앱이 알아서 새로 열림. 힙쓰러스트 3D에 엉덩이 모양·발 위치·실수 5가지 추가</li>
           <li><b>수정이 안 되던 음식 고침</b> — 검색 DB에서 넣은 음식도 삭제 없이 분량 수정 (사용자 의견 반영)</li>
           <li><b>처음 오신 분 안내</b> — 첫 화면에 할 일 세 가지(먹은 것 적기 · 루틴 고르기 · 구글로 저장)</li>
           <li><b>루틴 3가지 더</b> — 40대 이상 머신 전신, 무릎이 불편한 사람, 주말만 주 2회</li>
@@ -5481,7 +5482,16 @@ async function shareApp(){
 
 // PWA: 서비스워커 등록 (오프라인 + iOS 데이터 보존)
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  // 새 버전이 깔리면 알아서 새로 연다 — 고친 내용이 예전 화면에 남아 있지 않게.
+  // 입력 중이면 방해하지 않고, 앱으로 돌아올 때 바꾼다.
+  const hadSW = !!navigator.serviceWorker.controller, bootAt = Date.now(); let swDone = false;
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{
+    if(!hadSW || swDone) return; swDone = true;
+    const ae = document.activeElement, typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+    if(Date.now()-bootAt < 20000 && !typing) location.reload();
+    else document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') location.reload(); }, { once:true });
+  });
+  navigator.serviceWorker.register('sw.js').then(r=>{ document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') r.update().catch(()=>{}); }); }).catch(()=>{});
 }
 
 
