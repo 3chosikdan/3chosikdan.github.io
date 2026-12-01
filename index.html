@@ -1242,6 +1242,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>루틴 3가지 더</b> — 40대 이상 머신 전신, 무릎이 불편한 사람, 주말만 주 2회</li>
           <li><b>루틴 5가지 추가</b> — 직장인 주 3회, 점심시간 30분, 주 3회 상·하체·전신, 여성 바쁜 주 2회, 집에서 덤벨만. 상황별로 골라 보기</li>
           <li><b>생리 주기 가이드 다시 씀</b> — 근거가 약한 주기별 운동법을 빼고, 생리 전주 여유는 +100kcal로</li>
           <li><b>지난 운동 불러오기</b> — 2주, 3주 전 기록도 운동 화면에서 바로 보고 그날 종목 그대로 시작 (사용자 의견 반영)</li>
@@ -5878,6 +5879,66 @@ const WK_PRESETS = [
         ['시티드 로우','등','machine_compound','']
       ]}
     ]},
+  { id:'over40_3', days:'3', level:'입문', tags:['easy'], backoffPct:75, name:'40대 이상 주 3회 머신 전신', blurb:'궤도가 정해진 머신만 · 하루 5종목 40분. 관절 부담이 적고 혼자 해도 안전해요',
+    routines: [
+      { id:'o40_a', name:'40+ 전신 A', light:false, note:'첫 2주는 2~3개 더 할 수 있는 무게로. 내릴 때 3초로 천천히.', items:[
+        ['레그프레스','대퇴사두','machine_compound',''],
+        ['체스트 프레스','가슴','machine_compound',''],
+        ['랫풀다운','등','machine_compound',''],
+        ['시티드 레그컬','햄스트링','machine_isolation',''],
+        ['케이블 크런치','복부','cable','']
+      ]},
+      { id:'o40_b', name:'40+ 전신 B', light:false, note:'엉덩이·등 중앙·어깨. 허리가 꺾이지 않게 배에 힘.', items:[
+        ['힙 쓰러스트 머신','둔근','machine_compound',''],
+        ['시티드 로우','등','machine_compound',''],
+        ['숄더 프레스','어깨','machine_compound',''],
+        ['힙 어브덕션','둔근','machine_isolation',''],
+        ['시티드 카프 레이즈','종아리','machine_isolation','']
+      ]}
+    ]},
+  { id:'knee3', days:'3', level:'입문', tags:['easy'], backoffPct:75, name:'무릎이 불편한 사람 주 3회', blurb:'무릎을 깊게 굽히는 종목을 뺐어요. 엉덩이·뒤 허벅지 위주 하체 + 상체',
+    routines: [
+      { id:'kn_a', name:'무릎 편한 하체 A', light:false, note:'아프지 않은 범위에서만. 통증이 계속되면 운동 전에 진료부터 받으세요.', items:[
+        ['힙 쓰러스트 머신','둔근','machine_compound',''],
+        ['시티드 레그컬','햄스트링','machine_isolation',''],
+        ['힙 어브덕션','둔근','machine_isolation',''],
+        ['45도 백 익스텐션','둔근','machine_isolation',''],
+        ['시티드 카프 레이즈','종아리','machine_isolation','']
+      ]},
+      { id:'kn_u', name:'무릎 편한 날 상체', light:false, note:'앉아서 하는 종목만. 하체를 쉬는 날입니다.', items:[
+        ['체스트 프레스','가슴','machine_compound',''],
+        ['랫풀다운','등','machine_compound',''],
+        ['시티드 로우','등','machine_compound',''],
+        ['케이블 레터럴 레이즈','어깨','cable',''],
+        ['푸시다운','삼두','cable','']
+      ]},
+      { id:'kn_b', name:'무릎 편한 하체 B', light:false, note:'레그프레스는 발을 발판 위쪽에, 무릎이 편한 깊이까지만 내려갑니다.', items:[
+        ['루마니안 데드리프트','햄스트링','free_compound',''],
+        ['레그프레스','대퇴사두','machine_compound',''],
+        ['라잉 레그컬','햄스트링','machine_isolation',''],
+        ['케이블 킥백','둔근','cable',''],
+        ['케이블 크런치','복부','cable','']
+      ]}
+    ]},
+  { id:'weekend2', days:'2', level:'초·중급', tags:['busy'], backoffPct:75, name:'주말만 주 2회', blurb:'토 하체·등 / 일 가슴·어깨·팔. 평일에 못 가는 사람용',
+    routines: [
+      { id:'we_a', name:'토 하체·등', light:false, note:'큰 근육부터. 6종목 55분.', items:[
+        ['핵스쿼트','대퇴사두','machine_compound',''],
+        ['루마니안 데드리프트','햄스트링','free_compound',''],
+        ['랫풀다운','등','machine_compound',''],
+        ['시티드 로우','등','machine_compound',''],
+        ['시티드 레그컬','햄스트링','machine_isolation',''],
+        ['힙 어브덕션','둔근','machine_isolation','']
+      ]},
+      { id:'we_b', name:'일 가슴·어깨·팔', light:false, note:'전날 하체 피로와 겹치지 않게 상체만.', items:[
+        ['인클라인 머신 프레스','가슴','machine_compound',''],
+        ['체스트 프레스','가슴','machine_compound',''],
+        ['숄더 프레스','어깨','machine_compound',''],
+        ['케이블 레터럴 레이즈','어깨','cable',''],
+        ['케이블 컬','이두','cable',''],
+        ['푸시다운','삼두','cable','']
+      ]}
+    ]},
   { id:'office3', days:'3', level:'초·중급', tags:['busy'], backoffPct:75, name:'직장인 주 3회 전신 A·B·C', blurb:'퇴근 후 40분 · 월·수·금 전신. 날마다 종목이 달라 지루하지 않아요',
     routines: [
       { id:'o3_a', name:'직장인 전신 A', light:false, note:'5종목 40분. 첫 종목만 탑+백오프, 나머지는 2세트.', items:[
@@ -6097,12 +6158,12 @@ function clearTodayWork(){
   toast('오늘 중량만 지웠습니다');
 }
 /* ── 루틴 라이브러리: 주 몇 회·레벨로 골라 보기 ── */
-const PROG_FILTERS = [['all','전체'],['busy','직장인·짧게'],['2','주 2회'],['3','주 3회'],['4','주 4회'],['5','주 5~6회'],['f','여성'],['new','입문'],['home','집·덤벨']];
+const PROG_FILTERS = [['all','전체'],['busy','직장인·짧게'],['2','주 2회'],['3','주 3회'],['4','주 4회'],['5','주 5~6회'],['f','여성'],['new','입문'],['easy','40대+·관절 편하게'],['home','집·덤벨']];
 function progMatch(p, f){
   if(f==='all') return true;
   if(f==='f') return p.sex==='f';
   if(f==='new') return /입문|초/.test(p.level||'');
-  if(f==='busy' || f==='home') return (p.tags||[]).includes(f);
+  if(f==='busy' || f==='home' || f==='easy') return (p.tags||[]).includes(f);
   const d = String(p.days||''); const nums = d.split(/[~·]/).map(Number);
   const lo = nums[0], hi = nums[nums.length-1];
   if(f==='2') return lo<=2;
