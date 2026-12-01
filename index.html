@@ -137,6 +137,7 @@
   .wk-past b { font-size:14px; } .wk-past em { font-style:normal; color:#8e8e93; font-size:12px; margin-left:6px; }
   .wk-past ul { margin:8px 0 10px; padding:0; list-style:none; font-size:12.5px; line-height:1.6; color:#3a3a3c; }
   html.dark .wk-past { border-color:#3a3a3c; } html.dark .wk-past ul { color:#d1d1d6; }
+  .book-card ol { margin:8px 0 10px 18px; padding:0; font-size:13px; line-height:1.6; } .book-card .mini-btn { width:auto; height:38px; padding:0 20px; margin:0; }
   .start-card { margin:10px 24px 0; padding:14px; border-radius:16px; background:#f2f2f7; }
   .start-card .st-h { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:14px; }
   .start-card .st-h button { border:none; background:none; color:#aeaeb2; font-size:14px; cursor:pointer; padding:4px 6px; }
@@ -1281,6 +1282,7 @@
           <li><b>지난 운동 불러오기</b> — 2주, 3주 전 기록도 운동 화면에서 바로 보고 그날 종목 그대로 시작 (사용자 의견 반영)</li>
           <li><b>끼니 옮기기</b> — 잘못 넣은 음식을 눌러서 다른 끼니로 바로 이동 (사용자 의견 반영)</li>
           <li><b>백업 안내 띠 없앰</b> — 홈에 계속 뜨던 안내를 뺐어요. 옮기기는 더보기 → 다른 기기로 옮기기</li>
+          <li><b>책 독자용 정리</b> — 책 링크를 다시 열어도 루틴이 들어가고, 첫 화면에 오늘 할 일 안내 · 국물 요리에 식당/집밥 기준 표시</li>
           <li><b>음식 검색 개선</b> — 순서 바꿔 써도 찾고("신라면 농심"), 없으면 비슷한 이름으로 (설문 의견 반영)</li>
           <li><b>운동 기록 사라짐 수정</b> — 기기 간 동기화 때 하루 운동이 한 종목만 남던 문제 (설문 의견 반영)</li>
           <li><b>탭 구분</b> — 아래 탭 글씨를 진하게, 컴퓨터에서는 위에 식단/운동 전환도</li>
@@ -3407,6 +3409,7 @@ function parseQty(raw){
 /* ── 검색 결과 줄 = 접힌 상태. 탭하면 그 자리에서 펼쳐져 g(또는 개수)을 정하고 담는다.
    r = { name, emoji, tag, k,p,c,f, per, unit, uLabel, amt, mode }
    per = 영양값의 기준량(g). mode 'g'=그램 입력 / 'unit'=개수 입력 / 'x'=인분 배수 */
+const SOUP_RE = /(국|탕|찌개|전골|국밥|짬뽕|마라탕|육개장|해장국|감자탕|설렁탕|곰탕)$/; // 국물 요리: 내장 값은 식당 기준, 식약처 값은 집밥 기준
 function rowHtml(r){
   const i = window._rows.length;
   window._rows.push(r);
@@ -3632,7 +3635,7 @@ function renderMatches(fallbackQ){
       used.add(n.replace(/\s/g,''));
       const [k,p,c,f] = normFood(all[n]);
       const per = servingOf(n, k);
-      return rowHtml({ name:n, emoji:emojiFor(n), tag:'', k, p, c, f,
+      return rowHtml({ name:n, emoji:emojiFor(n), tag: SOUP_RE.test(n) ? '<span class="mtag">식당 기준</span>' : '', k, p, c, f,
         per, unitG: per, unit: UNITS[n] || null, uLabel:'g',
         amt: (qty && per) ? qty : (UNITS[n] ? 1 : per || 1),
         mode: per ? ((UNITS[n] && !qty) ? 'unit' : 'g') : 'x' });
@@ -3657,7 +3660,7 @@ function renderMatches(fallbackQ){
     const pack = (arr)=> arr.sort((a,b)=> (b[1]-a[1]) || (a[2]-b[2]) || (EXT_N[a[0]].length - EXT_N[b[0]].length)).slice(0,20).map(([i])=>{
       const e = extItem(i);
       const isProduct = e.t === 2;
-      return rowHtml({ name:e.n, emoji:emojiFor(e.n), tag: isProduct?'<span class="mtag">제품</span>':'',
+      return rowHtml({ name:e.n, emoji:emojiFor(e.n), tag: isProduct?'<span class="mtag">제품</span>':(SOUP_RE.test(e.n.replace(/\s/g,''))?'<span class="mtag">집밥 기준</span>':''),
         k:e.k, p:e.p, c:e.c, f:e.f,
         per:100, unitG:e.g, unit: isProduct ? '개' : null, uLabel:e.u,
         amt: qty ? qty : (isProduct ? 1 : e.g),
@@ -5686,7 +5689,7 @@ const WK_PRESETS = [
         ['워킹 런지','둔근','free_compound','']
       ]}
     ]},
-  { id:'f_ul4', days:'4', level:'초·중급', sex:'f', backoffPct:80, name:'여성 상하체 4일', blurb:'월 힙·햄 / 화 등·어깨 / 수 쉼 / 목 하체 밸런스 / 금 윗가슴·어깨·코어',
+  { id:'f_ul4', days:'4', level:'초·중급', sex:'f', backoffPct:80, name:'여성 상하체 4일', blurb:'책 3단계(9~12주) · 월 힙·햄 / 화 등·어깨 / 수 쉼 / 목 하체 밸런스 / 금 윗가슴·어깨·코어',
     routines: [
       { id:'fu_mon', name:'월 하체 A · 힙·햄', light:false, note:'첫 종목만 탑+백오프. 힙쓰러스트·RDL이 메인. 머신·바벨 아무거나.', items:[
         ['힙쓰러스트','둔근','machine_compound',''],
@@ -5926,7 +5929,7 @@ const WK_PRESETS = [
         ['카프 레이즈','종아리','machine_isolation','']
       ]}
     ]},
-  { id:'f_glute3', sex:'f', days:'3', level:'초·중급', backoffPct:80, name:'여성 힙업 주 3회', blurb:'둔근을 주 3번 다른 각도로 · 쓰러스트 / 힌지 / 외전. 상체는 최소한만',
+  { id:'f_glute3', sex:'f', days:'3', level:'초·중급', backoffPct:80, name:'여성 힙업 주 3회', blurb:'책 2단계(5~8주) · 둔근을 주 3번 다른 각도로 · 쓰러스트 / 힌지 / 외전. 상체는 최소한만',
     routines: [
       { id:'g3_a', name:'힙업 A · 쓰러스트', light:false, note:'힙쓰러스트가 메인. 정점에서 1초 짜기.', items:[
         ['힙쓰러스트','둔근','machine_compound',''],
@@ -6083,7 +6086,7 @@ const WK_PRESETS = [
         ['케이블 컬','이두','cable','']
       ]}
     ]},
-  { id:'f_busy2', days:'2', level:'입문', sex:'f', tags:['busy'], backoffPct:80, name:'여성 바쁜 주 2회 전신', blurb:'30분 · 주 2번 · 전부 머신. 처음 시작하는 4주용 (종목마다 2세트 10~12회)',
+  { id:'f_busy2', days:'2', level:'입문', sex:'f', tags:['busy'], backoffPct:80, name:'여성 바쁜 주 2회 전신', blurb:'책 1단계(1~4주) · 30분 · 주 2번 · 전부 머신. 처음 시작하는 4주용 (종목마다 2세트 10~12회)',
     routines: [
       { id:'fb2_a', name:'여성 전신 A', light:false, note:'종목마다 2세트, 10~12회. 두세 번 더 할 수 있는 무게로, 내릴 때 3초.', items:[
         ['힙 쓰러스트 머신','둔근','machine_compound',''],
@@ -7159,6 +7162,15 @@ function renderWork(){
   const stagnant = rou ? (typeof stagnantList==='function' ? stagnantList(rou.exerciseIds) : (rou.exerciseIds||[]).filter(isStagnantEx)) : [];
   const dl = deloadState();
   let html = '';
+  if(S.bookCard){
+    const nm = rou ? String(rou.name).replace(/[<>]/g,'') : '여성 전신 A';
+    html += `<div class="wk-banner book-card"><b>책 1단계 루틴이 들어왔어요</b>
+      <ol><li>오늘은 <b>${nm}</b>예요. 위에서부터 네 종목을 해요.</li>
+      <li>종목마다 2세트, 한 세트에 10~12번. 내릴 때는 3초.</li>
+      <li>종목 아래 <b>사용법 ›</b>을 누르면 3D 자세와 자주 하는 실수가 나와요.</li>
+      <li>한 세트 끝날 때마다 무게와 횟수만 적으면 돼요.</li></ol>
+      <button type="button" class="mini-btn" onclick="S.bookCard=0;save();renderWork();">알겠어요</button></div>`;
+  }
   if(dl){
     html += `<div class="wk-banner">쉬어가는 주간 ${dl.day}일차 · ${dl.left}일 남음 — 탑세트 목표가 −10%로 나와요. RIR 3~4에서 끝내세요.</div>`;
   } else if(stagnant.length>=2){
@@ -7782,7 +7794,9 @@ function openWorkSummary(dateKey){
       ${D.prs.length ? `<div class="sm-pr">🏆 신기록 ${D.prs.length}개 · ${D.prs.map(x=>String(x).replace(/[<>]/g,'')).join(', ')}</div>` : ''}
       <div class="sm-list">${D.items.map(it=>`<div><span>${String(it.nm).replace(/[<>]/g,'')}${it.pr?' <i>PR</i>':''}</span><b>${it.t}</b></div>`).join('')}</div>
     </div>
-    <div class="sm-btns"><button type="button" class="save-btn" onclick="saveSummaryImage()">${ico('share',16)} 이미지로 저장·공유</button></div>`;
+    <div class="sm-btns"><button type="button" class="save-btn" onclick="saveSummaryImage()">${ico('share',16)} 이미지로 저장·공유</button></div>`
+    + ((!(window.cloudOn && window.cloudOn()) && !S.sumLoginSeen) ? `<button type="button" class="cloud-line" style="margin-top:10px;" onclick="cloudLogin()">이 기록은 지금 이 폰에만 있어요. <b>구글로 저장하면 폰을 바꿔도 남아요 (선택)</b></button>` : '');
+    if(!(window.cloudOn && window.cloudOn())) { S.sumLoginSeen = 1; save(); }
     document.getElementById('sumBody').innerHTML = h;
     document.getElementById('overlay').classList.add('show');
     document.getElementById('sumSheet').classList.add('show');
@@ -8053,6 +8067,17 @@ function missLog(term){ // 검색해도 아무것도 안 나온 음식 이름만
     statHit('v.app_miss_'+hex);
   }catch(_){}
 }
+(function(){ // 오류가 나면 개수와 짧은 메시지만 익명으로 센다 (기기당 하루 메시지별 한 번)
+  function hit(msg){ try{
+    const t = String(msg||'err').replace(/^Uncaught\s*/,'').replace(/[^0-9A-Za-z가-힣 ._:]/g,'').slice(0,40).trim() || 'err';
+    const k = '3cho:err:'+t+':'+new Date().toISOString().slice(0,10);
+    if(localStorage.getItem(k)) return; localStorage.setItem(k,'1');
+    const hex = Array.from(new TextEncoder().encode(t)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    statHit('v.app_err'); statHit('v.app_err_'+hex);
+  }catch(_){} }
+  window.addEventListener('error', e=>{ if(e && e.message) hit(e.message); });
+  window.addEventListener('unhandledrejection', e=>{ const r=e&&e.reason; hit(r && (r.message||String(r))); });
+})();
 function statHit(f){ // 익명 사용 집계(개수만). 실패해도 조용히.
   try{
     if(!/3cho\.kr$|github\.io$/.test(location.hostname)) return;
@@ -8883,12 +8908,19 @@ function fitApply(pid){
 (function(){ try{
   const q = new URLSearchParams(location.search); if(q.get('start')!=='book') return;
   q.delete('start'); const qs = q.toString(); history.replaceState(null, '', location.pathname + (qs?'?'+qs:'') + location.hash);
-  if(localStorage.getItem('3cho_start_book')) return; localStorage.setItem('3cho_start_book', todayKey());
+  const firstTime = !localStorage.getItem('3cho_start_book');
+  if(firstTime) localStorage.setItem('3cho_start_book', todayKey());
   setTimeout(()=>{ try{
-    if(!S.profile) S.sex = 'f';
-    S.fit = S.fit || { lv:'new', days:'2', cond:'' }; S.startHide = true; save();
-    goTab('lift'); applyPreset('f_busy2'); statHit('v.app_ref_book');
-    toast('책 1단계 루틴을 넣었어요 · A와 B를 번갈아 하세요');
+    const have = loadStore(WK.rou, []).some(r=>normRouName(r.name)===normRouName('여성 전신 A'));
+    if(!S.profile && !S.sex) S.sex = 'f';
+    S.fit = S.fit || { lv:'new', days:'2', cond:'' }; S.startHide = true;
+    if(firstTime && S.protOnly == null) S.protOnly = true;   // 책 1부: 처음 4주는 단백질만
+    if(!have) S.bookCard = 1;
+    save(); try{ render(); }catch(_){}
+    goTab('lift');
+    if(have){ toast('책 루틴이 이미 들어 있어요'); renderWork(); }
+    else { applyPreset('f_busy2'); toast('책 1단계 루틴을 넣었어요 · A와 B를 번갈아 하세요'); }
+    if(firstTime) statHit('v.app_ref_book');
   }catch(_){} }, 400);
 }catch(_){} })();
 

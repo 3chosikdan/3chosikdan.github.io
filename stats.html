@@ -39,6 +39,9 @@
   <p class="sub" id="appNote" style="margin-top:8px;"></p>
   <h2>어디서 왔나 (처음 온 기기 수)</h2>
   <div class="kpi" id="refBox"></div>
+  <h2>앱 오류 (기기 수)</h2>
+  <div class="kpi" id="errBox"></div>
+  <p class="sub" style="margin-top:8px;">0이면 정상이에요. 숫자가 보이면 메시지를 Claude에게 보여 주세요.</p>
   <h2>검색해도 안 나온 음식 (기기 수)</h2>
   <div class="kpi" id="missBox"></div>
   <p class="sub" style="margin-top:8px;">많이 찾는데 없는 것부터 채우면 돼요. 이름만 세고, 누가 찾았는지는 모릅니다.</p>
@@ -81,6 +84,8 @@ function draw(range){
   document.getElementById('refBox').innerHTML = refs.length ? refs.map(k=>`<div><b>${A[k]}</b><span>${RN[k.slice(4)]||k.slice(4)}</span></div>`).join('') : '<p class="sub">아직 없어요. 링크 끝에 ?ref=ig 처럼 붙이면 여기 셉니다.</p>';
   const dec = h=>{ try{ return new TextDecoder().decode(new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)))); }catch(_){ return h; } };
   const miss = Object.keys(A).filter(k=>k.indexOf('miss_')===0).sort((a,b)=>A[b]-A[a]).slice(0,30);
+  const errs = Object.keys(A).filter(k=>k.indexOf('err_')===0).sort((a,b)=>A[b]-A[a]).slice(0,15);
+  document.getElementById('errBox').innerHTML = (A.err ? `<div><b>${A.err}</b><span>전체</span></div>` : '<p class="sub">오류 없음</p>') + errs.map(k=>`<div><b>${A[k]}</b><span>${dec(k.slice(4)).replace(/[<>]/g,'')}</span></div>`).join('');
   document.getElementById('missBox').innerHTML = miss.length ? miss.map(k=>`<div><b>${A[k]}</b><span>${dec(k.slice(5)).replace(/[<>]/g,'')}</span></div>`).join('') : '<p class="sub">아직 없어요.</p>';
   document.getElementById('kpi').innerHTML = [['v','페이지 열림'],['d3','3D 보기'],['bad','실수 보기'],['set','세팅 저장']]
     .map(([k,l])=>`<div><b>${sum(acc[k])}</b><span>${l}</span></div>`).join('');
