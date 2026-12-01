@@ -4023,7 +4023,7 @@ function recommend(){
   if(cond==='refeed') prefix += `리피드 데이 🍚 목표 +10%, 탄수 위주로. 죄책감 금지 — 이건 전략입니다. `;
   else if(cond==='tired') prefix += `피곤한 날 — 비타민B·철분 위주로 드세요. `;
   else if(cond==='stress') prefix += `스트레스엔 맵고 뜨거운 게 답. 대신 가볍게. `;
-  else if(cond==='period') prefix += `생리 주기 — 수분으로 1~2kg 출렁이는 게 정상입니다. 체중 숫자는 무시하고 기록만 유지하세요. `;
+  else if(cond==='period') prefix += `생리 주기 — 수분으로 체중이 평균 0.5kg 안팎, 사람에 따라 그 이상 오를 수 있어요. 체중 숫자는 무시하고 기록만 유지하세요. `;
   // 정체기 감지: 2주 이상 추세가 안 움직이면 능동 제안
   const tr = weightTrend();
   if(S.profile.adjust<0 && tr && tr.spanDays>=14 && Math.abs(tr.perWeek)<0.15 && cond!=='period')
@@ -4841,7 +4841,7 @@ const GUIDE_CYCLE = `
   <div class="g-sec" style="background:#fff3f2;">
     <div class="g-title">② 생리 전 1주 — 체중계가 거짓말하는 주</div>
     <div class="g-body">
-      · <b>체중이 0.5~2kg 올라도 대부분 수분</b>이에요. 살이 찐 게 아닙니다. 체중은 지난달 같은 시기와 비교하세요 (3초식단이 🌙 표시로 구분해 줘요)<br>
+      · <b>체중이 평균 0.5kg 안팎, 사람에 따라 그 이상 올라도 대부분 수분</b>이에요. 살이 찐 게 아닙니다. 체중은 지난달 같은 시기와 비교하세요 (3초식단이 🌙 표시로 구분해 줘요)<br>
       · 안정 시 대사는 조금 오르지만 <b>하루 30~120kcal 정도</b>로 작아요. 사람마다 차이도 큽니다<br>
       · 식욕이 늘면 참다가 터지는 것보다 <b>계획에 넣는 게</b> 나아요. 3초식단은 이 주에 하루 +100kcal 여유를 둡니다<br>
       · 단 게 당기면 고구마+그릭요거트, 오트밀+프로틴처럼 <b>탄수화물과 단백질을 같이</b>
@@ -8759,7 +8759,7 @@ function renderCycleNote(isToday){
   const ma = maAt(todayKey());
   const maTxt = ma ? ` 지금 7일 평균은 <b>${Math.round(ma*10)/10}kg</b>예요.` : '';
   el.innerHTML = ci.phase==='pms'
-    ? `<div class="cyc-note"><b>생리 전주${ci.predicted?'(예상)':''} · ${ci.toNext}일 전</b><br>이 시기엔 수분 때문에 0.5~2kg 오르는 경우가 흔해요. 살이 찐 게 아니라서 생리가 끝나면 대개 빠져요.${maTxt}${cycleBufOn()?`<br>식욕이 늘기 쉬운 주라 오늘 목표에 <b>+${CYCLE_BUF}kcal</b> 여유를 넣어뒀어요.`:''}</div>`
+    ? `<div class="cyc-note"><b>생리 전주${ci.predicted?'(예상)':''} · ${ci.toNext}일 전</b><br>이 시기엔 수분 때문에 체중이 평균 0.5kg 안팎, 사람에 따라 그 이상 올라요. 살이 찐 게 아니라서 생리가 끝나면 대개 빠져요.${maTxt}${cycleBufOn()?`<br>식욕이 늘기 쉬운 주라 오늘 목표에 <b>+${CYCLE_BUF}kcal</b> 여유를 넣어뒀어요.`:''}</div>`
     : `<div class="cyc-note"><b>생리 ${ci.day}일째</b><br>체중이 출렁여도 정상이에요. 숫자보다 기록을 이어가는 게 중요해요.${maTxt}</div>`;
 }
 function toggleCycleBuf(){ S.cycleBuf = (S.cycleBuf===false); save(); renderPlanSheet(); render(); }
