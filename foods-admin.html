@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>모두가 채운 음식 · 관리</title>
+<style>
+body{font-family:-apple-system,"Pretendard","Noto Sans KR",sans-serif;margin:0;background:#f7f7f9;color:#111}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:4px 0 6px} h2{font-size:16px;margin:28px 0 8px}
+.sub{font-size:13px;color:#6c6c70;line-height:1.5}
+.btn{border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;background:#111;color:#fff}
+.btn.gray{background:#e5e5ea;color:#111}.btn.red{background:#ffe5e5;color:#c0392b}
+.row{background:#fff;border-radius:14px;padding:12px 14px;margin:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row .nm{flex:1 1 200px} .row b{font-size:15px} .row small{display:block;color:#6c6c70;font-size:12.5px;margin-top:3px}
+.warn{color:#c0392b;font-weight:700} .cnt{display:inline-block;background:#e8f5ec;color:#0f8a35;border-radius:6px;padding:1px 6px;font-size:11.5px;margin-left:6px}
+input.nm-edit{font-size:15px;font-weight:700;border:1px solid #ddd;border-radius:8px;padding:5px 8px;width:100%;box-sizing:border-box}
+</style></head><body><main>
+<h1>모두가 채운 음식</h1>
+<p class="sub">사용자가 "직접 추가"한 음식이에요. <b>승인</b>하면 모든 사람 검색에 "모두가 채운" 표시로 나와요(앱은 6시간마다 새로 받아요). 이름은 고쳐서 승인할 수 있어요. <span class="warn">빨간 경고</span>는 칼로리와 탄단지가 안 맞거나 100g보다 영양소가 많은 경우예요.</p>
+<div id="who" class="sub"></div>
+<div id="list"></div>
+<h2>승인된 음식</h2><div id="done"></div>
+</main>
+<script type="module">
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+const [appM,authM,fs] = await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]);
+const app = appM.initializeApp({apiKey:"AIzaSyD17qEFamnJnI6QareudsE6_Cy7hoQ7THg",authDomain:"chosikdan.firebaseapp.com",projectId:"chosikdan",appId:"1:225285373999:web:3c06f1188ec7c98f2006da"});
+const auth = authM.getAuth(app), db = fs.getFirestore(app);
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+function check(x){ const w=[]; const atw=x.p*4+x.c*4+x.f*9;
+  if(x.k && Math.abs(atw-x.k)/x.k>0.25) w.push(`칼로리 ${x.k} vs 탄단지 계산 ${Math.round(atw)}`);
+  if(x.u==='g' && x.a && (x.p+x.c+x.f) > x.a*1.02) w.push('영양소 합이 기준량보다 큼');
+  return w; }
+authM.onAuthStateChanged(auth, async u=>{
+  if(!u){ $('who').innerHTML='<button class="btn" id="li">구글로 로그인</button>'; $('li').onclick=()=>authM.signInWithPopup(auth,new authM.GoogleAuthProvider()); return; }
+  $('who').innerHTML=`${esc(u.email)}로 로그인 · <button class="btn gray" id="lo">로그아웃</button>`; $('lo').onclick=()=>authM.signOut(auth);
+  load();
+});
+let shared = {};
+async function load(){
+  try{
+    const sd = await fs.getDoc(fs.doc(db,'shared','foods')); shared = (sd.exists() && sd.data().f) || {};
+    const qs = await fs.getDocs(fs.collection(db,'foodsub'));
+    const g = {};
+    qs.forEach(d=>{ const x=d.data(); const key=x.n+'|'+x.a+x.u+'|'+x.k+'|'+x.p+'|'+x.c+'|'+x.f; (g[key]=g[key]||{x,ids:[]}).ids.push(d.id); });
+    const items = Object.values(g).sort((a,b)=>b.ids.length-a.ids.length);
+    $('list').innerHTML = items.length ? items.map((it,i)=>{ const x=it.x, w=check(x), dup=shared[x.n];
+      return `<div class="row"><div class="nm"><input class="nm-edit" id="n${i}" value="${esc(x.n)}"><small>${x.a}${x.u} · ${x.k}kcal · 탄${x.c} 단${x.p} 지${x.f}<span class="cnt">${it.ids.length}명</span>${dup?' · 이미 승인된 이름':''}</small>${w.length?`<small class="warn">${w.map(esc).join(' · ')}</small>`:''}</div>
+        <button class="btn" data-ok="${i}">승인</button><button class="btn red" data-no="${i}">버리기</button></div>`; }).join('') : '<p class="sub">들어온 음식이 없어요.</p>';
+    document.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>approve(items[+b.dataset.ok], $('n'+b.dataset.ok).value.trim()));
+    document.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>drop(items[+b.dataset.no]));
+    const names = Object.keys(shared).sort();
+    $('done').innerHTML = names.length ? names.map(n=>{ const v=shared[n]; return `<div class="row"><div class="nm"><b>${esc(n)}</b><small>${v[4]}${v[5]} · ${v[0]}kcal · 탄${v[2]} 단${v[1]} 지${v[3]}</small></div><button class="btn gray" data-rm="${esc(n)}">내리기</button></div>`; }).join('') : '<p class="sub">아직 없어요.</p>';
+    document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>unpublish(b.dataset.rm));
+  }catch(e){ $('list').innerHTML = `<p class="warn">불러오기 실패: ${esc(e.code||e.message)} — 관리자 계정이 아니거나 Firebase 규칙이 아직 안 바뀌었어요.</p>`; }
+}
+async function approve(it, name){
+  const x = it.x; name = (name||x.n).replace(/[.\[\]*`~\/]/g,'').slice(0,30); if(!name) return;
+  let {k,p,c,f,a,u} = x;
+  if(u==='개' && a!==1){ k/=a; p/=a; c/=a; f/=a; a=1; }            // 개 단위는 1개 기준으로 맞춘다
+  const r = v=>Math.round(v*10)/10;
+  await fs.setDoc(fs.doc(db,'shared','foods'), { f: { [name]: [Math.round(k), r(p), r(c), r(f), r(a), u] } }, { merge:true });
+  await Promise.all(it.ids.map(id=>fs.deleteDoc(fs.doc(db,'foodsub',id))));
+  load();
+}
+async function drop(it){ if(!confirm(`"${it.x.n}" 제출 ${it.ids.length}건을 버릴까요?`)) return;
+  await Promise.all(it.ids.map(id=>fs.deleteDoc(fs.doc(db,'foodsub',id)))); load(); }
+async function unpublish(n){ if(!confirm(`"${n}"을(를) 모두의 검색에서 내릴까요?`)) return;
+  await fs.updateDoc(fs.doc(db,'shared','foods'), new fs.FieldPath('f', n), fs.deleteField()); load(); }
+</script></body></html>
