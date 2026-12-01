@@ -128,8 +128,8 @@ const RIGS = {
     props:[ SEAT, backPad(40,11,22), { at:'O', c:[26,10], len:22, th:6, ang:0 } ]
   },
   rdl: {
-    A:{ P:[0,0], tor:88, F:[6,-83], fta:0, H:'S+4,-54' }, B:{ P:[-17,-6], tor:30, H:'S+3,-54' },
-    bad:{ B:{ P:[-10,-8], tor:38, tor2:2 } }, legIK:true, kpick:'x', bar:true, hold:'H', az:0.75,
+    A:{ P:[0,0], tor:87, F:[6,-83], fta:0, H:[10.5,-4] }, B:{ P:[-21,-5], tor:13, H:[12,-47] },
+    bad:{ B:{ P:[-12,-6], tor:30, tor2:-8, H:[20,-44] } }, legIK:true, kpick:'x', bar:true, hold:'H', az:0.75, reach:true,
     props:[ { at:'O', c:[6,-89], len:56, th:4, ang:0, depth:70 } ]
   },
   shrug: {
@@ -170,6 +170,11 @@ const RIGS = {
     bad:{ B:{ kz:13 } }, legIK:true, kpick:'x', kpick2:'x', view:'oblique', az:0.85, hold:'none', noHandle:true,
     props:[ { at:'O', c:[-4,-89], len:110, th:4, ang:0, depth:70 } ]
   },
+  bss: {  // 불가리안 스플릿 스쿼트(책 그림용): 뒷발은 벤치, 상체는 숙이고, 위에서도 무릎을 다 펴지 않는다
+    A:{ P:[0,-12], tor:74, F:[28,-84], F2:[-48,-43], fta:0, fta2:180, H:'P+7,3' }, B:{ P:[-9,-43], tor:58 },
+    bad:{ B:{ kz:13 } }, legIK:true, kpick:'x', kpick2:'down', view:'oblique', az:0.6, hold:'none', noHandle:true,
+    props:[ { at:'O', c:[-4,-89], len:120, th:4, ang:0, depth:70 }, { at:'O', c:[-56,-68], len:30, th:38, ang:0, depth:56 } ]
+  },
   leg_curl_seated: {
     A:{ P:[0,0], tor:100, th:2, sh:-8, H:[14,2] }, B:{ sh:-112 },
     bad:{ B:{ P:[3,8], tor:90 } }, hold:'H',
@@ -181,7 +186,7 @@ const RIGS = {
     props:[ { at:'O', c:[-50,5], len:30, th:8, ang:0 }, { at:'P', off:[0,10], len:24, th:6, ang:0 }, { at:'O', c:[16,-30], len:90, th:3, ang:0 } ]
   },
   glute_kick: {
-    A:{ P:[0,0], tor:50, th:-95, sh:-88, th2:-90, sh2:-90, ft:90, ft2:90, H:'S+14,-8' }, B:{ th:-158, sh:-170 },
+    A:{ P:[0,0], tor:50, th:-60, sh:-120, th2:-90, sh2:-90, ft:90, ft2:90, H:'S+14,-8' }, B:{ th:-150, sh:-166 },
     bad:{ B:{ th:-182, sh:-192, tor2:66 } }, hold:'H',
     props:[ { at:'P', along:'tor', d:28, side:-12, len:34, th:7 }, { pad:'A', only:1, off:[0,0,0], size:[16,8,10] }, { at:'O', c:[2,-89], len:40, th:4, ang:0 } ]
   },
@@ -216,9 +221,10 @@ const SEG_MUSCLE = { tor:['chest','lats','uppertrap','erector','abs','obliques',
 
 function parseRel(v, J){ if(typeof v!=='string') return v; const m = v.match(/^([A-Z][a-z]?)\+(-?[\d.]+),(-?[\d.]+)$/); return m ? [J[m[1]][0]+ +m[2], J[m[1]][1]+ +m[3]] : [0,0]; }
 function lerp(a,b,t){ if(Array.isArray(a)) return a.map((v,i)=>v+(b[i]-v)*t); if(typeof a==='number') return a+(b-a)*t; return t<0.5?a:b; }
-function keyframes(id, bad){
+function keyframes(id, bad, ov){
   const R = RIGS[id]; const A = Object.assign({}, R.A); const B = Object.assign({}, R.A, R.B);
   if(bad && R.bad){ Object.assign(A, R.bad.A||{}); Object.assign(B, R.bad.B||{}); }
+  if(ov){ Object.assign(A, ov.A||{}); Object.assign(B, ov.A||{}, ov.B||{}); }  // 그림용 자세 덮어쓰기
   return [A,B];
 }
 function leg2D(R, k, P, s){ // s: 1 = 오른다리(앞), -1 = 왼다리. th2·sh2·F2가 있으면 왼다리만 다르게
@@ -226,14 +232,14 @@ function leg2D(R, k, P, s){ // s: 1 = 오른다리(앞), -1 = 왼다리. th2·sh
   const th = alt && k.th2!=null ? k.th2 : k.th, sh = alt && k.sh2!=null ? k.sh2 : k.sh, ft = alt && k.ft2!=null ? k.ft2 : k.ft;
   const F = alt && k.F2!=null ? k.F2 : k.F; const fta = alt ? (k.fta2!=null ? k.fta2 : k.fta) : k.fta;
   const o = {};
-  if(R.legIK){ o.A = F; const k1 = ik(P, o.A, L.th, L.sh, 1), k2 = ik(P, o.A, L.th, L.sh, -1); const kp = (alt && R.kpick2) || R.kpick; const ax = kp==='x' ? 0 : 1; o.K = k1[ax] >= k2[ax] ? k1 : k2; }
+  if(R.legIK){ o.A = F; const k1 = ik(P, o.A, L.th, L.sh, 1), k2 = ik(P, o.A, L.th, L.sh, -1); const kp = (alt && R.kpick2) || R.kpick; const ax = kp==='x' ? 0 : 1; o.K = kp==='down' ? (k1[1] <= k2[1] ? k1 : k2) : (k1[ax] >= k2[ax] ? k1 : k2); }
   else { o.K = add(P, dir(th), L.th); o.A = add(o.K, dir(sh), L.sh); }
   o.sh = Math.atan2(o.A[1]-o.K[1], o.A[0]-o.K[0])*180/Math.PI;
   o.T = fta!=null ? add(o.A, dir(fta), L.ft) : add(o.A, dir(o.sh + (ft!=null ? ft : 90)), L.ft);
   return o;
 }
-function pose(id, t, bad){
-  const R = RIGS[id]; const [A,B] = keyframes(id, bad);
+function pose(id, t, bad, ov){
+  const R = RIGS[id]; const [A,B] = keyframes(id, bad, ov);
   const DEF = { tor2:A.tor, sx:0, sy:0, kz:0, ty:0, ab:0 };
   const k = {}, rel = {}; Object.keys(B).forEach(n=>{ const a = A[n]!==undefined ? A[n] : DEF[n];
     if(typeof B[n]==='string' || typeof a==='string'){ rel[n] = [a===undefined ? B[n] : a, B[n]]; k[n] = B[n]; }
@@ -249,7 +255,9 @@ function pose(id, t, bad){
   const leg = { 1: leg2D(R, k, J.P, 1), '-1': leg2D(R, k, J.P, -1) };
   J.K = leg[1].K; J.A = leg[1].A; J.T = leg[1].T; J._sh = leg[1].sh; J._tor = k.tor; J._tor2 = tor2;
   // 팔 (옆 평면 기본)
-  const H = rel.H ? lerp(parseRel(rel.H[0], J), parseRel(rel.H[1], J), t) : parseRel(k.H, J); J.W = H;
+  let H = rel.H ? lerp(parseRel(rel.H[0], J), parseRel(rel.H[1], J), t) : parseRel(k.H, J);
+  if(R.reach){ const mx = L.ua+L.fa-0.5, dd = dist(J.S, H); if(dd > mx) H = [J.S[0]+(H[0]-J.S[0])*mx/dd, J.S[1]+(H[1]-J.S[1])*mx/dd]; }  // 팔 길이보다 멀면 손을 당겨 온다
+  J.W = H;
   const flat = k.hz==null && !R.pole && !k.ty && !R.handT;
   if(flat){ const e1 = ik(J.S, H, L.ua, L.fa, 1), e2 = ik(J.S, H, L.ua, L.fa, -1); J.E = k.Ep ? (dist(e1,k.Ep) <= dist(e2,k.Ep) ? e1 : e2) : R.epick==='back' ? (e1[0] <= e2[0] ? e1 : e2) : R.epick==='front' ? (e1[0] >= e2[0] ? e1 : e2) : R.epick==='up' ? (e1[1] >= e2[1] ? e1 : e2) : (e1[1] <= e2[1] ? e1 : e2); }
   // 좌우 3D 관절
@@ -401,7 +409,7 @@ function rig2D(el, id, opts){
 
 /* ---------- 3D ---------- */
 // 마네킹 + 스튜디오 조명: 테이퍼 팔다리, 타원체 몸통, 둥근 패드, 금속 프레임, 바닥 그림자, 일하는 근육은 수축할 때 빛난다.
-const MUS3 = { chest:['chest','lats','uppertrap'], delt:['frontdelt','sidedelt','reardelt'], core:['abs','obliques','erector'], hip:['glutes','glutemed'],
+const MUS3 = { chest:['chest','lats','uppertrap'], delt:['frontdelt','sidedelt','reardelt'], core:['abs','obliques','erector'], hip:['glutes'], hipside:['glutemed'],
   ua:['biceps','triceps'], fa:['forearm'], th:['quads','hams','adductors'], sh:['calves'] };
 function lvl3(g, mov){ if(!mov) return 0; const L = MUS3[g]||[]; if((mov.p||[]).some(m=>L.indexOf(m)>=0)) return 2; if((mov.s||[]).some(m=>L.indexOf(m)>=0)) return 1; return 0; }
 function rig3D(el, id, opts){
@@ -468,9 +476,10 @@ function rig3D(el, id, opts){
     const u = g.userData; u.cyl.scale.set(1,len,1); u.cyl.position.copy(vA).add(vB).multiplyScalar(0.5); u.cyl.quaternion.setFromUnitVectors(up, vD.normalize()); u.s1.position.copy(vA); u.s2.position.copy(vB); }
   // 몸통: 골반·배·가슴 타원체 + 어깨(삼각근) + 목 + 머리
   const ell = mat=>{ const m = shadowy(new THREE.Mesh(sph, mat)); m.rotation.order = 'YXZ'; root.add(m); return m; };
-  const T = { pelvis: ell(matFor('hip')), core: ell(matFor('core')), chest: ell(matFor('chest')), head: ell(skinMat) };
+  const T = { pelvis: ell(skinMat), core: ell(matFor('core')), chest: ell(matFor('chest')), head: ell(skinMat) };
   const delts = [ell(matFor('delt')), ell(matFor('delt'))];
-  const glutes = [ell(matFor('hip')), ell(matFor('hip'))];  // 엉덩이: 골반 뒤쪽 두 덩이
+  const glutes = [ell(matFor('hip')), ell(matFor('hip'))];
+  const hipSides = lvl3('hipside', mov) ? [ell(matFor('hipside')), ell(matFor('hipside'))] : [];  // 중둔근: 골반 옆 위쪽  // 엉덩이: 골반 뒤쪽 두 덩이
   const neck = limb(4.6, 4.2, skinMat);
   const hands = [ell(skinMat), ell(skinMat)];
   const L3 = { ua:[4.9,3.9,'ua'], fa:[3.9,2.9,'fa'], th:[7.6,5.0,'th'], sh:[5.0,3.3,'sh'], ft:[3.3,2.4,null] };
@@ -519,13 +528,14 @@ function rig3D(el, id, opts){
   let raf=0, t0=performance.now(), auto=opts.az==null;
   function frame(now){
     const ph = opts.fixedT!=null ? opts.fixedT : phase(now-t0, fast);
-    const J = pose(id, ph, opts.bad);
+    const J = pose(id, ph, opts.bad, opts.ov);
     const ty = Math.atan2(J.side[1].S[0]-J.S[0], J.side[1].S[2]);
     ellAlong(T.pelvis, J.P, J.M, -0.05, 11, 10, 15.5, 0);
     ellAlong(T.core, J.P, J.M, 0.6, Math.hypot(J.M[0]-J.P[0], J.M[1]-J.P[1])*0.62+3, 8.6, 13.2, (ty)*0.5);
     ellAlong(T.chest, J.M, J.S, 0.5, Math.hypot(J.S[0]-J.M[0], J.S[1]-J.M[1])*0.62+4, 10.4, 17, ty);
     { const gx = J.M[0]-J.P[0], gy = J.M[1]-J.P[1], gl = Math.hypot(gx,gy)||1, ux = gx/gl, uy = gy/gl, bx = -uy, by = ux;
-      glutes.forEach((m,i)=>{ const s = i?-1:1; m.position.set(J.P[0]+bx*4.6-ux*2.5, J.P[1]+by*4.6-uy*2.5, s*6.6); m.rotation.set(0,0,Math.atan2(gy,gx)); m.scale.set(9, 7.4, 7.6); }); }
+      glutes.forEach((m,i)=>{ const s = i?-1:1; m.position.set(J.P[0]+bx*5-ux*2, J.P[1]+by*5-uy*2, s*7.4); m.rotation.set(0,0,Math.atan2(gy,gx)); m.scale.set(9.4, 7.6, 8.4); });
+      hipSides.forEach((m,i)=>{ const s = i?-1:1; m.position.set(J.P[0]+bx*3+ux*3.5, J.P[1]+by*3+uy*3.5, s*11.6); m.rotation.set(0,0,Math.atan2(gy,gx)); m.scale.set(7.5, 6.6, 5.2); }); }
     T.head.position.set(J.Hd[0], J.Hd[1], 0); T.head.scale.set(8.6, 10.2, 8.2); T.head.rotation.set(0, ty, Math.atan2(J.Hd[1]-J.S[1], J.Hd[0]-J.S[0]) - Math.PI/2);
     place(neck, J.S, [J.S[0]+(J.Hd[0]-J.S[0])*0.6, J.S[1]+(J.Hd[1]-J.S[1])*0.6, 0]);
     [1,-1].forEach((s,i)=>{ const o = J.side[s];
