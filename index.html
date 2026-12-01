@@ -137,6 +137,14 @@
   .wk-past b { font-size:14px; } .wk-past em { font-style:normal; color:#8e8e93; font-size:12px; margin-left:6px; }
   .wk-past ul { margin:8px 0 10px; padding:0; list-style:none; font-size:12.5px; line-height:1.6; color:#3a3a3c; }
   html.dark .wk-past { border-color:#3a3a3c; } html.dark .wk-past ul { color:#d1d1d6; }
+  .start-card { margin:10px 24px 0; padding:14px; border-radius:16px; background:#f2f2f7; }
+  .start-card .st-h { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:14px; }
+  .start-card .st-h button { border:none; background:none; color:#aeaeb2; font-size:14px; cursor:pointer; padding:4px 6px; }
+  .start-card .st-row { display:flex; gap:12px; align-items:center; width:100%; text-align:left; border:none; background:#fff; border-radius:12px; padding:12px; margin-bottom:6px; cursor:pointer; color:#111; }
+  .start-card .st-row i { flex:0 0 24px; height:24px; border-radius:50%; background:#111; color:#fff; font-style:normal; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .start-card .st-row b { display:block; font-size:14px; } .start-card .st-row em { display:block; font-style:normal; font-size:12px; color:#8e8e93; margin-top:2px; }
+  .start-card p { font-size:12px; color:#8e8e93; margin:8px 2px 0; } .start-card p button { border:none; background:none; color:#0a84ff; font-weight:700; font-size:12px; cursor:pointer; padding:0; }
+  html.dark .start-card { background:#1c1c1e; } html.dark .start-card .st-row { background:#2c2c2e; color:#f2f2f7; } html.dark .start-card .st-row i { background:#f2f2f7; color:#111; }
   .del-btn { border:none; background:#ff3b30; color:#fff; font-size:14px; font-weight:700; padding:10px 16px; border-radius:10px; cursor:pointer; }
   .cond-row { display:flex; gap:8px; margin:14px 24px 0; }
   .cond-chip {
@@ -1122,7 +1130,7 @@
     <a href="hypert.html">근비대 원리</a>
     <a href="machines.html">머신 브랜드 사전</a>
     <a href="move.html">머신 사용법</a>
-    <a href="routines.html">헬스 루틴 13가지</a>
+    <a href="routines.html">헬스 루틴</a>
     <a href="shop.html">장보기</a>
     <a href="privacy.html">개인정보처리방침</a>
     <div style="margin-top:8px;">칼로리는 식품의약품안전처 식품영양성분 DB 및 추정값입니다. 의학적 조언이 아닙니다.</div>
@@ -1199,7 +1207,7 @@
     <a href="hypert.html">근비대 원리</a>
     <a href="machines.html">머신 브랜드 사전</a>
     <a href="move.html">머신 사용법</a>
-    <a href="routines.html">헬스 루틴 13가지</a>
+    <a href="routines.html">헬스 루틴</a>
     <a href="shop.html">장보기</a>
     <a href="privacy.html">개인정보처리방침</a>
   </footer>
@@ -1242,6 +1250,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>처음 오신 분 안내</b> — 첫 화면에 할 일 세 가지(먹은 것 적기 · 루틴 고르기 · 구글로 저장)</li>
           <li><b>루틴 3가지 더</b> — 40대 이상 머신 전신, 무릎이 불편한 사람, 주말만 주 2회</li>
           <li><b>루틴 5가지 추가</b> — 직장인 주 3회, 점심시간 30분, 주 3회 상·하체·전신, 여성 바쁜 주 2회, 집에서 덤벨만. 상황별로 골라 보기</li>
           <li><b>생리 주기 가이드 다시 씀</b> — 근거가 약한 주기별 운동법을 빼고, 생리 전주 여유는 +100kcal로</li>
@@ -2436,7 +2445,17 @@ function renderSyncBar(){
   if(S.syncHideUntil && Date.now()<S.syncHideUntil){ el.innerHTML=''; return; }
   if(window.cloudOn && window.cloudOn()){ el.innerHTML=''; return; }
   if(!hasLocalRecords()){
-    el.innerHTML = `<button type="button" class="cloud-line" onclick="cloudLogin()">다른 기기에 적은 기록이 있나요? <b>구글로 로그인해서 불러오기</b></button>`;
+    if(S.startHide){
+      el.innerHTML = `<button type="button" class="cloud-line" onclick="cloudLogin()">다른 기기에 적은 기록이 있나요? <b>구글로 로그인해서 불러오기</b></button>`;
+      return;
+    }
+    el.innerHTML = `<div class="start-card">
+      <div class="st-h"><b>처음이세요? 이 중 하나만 해 보세요</b><button type="button" aria-label="안내 닫기" onclick="S.startHide=true;save();render();">✕</button></div>
+      <button type="button" class="st-row" onclick="openSheet()"><i>1</i><span><b>방금 먹은 것 하나 적기</b><em>음식 이름을 검색해서 누르면 끝나요</em></span></button>
+      <button type="button" class="st-row" onclick="goTab('lift')"><i>2</i><span><b>운동 루틴 고르기</b><em>주 2회부터 · 고르면 오늘 할 종목이 깔려요</em></span></button>
+      <button type="button" class="st-row" onclick="cloudLogin()"><i>3</i><span><b>구글로 저장하기 (선택)</b><em>폰을 바꿔도 기록이 남아요. 안 해도 이 폰에는 저장돼요</em></span></button>
+      <p>아래 큰 숫자는 오늘 먹을 단백질 목표예요. <button type="button" onclick="openSettings('goal')">내 몸에 맞추기</button></p>
+    </div>`;
     return;
   }
   el.innerHTML = `<div class="sync-line">
