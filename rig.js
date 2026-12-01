@@ -70,6 +70,11 @@ const RIGS = {
     bad:{ A:{ F:[25,19], P:[3,6], tor:142 } }, kpick:'y', legIK:true, hold:'H',
     props:[ { at:'O', c:[-2,-6], len:34, th:8, ang:0 }, backPad(26,11,60), { plate:true } ]
   },
+  leg_press_book: {  // 레그프레스(책 그림용): 등받이를 고정해 엉덩이가 뜨는 실수가 보이게
+    A:{ P:[0,0], tor:132, F:[34,26], H:[8,-4] }, B:{ F:[68,48] },
+    bad:{ A:{ F:[26,20], P:[5,11], tor:153, tor2:132 } }, kpick:'y', legIK:true, hold:'H', az:0.3, el:0.2,
+    props:[ { at:'O', c:[-2,-6], len:34, th:8, ang:0 }, { at:'O', c:[-25.6,11.9], len:60, th:7, ang:132 }, { plate:true } ]
+  },
   hack_squat: {
     A:{ P:[0,0], tor:104, F:[11,-84], H:'S+8,-6' }, B:{ P:[11,-42], F:[11,-84] },
     bad:{ B:{ P:[18,-40], tor:82 } }, kpick:'x', legIK:true, hold:'H',
@@ -133,8 +138,8 @@ const RIGS = {
     props:[ { at:'O', c:[6,-89], len:56, th:4, ang:0, depth:70 } ]
   },
   back_ext45: {  // 45도 백 익스텐션(로만체어): 다리는 45도로 뻗고 골반만 접었다 편다
-    A:{ P:[0,0], tor:-28, th:-135, sh:-135, ft:90, H:'S+9,-10' }, B:{ tor:45 },
-    bad:{ B:{ tor:66, tor2:78 } }, hold:'none', noHandle:true, az:0.5,
+    A:{ P:[0,0], tor:-28, th:-135, sh:-135, ft:90, H:'S+-16,-5' }, B:{ tor:39, H:'S+-1,-17' },
+    bad:{ B:{ tor:66, tor2:78, H:'S+9,-14' } }, hold:'none', noHandle:true, az:0.5,
     props:[ { at:'P', along:-135, d:12, side:10, len:26, th:8 }, { at:'O', c:[-68,-54], len:10, th:10, ang:45, depth:40 }, { at:'O', c:[-66,-70], len:26, th:4, ang:-45, depth:44 }, { at:'O', c:[-24,-92], len:110, th:4, ang:0, depth:60 }, { at:'O', c:[-30,-52], len:6, th:78, ang:-35, depth:8 } ]
   },
   shrug: {
@@ -147,6 +152,11 @@ const RIGS = {
     A:{ P:[0,0], tor:90, th:3, sh:-92, H:[6,8], hz:30 }, B:{ H:[6,48], hz:70 },
     bad:{ B:{ sy:8, H:[6,58], hz:66 } }, pole:[-0.5,-0.6,0.6], view:'front', noHandle:true,
     props:[ SEAT, backPad(28,11,56), { pad:'E', off:[0,5,0], size:[9,8,9] }, { lever:[-6,50], z:24 } ]
+  },
+  lateral_db: {  // 서서 하는 덤벨 레터럴 레이즈(책 그림용): 주머니 앞에서 시작해 몸 앞쪽 30도(견갑면)로 어깨 높이까지
+    A:{ P:[0,0], tor:88, th:-90, sh:-90, ft:90, H:'S+10,-54', hz:15 }, B:{ H:'S+27,-3', hz:66 },
+    bad:{ B:{ sy:7, H:'S+22,13', hz:57 } }, pole:[-0.3,0.35,0.9], view:'front', db:true, az:1.0, el:0.32,
+    props:[ { at:'O', c:[4,-89], len:60, th:4, ang:0, depth:80 } ]
   },
   rear_delt: {
     A:{ P:[0,0], tor:90, th:3, sh:-92, H:[40,46], hz:8 }, B:{ H:[4,48], hz:66 },
@@ -519,11 +529,13 @@ function rig3D(el, id, opts){
   const handle = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(1.9,1.9,R.bar?90:2*SW+10,20), metal)); handle.rotation.x = Math.PI/2; if(!wide && !R.noHandle) root.add(handle); junk.push(handle.geometry);
   const gripGeo = new THREE.CylinderGeometry(2.3,2.3,12,20); junk.push(gripGeo);
   const grips = [1,-1].map(()=>{ const m = shadowy(new THREE.Mesh(gripGeo, gripMat)); m.rotation.x = Math.PI/2; if(wide && !R.noHandle) root.add(m); return m; });
+  if(R.db){ const dg = new THREE.CylinderGeometry(5.2,5.2,3.4,24); junk.push(dg);  // 덤벨: 손잡이는 앞을 향하고 양끝에 원판
+    grips.forEach(m=>{ m.rotation.set(0,0,Math.PI/2); [-1,1].forEach(s=>{ const d = shadowy(new THREE.Mesh(dg, metal)); d.position.y = s*7.2; m.add(d); }); }); }
   // 카메라: 화면비를 보고 전신+기구가 다 들어오게
   const az0 = opts.az!=null ? opts.az : R.az!=null ? R.az : (R.view==='front' ? 1.15 : 0.55), el0 = opts.el!=null ? opts.el : R.el!=null ? R.el : 0.26;
   let az = az0, el2 = el0, dragging=false, lx=0, ly=0;
   const fovV = cam.fov*Math.PI/180, fovH = 2*Math.atan(Math.tan(fovV/2)*cam.aspect);
-  const RR = (B3.size*0.5) / Math.tan(Math.min(fovV, fovH)/2) * 1.07;
+  const RR = (B3.size*0.5) / Math.tan(Math.min(fovV, fovH)/2) * 1.07 * (opts.zoomOut||1);  // zoomOut: 그림용으로 한 발 물러선다
   function setCam(){ cam.position.set(RR*Math.sin(az)*Math.cos(el2), RR*Math.sin(el2), RR*Math.cos(az)*Math.cos(el2)); cam.lookAt(0,0,0); }
   setCam();
   const cvs = renderer.domElement;
