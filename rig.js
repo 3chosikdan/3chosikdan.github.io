@@ -195,6 +195,11 @@ const RIGS = {
     bad:{ B:{ P:[3,8], tor:90 } }, hold:'H',
     props:[ SEAT, backPad(26,11,52), { at:'O', c:[24,10], len:22, th:6, ang:0 }, { roller:'A', side:-1 } ]
   },
+  leg_curl_book: {  // 시티드 레그컬(책 그림용): 등받이를 고정해 엉덩이가 뜨는 실수가 보이게
+    A:{ P:[0,0], tor:100, th:2, sh:-8, H:[14,2] }, B:{ sh:-112 },
+    bad:{ B:{ P:[6,13], tor:104 } }, hold:'H', az:0.12, el:0.15,
+    props:[ SEAT, { at:'O', c:[-15.3,23.7], len:52, th:7, ang:100 }, { at:'K', off:[-8,8], len:22, th:6, ang:2 }, { roller:'A', side:-1 } ]
+  },
   hip_thrust: {
     A:{ P:[0,-12], tor:147, F:[34,-26], fta:0, ab:13, H:'P+2,10' }, B:{ P:[2,22], tor:185 },
     bad:{ B:{ P:[3,27], tor:190, tor2:204 } }, legIK:true, kpick:'y', hold:'H', az:0.6,
