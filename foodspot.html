@@ -1250,6 +1250,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>수정이 안 되던 음식 고침</b> — 검색 DB에서 넣은 음식도 삭제 없이 분량 수정 (사용자 의견 반영)</li>
           <li><b>처음 오신 분 안내</b> — 첫 화면에 할 일 세 가지(먹은 것 적기 · 루틴 고르기 · 구글로 저장)</li>
           <li><b>루틴 3가지 더</b> — 40대 이상 머신 전신, 무릎이 불편한 사람, 주말만 주 2회</li>
           <li><b>루틴 5가지 추가</b> — 직장인 주 3회, 점심시간 30분, 주 3회 상·하체·전신, 여성 바쁜 주 2회, 집에서 덤벨만. 상황별로 골라 보기</li>
@@ -3249,7 +3250,20 @@ function editMeal(id, ev){
   pendingDel = null;
   const base = foodBase(m.name);
   const raw = FOODS[base] || S.custom[base] || S.custom[m.name];
-  if(!raw){ toast('이 항목은 삭제 후 다시 적으세요'); return; }
+  if(!raw){ // 큰 DB·내 음식·직접 입력처럼 기본 목록에 없는 항목: 적어 둔 값 자체를 기준으로 분량만 고친다
+    const nm = String(m.name||'');
+    const mg = nm.match(/^(.*\S)\s+(\d+(?:\.\d+)?)\s*(g|ml)$/);
+    const mx = nm.match(/^(.*\S)\s+x(\d+(?:\.\d+)?)$/);
+    window._editId = id;
+    openSheet();
+    curSlot = m.slot || curSlot;
+    if(mg && +mg[2] > 0) openPortion(mg[1], m.kcal, m.p||0, m.c||0, m.f||0, +mg[2], +mg[2], mg[3]);
+    else if(mx && +mx[2] > 0){ const sc = +mx[2]; openPortion(mx[1], m.kcal/sc, (m.p||0)/sc, (m.c||0)/sc, (m.f||0)/sc); document.getElementById('portionNum').value = Math.round(sc*100); portionFromNum(); }
+    else openPortion(nm, m.kcal, m.p||0, m.c||0, m.f||0);
+    const b2 = document.querySelector('#stepPortion .photo-btn');
+    if(b2) b2.textContent = '수정하기';
+    return;
+  }
   const row = Array.isArray(raw) ? raw : [raw.kcal, raw.p, raw.c, raw.f];
   const [nk,np,nc,nf] = typeof normFood==='function' ? normFood(row) : row;
   window._editId = id;
