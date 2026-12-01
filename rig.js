@@ -495,7 +495,7 @@ function rig3D(el, id, opts){
     for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i); p.setXYZ(i, x+sg(x)*hx, y+sg(y)*hy, z+sg(z)*hz); }
     p.needsUpdate = true; g.computeBoundingSphere(); junk.push(g); return (rbox[k] = g); }
   function setProps(J){
-    propsAt(id, J).forEach((p,i)=>{
+    propsAt(id, J).filter((p,i)=>!(opts.hide||[]).includes(i)).forEach((p,i)=>{  // opts.hide: 그림용으로 소품 일부를 숨긴다
       let it = pool[i];
       if(!it || it.kind!==p.kind){ if(it) propG.remove(it.obj);
         let obj;
