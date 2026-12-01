@@ -77,7 +77,7 @@ function draw(range){
   const act = A.active||0, a3 = A.active3||0;
   document.getElementById('appNote').textContent = act ? `핵심 지표: 주 3일 이상 기록하는 비율 ${Math.round(a3/act*100)}% (하루 사용 중) · 매일 한 번씩만 셉니다` : '앱을 연 기기가 하루 한 번씩 세어져요. 개수만 모아요.';
   const refs = Object.keys(A).filter(k=>k.indexOf('ref_')===0).sort((a,b)=>A[b]-A[a]);
-  const RN = { ig:'인스타(운동팀)', igtips:'인스타 팁 페이지 조회', th:'스레드', kakao:'카톡', blog:'블로그' };
+  const RN = { ig:'인스타(운동팀)', igtips:'인스타 팁 페이지 조회', th:'스레드', kakao:'카톡', blog:'블로그', book:'여성 책 링크' };
   document.getElementById('refBox').innerHTML = refs.length ? refs.map(k=>`<div><b>${A[k]}</b><span>${RN[k.slice(4)]||k.slice(4)}</span></div>`).join('') : '<p class="sub">아직 없어요. 링크 끝에 ?ref=ig 처럼 붙이면 여기 셉니다.</p>';
   const dec = h=>{ try{ return new TextDecoder().decode(new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)))); }catch(_){ return h; } };
   const miss = Object.keys(A).filter(k=>k.indexOf('miss_')===0).sort((a,b)=>A[b]-A[a]).slice(0,30);

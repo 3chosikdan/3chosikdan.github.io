@@ -144,6 +144,24 @@
   .start-card .st-row i { flex:0 0 24px; height:24px; border-radius:50%; background:#111; color:#fff; font-style:normal; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; }
   .start-card .st-row b { display:block; font-size:14px; } .start-card .st-row em { display:block; font-style:normal; font-size:12px; color:#8e8e93; margin-top:2px; }
   .start-card p { font-size:12px; color:#8e8e93; margin:8px 2px 0; } .start-card p button { border:none; background:none; color:#0a84ff; font-weight:700; font-size:12px; cursor:pointer; padding:0; }
+  .fit-wrap { position:fixed; inset:0; z-index:300; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; justify-content:center; }
+  .fit-box { width:100%; max-width:520px; max-height:92vh; overflow:auto; background:#fff; border-radius:22px 22px 0 0; padding:20px 20px calc(20px + env(safe-area-inset-bottom)); }
+  .fit-box h3 { font-size:19px; letter-spacing:-.4px; margin-bottom:4px; } .fit-box .fit-sub { font-size:13px; color:#8e8e93; margin-bottom:14px; }
+  .fit-q { font-size:13px; font-weight:800; margin:14px 0 6px; } .fit-q em { font-style:normal; font-weight:500; color:#8e8e93; }
+  .fit-opts { display:flex; flex-wrap:wrap; gap:6px; } .fit-opts button { border:1.5px solid #e5e5ea; background:#fff; color:#111; border-radius:12px; padding:10px 13px; font-size:14px; font-weight:600; cursor:pointer; }
+  .fit-opts button.on { border-color:#111; background:#111; color:#fff; }
+  .fit-note { font-size:12px; color:#8e8e93; margin-top:6px; line-height:1.5; }
+  .fit-res { margin-top:16px; padding:14px; border-radius:16px; background:#f2f2f7; } .fit-res b { font-size:16px; } .fit-res p { font-size:13px; color:#3a3a3c; line-height:1.55; margin-top:4px; }
+  .fit-res .fit-days { font-size:12px; color:#8e8e93; margin-top:6px; }
+  .fit-go { width:100%; margin-top:10px; border:none; border-radius:14px; background:#111; color:#fff; font-size:15px; font-weight:800; padding:14px; cursor:pointer; }
+  .fit-alt { width:100%; margin-top:6px; border:none; border-radius:14px; background:#fff; color:#111; font-size:13px; font-weight:700; padding:11px; cursor:pointer; text-align:left; }
+  .fit-x { float:right; border:none; background:none; font-size:16px; color:#aeaeb2; cursor:pointer; padding:4px 6px; }
+  .gl { border-bottom:1.5px dotted #8e8e93; cursor:help; }
+  .gl-pop { position:fixed; left:16px; right:16px; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:310; max-width:480px; margin:0 auto; background:#111; color:#fff; border-radius:16px; padding:14px 16px; font-size:14px; line-height:1.55; box-shadow:0 8px 30px rgba(0,0,0,.3); }
+  .gl-pop b { display:block; margin-bottom:2px; } .gl-pop small { display:block; margin-top:6px; color:#aeaeb2; font-size:12px; }
+  html.dark .fit-box { background:#1c1c1e; color:#f2f2f7; } html.dark .fit-opts button { background:#2c2c2e; border-color:#3a3a3c; color:#f2f2f7; } html.dark .fit-opts button.on { background:#f2f2f7; color:#111; border-color:#f2f2f7; }
+  html.dark .fit-res { background:#2c2c2e; } html.dark .fit-res p { color:#d1d1d6; } html.dark .fit-go { background:#f2f2f7; color:#111; } html.dark .fit-alt { background:#1c1c1e; color:#f2f2f7; }
+  html.dark .gl-pop { background:#f2f2f7; color:#111; } html.dark .gl-pop small { color:#636366; }
   html.dark .start-card { background:#1c1c1e; } html.dark .start-card .st-row { background:#2c2c2e; color:#f2f2f7; } html.dark .start-card .st-row i { background:#f2f2f7; color:#111; }
   .del-btn { border:none; background:#ff3b30; color:#fff; font-size:14px; font-weight:700; padding:10px 16px; border-radius:10px; cursor:pointer; }
   .cond-row { display:flex; gap:8px; margin:14px 24px 0; }
@@ -1250,6 +1268,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>나한테 맞는 루틴 찾기</b> — 성별·경험·주 몇 번을 고르면 루틴을 추천 (가입 없이). 운동 탭의 어려운 말은 눌러서 뜻 보기</li>
           <li><b>45도 백 익스텐션 3D 추가</b> — 골반을 접었다 펴는 자세와 실수 3가지</li>
           <li><b>3D 자세 고침</b> — 루마니안 데드리프트는 바가 다리에 붙어 내려가게, 킥백은 무릎이 앞에서 시작하게, 어브덕션은 엉덩이 옆에 표시</li>
           <li><b>루마니안 데드리프트 3D 추가</b> — 머신 사용법에서 자세와 실수 4가지를 볼 수 있음</li>
@@ -2175,6 +2194,8 @@ const EMOJI = {
   "찌개":"🍲","탕":"🍲","국":"🍜","밥":"🍚","면":"🍜","라면":"🍜","치킨":"🍗","닭":"🍗","고기":"🥩","삼겹":"🥩","갈비":"🥩","회":"🍣","초밥":"🍣","샐러드":"🥗","피자":"🍕","버거":"🍔","파스타":"🍝","빵":"🥐","커피":"☕","라떼":"☕","아메리카노":"☕","계란":"🥚","사과":"🍎","바나나":"🍌","케이크":"🍰","맥주":"🍺","소주":"🍶"};
 /* ============ 상태 ============ */
 const S = JSON.parse(localStorage.getItem('foodspot') || '{}');
+/* 성별: 목표를 아직 안 정했어도 처음 고른 값을 쓴다 */
+function isF(){ return S.profile ? S.profile.sex==='f' : S.sex==='f'; }
 S.goal = S.goal || 2000;
 S.meals = S.meals || {};
 S.weights = S.weights || {};
@@ -2457,7 +2478,7 @@ function renderSyncBar(){
     el.innerHTML = `<div class="start-card">
       <div class="st-h"><b>처음이세요? 이 중 하나만 해 보세요</b><button type="button" aria-label="안내 닫기" onclick="S.startHide=true;save();render();">✕</button></div>
       <button type="button" class="st-row" onclick="openSheet()"><i>1</i><span><b>방금 먹은 것 하나 적기</b><em>음식 이름을 검색해서 누르면 끝나요</em></span></button>
-      <button type="button" class="st-row" onclick="goTab('lift')"><i>2</i><span><b>운동 루틴 고르기</b><em>주 2회부터 · 고르면 오늘 할 종목이 깔려요</em></span></button>
+      <button type="button" class="st-row" onclick="openFit()"><i>2</i><span><b>나한테 맞는 운동 루틴 찾기</b><em>질문 네 개 · 가입 없이 · 고르면 오늘 할 종목이 깔려요</em></span></button>
       <button type="button" class="st-row" onclick="cloudLogin()"><i>3</i><span><b>구글로 저장하기 (선택)</b><em>폰을 바꿔도 기록이 남아요. 안 해도 이 폰에는 저장돼요</em></span></button>
       <p>아래 큰 숫자는 오늘 먹을 단백질 목표예요. <button type="button" onclick="openSettings('goal')">내 몸에 맞추기</button></p>
     </div>`;
@@ -4282,7 +4303,7 @@ function render(){
 
   // condition chips (여성 프로필이면 생리주기 추가) — 오늘만
   const curCond = S.condition[viewDate];
-  const condList = {...CONDS, ...(S.profile && S.profile.sex==='f' ? {period:'생리'} : {})};
+  const condList = {...CONDS, ...(isF() ? {period:'생리'} : {})};
   const condRow = document.getElementById('condRow');
   const condMini = document.getElementById('condMini'), condBoxEl = document.getElementById('condBox');
   if(condRow) condRow.innerHTML = Object.entries(condList).map(([k,label])=>`<button type="button" class="cond-chip ${curCond===k?'on':''}" onclick="setCond('${k}')">${label}</button>`).join('');
@@ -4670,7 +4691,7 @@ function renderTrend(){
   for(let i=-(N-1);i<=0;i++){ const k=keyOffset(i); if(S.weights[k]!==undefined) pts.push({i:i+N-1, v:S.weights[k]}); }
   const gw = S.profile && S.profile.goalType!=='bf' && S.profile.goalWeight;
   const maPts = pts.map(p=>({i:p.i, v:maAt(keyOffset(p.i-(N-1)))})).filter(p=>p.v!==null).map(p=>({i:p.i, v:Math.round(p.v*10)/10}));
-  const cBands = (S.profile && S.profile.sex==='f' && typeof cycleBands==='function') ? cycleBands(N) : null;
+  const cBands = (isF() && typeof cycleBands==='function') ? cycleBands(N) : null;
   fancyLine('weightChart', pts, { n:N, goal: gw||null, ma: maPts, unit:'kg', bands: cBands, empty:'몸무게를 2일 이상 기록하면 그래프가 나와요' });
   document.getElementById('wNow').textContent = pts.length ? pts[pts.length-1].v + ' kg' : '';
   const rs = document.getElementById('trRange'); if(rs) rs.innerHTML = [[14,'2주'],[30,'1달'],[90,'3달']].map(([v,l])=>`<button type="button" class="${N===v?'on':''}" onclick="setTrRange(${v})">${l}</button>`).join('');
@@ -4976,7 +4997,7 @@ const GUIDE_MAIN = `
   </div>
 `;
 function openGuide(){
-  const isFemale = S.profile && S.profile.sex==='f';
+  const isFemale = isF();
   document.getElementById('guideBody').innerHTML = (isFemale ? GUIDE_CYCLE : '') + GUIDE_MAIN + (isFemale ? '' :
     `<div class="g-sec" style="background:#fff0f6;"><div class="g-title">🌙 생리 주기 가이드도 있어요</div><div class="g-body">⚙︎ 프로필에서 성별을 <b>여성</b>으로 설정하면, 생리 주기에 따라 체중과 식욕을 읽는 법이 여기 맨 위에 추가됩니다.</div></div>`);
   document.getElementById('overlay').classList.add('show');
@@ -5170,6 +5191,7 @@ function saveProfile(){
 }
 function openSettings(grp, anchor){
   const p = S.profile;
+  if(!p && S.sex) setSeg('segSex', S.sex);
   if(p){
     setSeg('segSex', p.sex);
     document.getElementById('pAge').value = p.age;
@@ -7120,7 +7142,7 @@ function renderWork(){
   const routines = loadStore(WK.rou, []);
   const exercises = loadStore(WK.ex, []);
   if(!routines.length){
-    const sex = S.profile && S.profile.sex;
+    const sex = isF() ? 'f' : 'm';
     const order = (sex==='f')
       ? ['f_hourglass','f_ul4','split5_now','full_3','upper_lower']
       : ['split5_now','f_hourglass','f_ul4','full_3','upper_lower'];
@@ -7744,7 +7766,7 @@ function workSummaryData(day){
 }
 function sumBody(view, D, dark){
   if(!window.BODYMAP) return '';
-  return window.BODYMAP.svg({ view, sex:(S.profile&&S.profile.sex==='f')?'f':'m', cls:'bodymap sm-map', skin: dark?'#2c2c2e':'#e9e9ee', hair: dark?'#3a3a3c':'#d8d8de', muscle: dark?'#3a3a3c':'#d6d6dc',
+  return window.BODYMAP.svg({ view, sex:isF()?'f':'m', cls:'bodymap sm-map', skin: dark?'#2c2c2e':'#e9e9ee', hair: dark?'#3a3a3c':'#d8d8de', muscle: dark?'#3a3a3c':'#d6d6dc',
     fill: id=> D.P.indexOf(id)>=0 ? '#30d158' : D.Q.indexOf(id)>=0 ? '#a8e6b8' : null });
 }
 function openWorkSummary(dateKey){
@@ -7930,7 +7952,7 @@ function whenText(ms){
 function bodySvg(view, R, cls){
   const BM = window.BODYMAP; if(!BM) return '';
   const dark = isDark();
-  return BM.svg({ view, sex:(S.profile&&S.profile.sex==='f')?'f':'m', cls, skin: dark?'#2c2c2e':'#ececf0', hair: dark?'#3a3a3c':'#d8d8de', muscle: dark?'#48484a':'#d1d1d6',
+  return BM.svg({ view, sex:isF()?'f':'m', cls, skin: dark?'#2c2c2e':'#ececf0', hair: dark?'#3a3a3c':'#d8d8de', muscle: dark?'#48484a':'#d1d1d6',
     fill: id=>R && R[id] ? recColor(R[id].st) : null });
 }
 function recoveryCardHtml(rou, pick){
@@ -8786,6 +8808,121 @@ function cyclePlanHtml(){
     <button type="button" class="mini-btn ${S.cycleBuf===false?'ghost':'pl-primary'}" style="margin-top:8px;" onclick="toggleCycleBuf()">생리 전주 여유 ${S.cycleBuf===false?'꺼짐 · 켜기':'켜짐 · 끄기'}</button></div>`;
   return h;
 }
+
+
+/* ── 나한테 맞는 루틴 찾기: 가입 없이 질문 네 개 ── */
+const FIT_Q = [
+  ['sex', '성별', '', [['f','여성'],['m','남성']]],
+  ['lv', '헬스 경험', '', [['new','처음이에요'],['y1','1년이 안 됐어요'],['y3','1~3년'],['adv','3년 넘게']]],
+  ['days', '일주일에 몇 번 갈 수 있나요', '', [['2','2번'],['3','3번'],['4','4번'],['5','5번 이상']]],
+  ['cond', '해당하는 게 있나요', '없으면 넘어가세요', [['knee','무릎이 불편해요'],['over40','40대 이상이에요'],['home','집에서 할래요'],['short','30분밖에 없어요']]]
+];
+function fitPick(a){ const r = fitPick0(a); return r[0]===r[1] ? [r[0], null] : r; }
+function fitPick0(a){
+  const d = +a.days || 3, f = a.sex==='f';
+  if(a.cond==='knee') return ['knee3', f ? 'f_busy2' : 'machine_start'];
+  if(a.cond==='home') return ['home_db3', null];
+  if(a.cond==='over40') return ['over40_3', f ? 'f_busy2' : 'machine_start'];
+  if(a.cond==='short') return [d<=2 ? (f?'f_busy2':'busy2') : d===3 ? 'office3' : 'lunch4', f ? 'f_busy2' : 'busy2'];
+  if(f){
+    if(a.lv==='new') return ['f_busy2', d>=3 ? 'f_glute3' : null];
+    if(d<=2) return ['f_busy2', 'f_glute3'];
+    if(d===3) return ['f_glute3', 'f_ul4'];
+    if(d===4 || a.lv==='y1') return ['f_ul4', 'f_glute3'];
+    return ['f_hourglass', 'f_ul4'];
+  }
+  if(a.lv==='new') return ['machine_start', d>=3 ? 'full_3' : null];
+  if(d<=2) return ['busy2', 'machine_start'];
+  if(d===3) return [a.lv==='y1' ? 'full_3' : 'ulf3', a.lv==='y1' ? 'ulf3' : 'ppl'];
+  if(d===4) return [a.lv==='adv' ? 'phul' : 'upper_lower', a.lv==='adv' ? 'upper_lower' : 'split4'];
+  return [a.lv==='adv' ? 'split5_now' : a.lv==='y3' ? 'ppl' : 'split3', a.lv==='adv' ? 'arnold' : 'upper_lower'];
+}
+function fitWhy(a, p){
+  const out = [];
+  if(a.lv==='new') out.push('처음이면 종목 수가 적고 머신 위주인 루틴이 오래 가요.');
+  if(a.cond==='knee') out.push('무릎을 깊게 굽히는 종목을 뺀 루틴이에요. 통증이 계속되면 진료가 먼저예요.');
+  if(a.cond==='over40') out.push('궤도가 정해진 머신만 써서 관절 부담이 적어요.');
+  if(p.days && a.days && String(p.days).indexOf(a.days)<0 && +a.days > parseInt(p.days)) out.push('주 '+p.days+'회 루틴이지만 '+a.days+'번 가면 순서대로 이어서 하면 돼요.');
+  if(p.days && a.days && +a.days < parseInt(p.days)) out.push('주 '+p.days+'회 루틴이에요. '+a.days+'번만 가도 순서대로 이어서 하면 돼요.');
+  return out.join(' ');
+}
+function openFit(){
+  window._fit = window._fit || { sex: S.profile ? S.profile.sex : (S.sex||''), lv:(S.fit&&S.fit.lv)||'', days:(S.fit&&S.fit.days)||'', cond:'' };
+  let w = document.getElementById('fitWrap');
+  if(!w){ w = document.createElement('div'); w.id = 'fitWrap'; w.className = 'fit-wrap'; w.addEventListener('click', e=>{ if(e.target===w) closeFit(); }); document.body.appendChild(w); }
+  renderFit(); statHit('v.app_fit_open');
+}
+function closeFit(){ const w = document.getElementById('fitWrap'); if(w) w.remove(); }
+function fitSet(k, v){ const a = window._fit; a[k] = (k==='cond' && a[k]===v) ? '' : v; renderFit(); }
+function renderFit(){
+  const w = document.getElementById('fitWrap'); if(!w) return; const a = window._fit;
+  let h = `<div class="fit-box"><button type="button" class="fit-x" aria-label="닫기" onclick="closeFit()">✕</button><h3>나한테 맞는 루틴 찾기</h3><div class="fit-sub">가입은 필요 없어요. 고른 내용은 이 폰에만 저장돼요.</div>`;
+  FIT_Q.forEach(([k, t, sub, opts])=>{
+    h += `<div class="fit-q">${t}${sub?` <em>${sub}</em>`:''}</div><div class="fit-opts">${opts.map(([v,l])=>`<button type="button" class="${a[k]===v?'on':''}" onclick="fitSet('${k}','${v}')">${l}</button>`).join('')}</div>`;
+    if(k==='sex' && a.sex==='f') h += `<div class="fit-note">여성을 고르면 생리 주기에 맞춰 체중과 식욕을 읽는 안내가 켜져요.</div>`;
+  });
+  if(a.sex && a.lv && a.days){
+    const [pid, alt] = fitPick(a); const p = WK_PRESETS.find(x=>x.id===pid), q = alt && WK_PRESETS.find(x=>x.id===alt);
+    if(p){
+      const why = fitWhy(a, p);
+      h += `<div class="fit-res"><b>${p.name}</b><p>${p.blurb}</p>${why?`<p>${why}</p>`:''}<div class="fit-days">${p.routines.map(r=>String(r.name).replace(/^[월화수목금토일]\s*/,'')).join(' → ')}</div>
+        <button type="button" class="fit-go" onclick="fitApply('${p.id}')">이 루틴으로 시작</button>
+        ${q?`<button type="button" class="fit-alt" onclick="fitApply('${q.id}')">다른 선택: <b style="font-size:13px;">${q.name}</b> · 주 ${q.days}회</button>`:''}
+        <button type="button" class="fit-alt" onclick="fitSave();closeFit();goTab('lift');">루틴 ${WK_PRESETS.length}가지 전부 보기</button></div>`;
+    }
+  } else h += `<div class="fit-note" style="margin-top:14px;">위 세 가지를 고르면 루틴을 하나 추천해 드려요.</div>`;
+  w.innerHTML = h + `</div>`;
+}
+function fitSave(){ const a = window._fit||{}; if(a.sex){ S.sex = a.sex; if(S.profile && S.profile.sex!==a.sex) S.profile.sex = a.sex; } S.fit = { lv:a.lv, days:a.days, cond:a.cond }; save(); }
+function fitApply(pid){
+  fitSave(); S.startHide = true; save(); closeFit(); statHit('v.app_fit_'+pid);
+  goTab('lift'); applyPreset(pid);
+}
+
+/* ── 책에서 온 링크: 3cho.kr/?start=book → 여성으로 맞추고 1단계 루틴을 깐다(기기당 한 번) ── */
+(function(){ try{
+  const q = new URLSearchParams(location.search); if(q.get('start')!=='book') return;
+  q.delete('start'); const qs = q.toString(); history.replaceState(null, '', location.pathname + (qs?'?'+qs:'') + location.hash);
+  if(localStorage.getItem('3cho_start_book')) return; localStorage.setItem('3cho_start_book', todayKey());
+  setTimeout(()=>{ try{
+    if(!S.profile) S.sex = 'f';
+    S.fit = S.fit || { lv:'new', days:'2', cond:'' }; S.startHide = true; save();
+    goTab('lift'); applyPreset('f_busy2'); statHit('v.app_ref_book');
+    toast('책 1단계 루틴을 넣었어요 · A와 B를 번갈아 하세요');
+  }catch(_){} }, 400);
+}catch(_){} })();
+
+/* ── 용어 풀이: 운동 탭의 어려운 말에 점선을 긋고, 누르면 설명을 띄운다 ── */
+const GLOSS = {
+  '탑세트':'그날 그 종목에서 가장 무겁게 하는 한 세트예요. 이 세트의 무게와 횟수를 적어서 지난번과 비교해요.',
+  '백오프':'탑세트 다음에 무게를 10~20% 낮춰서 하는 세트예요. 자세를 지키면서 양을 채우는 용도예요.',
+  '워밍업':'본 세트 전에 가벼운 무게로 몸을 푸는 세트예요. 적지 않아도 돼요.',
+  '피더':'워밍업과 탑세트 사이에, 무거운 무게에 익숙해지려고 1~3번만 들어 보는 세트예요. 적지 않아도 돼요.',
+  '볼륨':'운동한 양이에요. 보통 한 부위를 일주일에 몇 세트 했는지로 봐요.',
+  'RIR':'몇 번 더 할 수 있었는지예요. RIR 2는 "두 번은 더 할 수 있었다"는 뜻이에요.',
+  '무분할':'갈 때마다 온몸을 다 하는 방식이에요. 주 2~3번 가는 사람에게 맞아요.',
+  '분할':'요일마다 다른 부위를 나눠서 하는 방식이에요. 자주 가는 사람에게 맞아요.',
+  '디로드':'일부러 무게나 세트를 줄여 쉬어 가는 주예요.',
+  '힌지':'무릎은 거의 그대로 두고 엉덩이를 뒤로 빼며 상체를 숙이는 동작이에요. 데드리프트가 대표예요.',
+  '외전':'다리를 옆으로 벌리는 동작이에요. 힙 어브덕션이 대표예요.'
+};
+const GLOSS_RE = /(탑세트|백오프|워밍업|피더|볼륨|RIR|무분할|분할|디로드|힌지|외전)/;
+function glossMark(root){
+  if(!root) return; const seen = {}; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null); const hits = []; let n;
+  while((n = tw.nextNode())){ const pe = n.parentElement; if(!pe || pe.closest('.gl,button,a,summary,label,input,textarea,select,option,script,style')) continue; const m = GLOSS_RE.exec(n.nodeValue); if(m && !seen[m[1]]){ seen[m[1]] = 1; hits.push([n, m]); } }
+  hits.forEach(([node, m])=>{ try{ const mid = node.splitText(m.index); mid.splitText(m[1].length); const sp = document.createElement('span'); sp.className = 'gl'; sp.dataset.g = m[1]; sp.textContent = m[1]; mid.parentNode.replaceChild(sp, mid); }catch(_){} });
+}
+function glossShow(k){
+  glossHide(); const d = document.createElement('div'); d.className = 'gl-pop'; d.id = 'glPop';
+  d.innerHTML = `<b>${k}</b>${GLOSS[k]||''}<small>아무 데나 누르면 닫혀요</small>`; document.body.appendChild(d);
+}
+function glossHide(){ const d = document.getElementById('glPop'); if(d) d.remove(); }
+document.addEventListener('click', e=>{
+  const g = e.target.closest && e.target.closest('.gl');
+  if(g){ e.preventDefault(); e.stopPropagation(); glossShow(g.dataset.g); return; }
+  glossHide();
+}, true);
+(function(){ const _rw = renderWork; renderWork = function(){ const r = _rw.apply(this, arguments); try{ if(homeMode==='lift') glossMark(document.getElementById('workPanel')); }catch(_){} return r; }; })();
 
 /* 유입 경로: 3cho.kr/?ref=ig 처럼 들어오면 기기당 한 번만 센다 */
 (function(){ try{ const q = new URLSearchParams(location.search), r = (q.get('ref')||'').toLowerCase();
