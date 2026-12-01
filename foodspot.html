@@ -130,6 +130,13 @@
   .meal .name { font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .meal .time { font-size:11px; color:#8e8e93; margin-top:2px; }
   .meal .kcal { font-size:15px; font-weight:700; }
+  .move-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:2px 12px 12px; font-size:12.5px; color:#8e8e93; }
+  .move-row button { border:none; background:#f2f2f7; color:#111; font-size:13px; font-weight:700; padding:8px 12px; border-radius:10px; cursor:pointer; }
+  html.dark .move-row button { background:#2c2c2e; color:#f2f2f7; }
+  .wk-past { margin:0 8px 8px; padding:14px; border-radius:14px; border:1.5px solid #e5e5ea; }
+  .wk-past b { font-size:14px; } .wk-past em { font-style:normal; color:#8e8e93; font-size:12px; margin-left:6px; }
+  .wk-past ul { margin:8px 0 10px; padding:0; list-style:none; font-size:12.5px; line-height:1.6; color:#3a3a3c; }
+  html.dark .wk-past { border-color:#3a3a3c; } html.dark .wk-past ul { color:#d1d1d6; }
   .del-btn { border:none; background:#ff3b30; color:#fff; font-size:14px; font-weight:700; padding:10px 16px; border-radius:10px; cursor:pointer; }
   .cond-row { display:flex; gap:8px; margin:14px 24px 0; }
   .cond-chip {
@@ -1235,6 +1242,8 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>지난 운동 불러오기</b> — 2주, 3주 전 기록도 운동 화면에서 바로 보고 그날 종목 그대로 시작 (사용자 의견 반영)</li>
+          <li><b>끼니 옮기기</b> — 잘못 넣은 음식을 눌러서 다른 끼니로 바로 이동 (사용자 의견 반영)</li>
           <li><b>백업 안내 띠 없앰</b> — 홈에 계속 뜨던 안내를 뺐어요. 옮기기는 더보기 → 다른 기기로 옮기기</li>
           <li><b>음식 검색 개선</b> — 순서 바꿔 써도 찾고("신라면 농심"), 없으면 비슷한 이름으로 (설문 의견 반영)</li>
           <li><b>운동 기록 사라짐 수정</b> — 기기 간 동기화 때 하루 운동이 한 종목만 남던 문제 (설문 의견 반영)</li>
@@ -3204,6 +3213,13 @@ function deleteMeal(id, ev){
   if(gone){ lastUndo = { date:k, restore:[gone] }; toast('삭제됨', true); }
   else toast('삭제됨');
 }
+function moveMeal(id, i){
+  const to = S.slots[i]; if(!to) return;
+  const m = (S.meals[viewDate]||[]).find(x=>x.id===id); if(!m) return;
+  m.slot = to;
+  pendingDel = null; save(); render();
+  toast(to+'(으)로 옮겼어요');
+}
 function editMeal(id, ev){
   if(ev) ev.stopPropagation();
   const m = (S.meals[viewDate]||[]).find(x=>x.id===id);
@@ -4335,7 +4351,7 @@ function render(){
           ${pendingDel===m.id
             ? `<div><button class="edit-btn" onclick="editMeal('${m.id}', event)">수정</button><button class="del-btn" onclick="deleteMeal('${m.id}', event)">삭제</button></div>`
             : `<div class="kcal">${m.est?'~':''}${m.kcal}</div>`}
-        </div>`).join('') + `</div>`;
+        </div>${pendingDel===m.id ? `<div class="move-row"><span>다른 끼니로</span>${S.slots.map((x,i)=>x===(m.slot||'간식') ? '' : `<button type="button" onclick="moveMeal('${m.id}', ${i})">${x}</button>`).join('')}</div>` : ''}`).join('') + `</div>`;
     });
     // 어제 이 끼니 그대로 — 오늘 아직 안 적은 끼니만
     if(isToday && yestMeals.length){
@@ -6446,22 +6462,58 @@ function finishWorkout(){
   renderWork();
   setTimeout(()=>openWorkSummary(viewDate), 350);
 }
+function agoLabel(k){
+  const d = Math.round((new Date(viewDate+'T12:00:00') - new Date(k+'T12:00:00'))/86400000);
+  if(d<=0) return '';
+  return d<7 ? d+'일 전' : Math.floor(d/7)+'주 전';
+}
+function lastSetKey(exId){
+  const log = loadStore(WK.log, {});
+  const keys = Object.keys(log).sort().filter(d=>d<viewDate);
+  for(let i=keys.length-1;i>=0;i--){
+    const e = (log[keys[i]].entries||[]).find(x=>x.exerciseId===exId);
+    if(e && ((e.top && e.top.weight>0) || (e.backoff && e.backoff.weight>0) || (e.sets||[]).some(s=>s&&s.weight>0))) return keys[i];
+  }
+  return null;
+}
 function recentWorkHtml(){
   const log = loadStore(WK.log, {});
   const rus = loadStore(WK.rou, []);
   const keys = Object.keys(log).filter(k=>{
     const d = log[k];
-    return d && workLines(d).length;
-  }).sort().reverse().slice(0, 10);
+    return k<viewDate && d && workLines(d).length;
+  }).sort().reverse().slice(0, 12);
   if(!keys.length) return '';
-  return `<details class="wk-fold" ${window._wkRecentOpen?'open':''} ontoggle="window._wkRecentOpen=this.open"><summary>최근 운동 · ${keys.length}회</summary><div class="wk-fold-body" style="padding:0;">` + keys.map(k=>{
+  const wdN = ['일','월','화','수','목','금','토'];
+  return `<details class="wk-fold" style="margin-top:10px;" ${window._wkRecentOpen?'open':''} ontoggle="window._wkRecentOpen=this.open"><summary>지난 운동 기록 보기 · 그날 종목 불러오기</summary><div class="wk-fold-body" style="padding:8px 0 0;">` + keys.map(k=>{
     const d = log[k];
     const rou = rus.find(r=>r.id===d.routineId);
-    const name = (d.savedRoutine && d.savedRoutine.name) || (rou && rou.name) || '루틴';
-    const n = workLines(d).length;
-    const mark = d.done ? '완료' : '기록';
-    return `<button type="button" class="wk-pick" onclick="goToDate('${k}');setHomeMode('lift')"><b>${k.slice(5).replace('-','.')} · ${name}</b><span>${mark} · 종목 ${n}개${d.durationMin?' · '+d.durationMin+'분':''}</span></button>`;
+    const name = String((d.savedRoutine && d.savedRoutine.name) || (rou && rou.name) || '루틴 없이').replace(/[<>]/g,'');
+    const lines = workLines(d);
+    const wd = wdN[new Date(k+'T12:00:00').getDay()];
+    return `<div class="wk-past"><b>${k.slice(5).replace('-','.')} ${wd} · ${name}</b><em>${agoLabel(k)}</em>
+      <ul>${lines.map(x=>'<li>'+String(x).replace(/[<>]/g,'')+'</li>').join('')}</ul>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="mini-btn" style="background:#111;color:#fff;" onclick="loadPastDay('${k}')">이 날 종목으로 하기</button><button type="button" class="mini-btn ghost" onclick="goToDate('${k}');setHomeMode('lift')">그날 기록 열기</button></div></div>`;
   }).join('') + `</div></details>`;
+}
+function loadPastDay(k){
+  const src = loadStore(WK.log, {})[k]; if(!src) return;
+  const exs = loadStore(WK.ex, []);
+  const ids = [];
+  (src.entries||[]).forEach(e=>{
+    const has = (e.top&&e.top.weight>0) || (e.backoff&&e.backoff.weight>0) || (e.sets||[]).some(x=>x&&x.weight>0);
+    if(has && exs.some(x=>x.id===e.exerciseId) && !ids.includes(e.exerciseId)) ids.push(e.exerciseId);
+  });
+  if(!ids.length){ toast('불러올 종목이 없어요'); return; }
+  const day = todayLog();
+  if(!entriesAreDraft(day) && !confirm('지금 적은 중량이 있습니다. 그날 종목으로 바꿀까요?')) return;
+  day.routineId = null;
+  day.routineLocked = true;
+  day.entries = ids.map(id=>copySet(id, lastSet(id)));
+  putTodayLog(day);
+  window._wkRecentOpen = false; window._rouOpen = false;
+  renderWork();
+  toast(k.slice(5).replace('-','.')+' 종목 '+ids.length+'개를 불러왔어요');
 }
 function setSleepHours(v){
   const day = todayLog();
@@ -6815,6 +6867,7 @@ function bootTodayRoutine(){
   const want = routineForToday(rus, wd);
   const exist = log[viewDate];
   if(exist && exist.routineId && rus.some(r=>r.id===exist.routineId)) return;
+  if(exist && exist.routineLocked && !exist.routineId) return;
   if(!want) return;
   if(exist){
     exist.routineId = want.id;
@@ -6902,6 +6955,7 @@ function renderWork(){
       <button type="button" class="mini-btn ghost" onclick="openRouSheet(todayLog().routineId)">종목·순서</button>
       ${rou ? `<button type="button" class="mini-btn ghost" onclick="shareRoutine()">${ico('share',14)} 루틴 공유</button>` : ''}
     </div>
+    ${recentWorkHtml()}
     ${rou ? `<details class="wk-help"><summary>루틴 이름 바꾸기</summary><label class="flabel" for="rouNameEdit" style="margin-top:8px;">루틴 이름</label>
       <input class="txt-input" id="rouNameEdit" value="${String(rou.name||'').replace(/"/g,'')}" aria-label="루틴 이름" placeholder="수 어깨">
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
@@ -6947,7 +7001,6 @@ function renderWork(){
     </div>
     <button type="button" class="mini-btn" style="margin-top:8px;" onclick="finishWorkout()">운동 완료 · 저장 확인</button>
     ${day.done ? `<details class="wk-fold wk-saved" ${window._wkSavedOpen?'open':''} ontoggle="window._wkSavedOpen=this.open"><summary>✓ 저장됨 · ${day.durationMin||0}분${day.finishedAt?' · '+hhmm(day.finishedAt):''} · 종목 ${workLines(day).length}개</summary><div class="wk-fold-body">${workLines(day).map(l=>l.replace(/</g,'')).join('<br>')}</div></details>` : ''}
-    ${recentWorkHtml()}
     ${(()=>{ const t = weakMuscleText(); return t ? `<div class="wk-weak">${t}</div>` : ''; })()}
     <div class="info-line" style="margin-top:18px;"><button type="button" onclick="openWhy()">${ico('book',15)} <b>근비대 원리</b> — 왜 탑세트 하나만 적나</button><a href="hypert.html">긴 글 ›</a></div>
     <div class="flabel" style="margin-top:18px;">백오프 자동 계산</div>
@@ -6977,7 +7030,7 @@ function quickRowHtml(exId, ex, unit, ent, sid, light){
   const tgDiff = tg && !(+tg.w===+prev.top.weight && +tg.r===+prev.top.reps);
   const ul = uLabel(unit);
   return `<div class="wk-quick">
-    <div class="q-last">지난번 · ${bits.join(' · ')}${pu}${tg&&tg.setupDiff?' · 세팅 달랐음':''}</div>
+    <div class="q-last">지난번${(()=>{ const a = agoLabel(lastSetKey(exId)||viewDate); return a ? '('+a+')' : ''; })()} · ${bits.join(' · ')}${pu}${tg&&tg.setupDiff?' · 세팅 달랐음':''}</div>
     <div class="q-btns"><button type="button" class="q-same" onclick="sameAsLast('${sid}')">✓ 똑같이 했어요</button>${tgDiff ? `<button type="button" class="q-up" onclick="hitTarget('${sid}')">🎯 ${tg.w}${ul}×${tg.r} 성공<span>${tg.why}</span></button>` : ''}</div>
   </div>`;
 }
