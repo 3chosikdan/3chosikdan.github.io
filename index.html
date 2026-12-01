@@ -1242,6 +1242,8 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>루틴 5가지 추가</b> — 직장인 주 3회, 점심시간 30분, 주 3회 상·하체·전신, 여성 바쁜 주 2회, 집에서 덤벨만. 상황별로 골라 보기</li>
+          <li><b>생리 주기 가이드 다시 씀</b> — 근거가 약한 주기별 운동법을 빼고, 생리 전주 여유는 +100kcal로</li>
           <li><b>지난 운동 불러오기</b> — 2주, 3주 전 기록도 운동 화면에서 바로 보고 그날 종목 그대로 시작 (사용자 의견 반영)</li>
           <li><b>끼니 옮기기</b> — 잘못 넣은 음식을 눌러서 다른 끼니로 바로 이동 (사용자 의견 반영)</li>
           <li><b>백업 안내 띠 없앰</b> — 홈에 계속 뜨던 안내를 뺐어요. 옮기기는 더보기 → 다른 기기로 옮기기</li>
@@ -1250,7 +1252,7 @@
           <li><b>탭 구분</b> — 아래 탭 글씨를 진하게, 컴퓨터에서는 위에 식단/운동 전환도</li>
           <li><b>메뉴 정리</b> — 아래 탭에 운동·더보기, 설정은 묶음별로</li>
           <li><b>기록할 것 설정</b> — 운동만 쓰면 운동 화면으로 바로</li>
-          <li><b>생리 주기</b> — 체중 그래프에 표시, 생리 전주 +150kcal</li>
+          <li><b>생리 주기</b> — 체중 그래프에 표시, 생리 전주 +100kcal</li>
           <li><b>머신 브랜드 사전</b> — 29곳 1,190종, 브랜드별 사용법</li>
           <li><b>30일 바디 챌린지</b> — 비포·애프터 리포트 카드</li>
           <li><b>오늘 뭐하지</b> — 회복된 근육 기준 루틴 추천</li>
@@ -4786,58 +4788,53 @@ document.addEventListener('keydown', e=>{
 /* ============ 식단 가이드 (여성 프로필이면 생리주기 섹션 상단) ============ */
 const GUIDE_CYCLE = `
   <div class="g-sec" style="background:#fff0f6;border:1.5px solid #ffd6e7;">
-    <div class="g-title">🌙 생리주기별 식단 — 호르몬에 맞춰 먹기</div>
+    <div class="g-title">🌙 생리 주기와 식단·운동 — 연구로 걸러서</div>
     <div class="g-body">
-      여성의 몸은 4주 내내 같지 않습니다. 에스트로겐·프로게스테론이 오르내리며 <b>기초대사·식욕·인슐린 감수성·수분</b>이 다 바뀌어요. 주기를 거스르지 말고 <b>올라타면</b> 훨씬 편합니다.
+      주기에 따라 <b>수분·식욕·컨디션</b>은 달라져요. 하지만 "주기 단계마다 운동과 식단을 바꿔야 한다"는 말은 근거가 약합니다. 프로그램은 그대로 두고, <b>숫자를 읽는 법</b>만 바꾸면 돼요.
     </div>
   </div>
 
   <div class="g-sec">
-    <div class="g-title">① 생리기 (1~5일) — 회복 · 철분</div>
+    <div class="g-title">① 운동 — 주기에 맞춰 바꿀 필요 없어요</div>
     <div class="g-body">
-      출혈로 <b>철분이 빠져나가는 시기</b>. 무리한 감량 금지, 몸을 달래는 주간.<br>
-      · <b>철분 보충:</b> 소고기 살코기, 시금치, 두부, 계란, 조개류 → 비타민C(피망·딸기·귤)와 같이 먹으면 흡수 ↑<br>
-      · <b>따뜻하게:</b> 미역국·된장국 등 국물로 복부 이완, 나트륨만 과하지 않게<br>
-      · 단 게 당기면 참지 말고 다크초콜릿 한 조각·바나나로 → 폭식 방지<br>
-      · 카페인·과한 나트륨은 경련·부종 악화 → 줄이기
-    </div>
-  </div>
-
-  <div class="g-sec" style="background:#eafaf0;">
-    <div class="g-title">② 난포기 (6~13일) — 황금기 · 감량 최적</div>
-    <div class="g-body">
-      에스트로겐 상승 → <b>기분·에너지·인슐린 감수성 최고</b>. 살이 가장 잘 빠지고 운동 성과도 좋은 구간.<br>
-      · <b>여기서 강하게:</b> 감량 강도 높여도 됨, 강도 높은 운동·근력 집중<br>
-      · 탄수 활용도 좋으니 <b>운동 전후 탄수</b> 적극 섭취(고구마·현미·바나나)<br>
-      · 단백질 꾸준히(LBM 기준) → 근육 만들기 최적 타이밍
-    </div>
-  </div>
-
-  <div class="g-sec">
-    <div class="g-title">③ 배란기 (14~16일) — 정점 후 전환</div>
-    <div class="g-body">
-      에너지 정점. 이후 프로게스테론이 오르기 시작.<br>
-      · 항염 식품으로 몸 준비: <b>오메가3</b>(연어·고등어·들기름), 채소·베리류<br>
-      · 수분·식이섬유 넉넉히 → 다음 주 부종·변비 대비
+      "난포기에 고강도, 황체기엔 가볍게" 같은 주기별 운동법은 연구를 모아 보면 <b>일관된 효과가 확인되지 않았어요</b>(2023년 리뷰).<br>
+      · 루틴은 평소대로 갑니다<br>
+      · 컨디션이 안 좋은 날은 <b>그날 무게만</b> 조금 낮추세요. 쉬는 게 아니라 조절이에요<br>
+      · 생리 중이라고 운동을 쉬어야 한다는 근거도 없어요. 할 만하면 하세요
     </div>
   </div>
 
   <div class="g-sec" style="background:#fff3f2;">
-    <div class="g-title">④ 황체기 (17~28일) — PMS · 식욕 폭발 구간</div>
+    <div class="g-title">② 생리 전 1주 — 체중계가 거짓말하는 주</div>
     <div class="g-body">
-      프로게스테론 ↑ → <b>기초대사가 오히려 약간 올라가고(하루 100~300kcal 더 씀)</b>, 대신 <b>식욕 폭발·단 것 갈망·수분 저류</b>가 옵니다. 여기서 다이어터가 제일 많이 무너져요.<br>
-      · <b>체중 1~2kg 늘어도 지방 아님 = 수분입니다.</b> 이때 몸무게 숫자는 무시하세요 (3초식단이 🌙 표시로 추세만 보게 도와줍니다)<br>
-      · 단 갈망엔 <b>복합탄수 + 단백질</b>: 고구마+그릭요거트, 오트밀+프로틴, 다크초콜릿 한 조각<br>
-      · <b>마그네슘·비타민B6</b>(견과·바나나·통곡물)가 PMS·기분 완화<br>
-      · 정 배고프면 참지 말고 목표를 살짝 늘리세요 — 이 주간 과한 절식은 폭식 부메랑<br>
-      · 나트륨·카페인·술 줄이면 부종·유방통이 덜함
+      · <b>체중이 0.5~2kg 올라도 대부분 수분</b>이에요. 살이 찐 게 아닙니다. 체중은 지난달 같은 시기와 비교하세요 (3초식단이 🌙 표시로 구분해 줘요)<br>
+      · 안정 시 대사는 조금 오르지만 <b>하루 30~120kcal 정도</b>로 작아요. 사람마다 차이도 큽니다<br>
+      · 식욕이 늘면 참다가 터지는 것보다 <b>계획에 넣는 게</b> 나아요. 3초식단은 이 주에 하루 +100kcal 여유를 둡니다<br>
+      · 단 게 당기면 고구마+그릭요거트, 오트밀+프로틴처럼 <b>탄수화물과 단백질을 같이</b>
+    </div>
+  </div>
+
+  <div class="g-sec">
+    <div class="g-title">③ 생리 중 — 철분만 챙기기</div>
+    <div class="g-body">
+      · 출혈이 많은 편이면 <b>철분 음식</b>(소고기 살코기, 조개, 두부, 시금치)을 챙기세요. 비타민C(귤·딸기·피망)와 같이 먹으면 흡수가 좋아져요<br>
+      · 어지럽거나 유난히 피곤한 게 계속되면 병원에서 철분 수치를 확인하세요
+    </div>
+  </div>
+
+  <div class="g-sec" style="background:#fff8e6;">
+    <div class="g-title">④ 생리가 멈추거나 불규칙해지면</div>
+    <div class="g-body">
+      "운동을 많이 하면 원래 그렇다"는 말은 틀려요. <b>먹는 양이 쓰는 양에 비해 부족하다는 신호</b>입니다.<br>
+      · 감량을 멈추고 유지 칼로리로 돌아가세요<br>
+      · 산부인과나 내분비내과 진료를 받으세요. 오래 두면 뼈 건강에 영향이 갑니다
     </div>
   </div>
 
   <div class="g-sec" style="background:#111;color:#fff;">
     <div class="g-title" style="color:#ff9dc4;">💡 핵심 한 줄</div>
     <div class="g-body" style="color:#e5e5ea;">
-      난포기(6~13일)에 밀어붙이고, 황체기(17~28일)엔 몸무게 숫자 대신 추세만 보며 자책하지 마세요. 주기를 이기려 하지 말고 <b>주기에 맞춰</b>가 정답입니다.
+      운동과 식단은 그대로, 체중 숫자만 주기를 감안해서 읽으세요. 생리 전주의 체중은 지난달 생리 전주와 비교하는 게 맞습니다.
     </div>
   </div>
 `;
@@ -4943,7 +4940,7 @@ const GUIDE_MAIN = `
 function openGuide(){
   const isFemale = S.profile && S.profile.sex==='f';
   document.getElementById('guideBody').innerHTML = (isFemale ? GUIDE_CYCLE : '') + GUIDE_MAIN + (isFemale ? '' :
-    `<div class="g-sec" style="background:#fff0f6;"><div class="g-title">🌙 생리주기별 식단도 있어요</div><div class="g-body">⚙︎ 프로필에서 성별을 <b>여성</b>으로 설정하면, 주기 4단계에 맞춘 식단 가이드가 여기 맨 위에 추가됩니다.</div></div>`);
+    `<div class="g-sec" style="background:#fff0f6;"><div class="g-title">🌙 생리 주기 가이드도 있어요</div><div class="g-body">⚙︎ 프로필에서 성별을 <b>여성</b>으로 설정하면, 생리 주기에 따라 체중과 식욕을 읽는 법이 여기 맨 위에 추가됩니다.</div></div>`);
   document.getElementById('overlay').classList.add('show');
   document.getElementById('guideSheet').classList.add('show');
 }
@@ -5709,7 +5706,7 @@ const WK_PRESETS = [
         ['케이블 푸시다운','삼두','cable','']
       ]}
     ]},
-  { id:'busy2', days:'2', level:'초·중급', backoffPct:75, name:'바쁜 직장인 주 2회 전신', blurb:'45분 컷 · 주 2번만 가도 근육이 유지·성장하는 최소 루틴',
+  { id:'busy2', days:'2', level:'초·중급', tags:['busy'], backoffPct:75, name:'바쁜 직장인 주 2회 전신', blurb:'45분 컷 · 주 2번만 가도 근육이 유지·성장하는 최소 루틴',
     routines: [
       { id:'b2_a', name:'주2회 전신 A', light:false, note:'큰 근육 위주 5종목. 쉬는 시간 2분 30초를 지키면 45분.', items:[
         ['핵스쿼트','대퇴사두','machine_compound',''],
@@ -5880,6 +5877,114 @@ const WK_PRESETS = [
         ['힙 어브덕션','둔근','machine_isolation',''],
         ['시티드 로우','등','machine_compound','']
       ]}
+    ]},
+  { id:'office3', days:'3', level:'초·중급', tags:['busy'], backoffPct:75, name:'직장인 주 3회 전신 A·B·C', blurb:'퇴근 후 40분 · 월·수·금 전신. 날마다 종목이 달라 지루하지 않아요',
+    routines: [
+      { id:'o3_a', name:'직장인 전신 A', light:false, note:'5종목 40분. 첫 종목만 탑+백오프, 나머지는 2세트.', items:[
+        ['레그프레스','대퇴사두','machine_compound',''],
+        ['체스트 프레스','가슴','machine_compound',''],
+        ['랫풀다운','등','machine_compound',''],
+        ['시티드 레그컬','햄스트링','machine_isolation',''],
+        ['케이블 레터럴 레이즈','어깨','cable','']
+      ]},
+      { id:'o3_b', name:'직장인 전신 B', light:false, note:'A와 다른 각도. 등·하체 뒤쪽 위주.', items:[
+        ['힙 쓰러스트 머신','둔근','machine_compound',''],
+        ['시티드 로우','등','machine_compound',''],
+        ['인클라인 머신 프레스','가슴','machine_compound',''],
+        ['레그 익스텐션','대퇴사두','machine_isolation',''],
+        ['페이스풀','어깨','cable','']
+      ]},
+      { id:'o3_c', name:'직장인 전신 C', light:false, note:'주 마지막 날. 팔까지 가볍게 마무리.', items:[
+        ['핵스쿼트','대퇴사두','machine_compound',''],
+        ['하이로우','등','machine_compound',''],
+        ['숄더 프레스','어깨','machine_compound',''],
+        ['케이블 컬','이두','cable',''],
+        ['푸시다운','삼두','cable','']
+      ]}
+    ]},
+  { id:'lunch4', days:'4', level:'초·중급', tags:['busy'], backoffPct:75, name:'점심시간 30분 주 4회', blurb:'하루 4종목 30분 · 상체·하체를 번갈아. 샤워 시간까지 한 시간 안에',
+    routines: [
+      { id:'l4_ua', name:'30분 상체 A', light:false, note:'4종목. 쉬는 시간 90초~2분.', items:[
+        ['체스트 프레스','가슴','machine_compound',''],
+        ['랫풀다운','등','machine_compound',''],
+        ['케이블 레터럴 레이즈','어깨','cable',''],
+        ['푸시다운','삼두','cable','']
+      ]},
+      { id:'l4_la', name:'30분 하체 A', light:false, note:'앞 허벅지 위주.', items:[
+        ['레그프레스','대퇴사두','machine_compound',''],
+        ['레그 익스텐션','대퇴사두','machine_isolation',''],
+        ['시티드 레그컬','햄스트링','machine_isolation',''],
+        ['시티드 카프 레이즈','종아리','machine_isolation','']
+      ]},
+      { id:'l4_ub', name:'30분 상체 B', light:false, note:'등·어깨 위주.', items:[
+        ['시티드 로우','등','machine_compound',''],
+        ['인클라인 머신 프레스','가슴','machine_compound',''],
+        ['리버스 펙덱 플라이','어깨','machine_isolation',''],
+        ['케이블 컬','이두','cable','']
+      ]},
+      { id:'l4_lb', name:'30분 하체 B', light:false, note:'엉덩이·뒤 허벅지 위주.', items:[
+        ['힙 쓰러스트 머신','둔근','machine_compound',''],
+        ['라잉 레그컬','햄스트링','machine_isolation',''],
+        ['힙 어브덕션','둔근','machine_isolation',''],
+        ['케이블 크런치','복부','cable','']
+      ]}
+    ]},
+  { id:'ulf3', days:'3', level:'초·중급', backoffPct:75, name:'주 3회 상체·하체·전신', blurb:'월 상체 / 수 하체 / 금 전신. 부위마다 주 2번씩 자극',
+    routines: [
+      { id:'u3_u', name:'주3회 상체', light:false, note:'밀기 2 + 당기기 2 + 어깨·팔.', items:[
+        ['인클라인 머신 프레스','가슴','machine_compound',''],
+        ['랫풀다운','등','machine_compound',''],
+        ['체스트 프레스','가슴','machine_compound',''],
+        ['시티드 로우','등','machine_compound',''],
+        ['케이블 레터럴 레이즈','어깨','cable',''],
+        ['푸시다운','삼두','cable','']
+      ]},
+      { id:'u3_l', name:'주3회 하체', light:false, note:'스쿼트 계열 1 + 뒤쪽 1 + 고립 3.', items:[
+        ['핵스쿼트','대퇴사두','machine_compound',''],
+        ['루마니안 데드리프트','햄스트링','free_compound',''],
+        ['레그 익스텐션','대퇴사두','machine_isolation',''],
+        ['시티드 레그컬','햄스트링','machine_isolation',''],
+        ['스탠딩 카프 레이즈','종아리','machine_isolation','']
+      ]},
+      { id:'u3_f', name:'주3회 전신', light:false, note:'앞의 두 날에서 덜 한 각도를 채웁니다.', items:[
+        ['레그프레스','대퇴사두','machine_compound',''],
+        ['하이로우','등','machine_compound',''],
+        ['숄더 프레스','어깨','machine_compound',''],
+        ['힙 쓰러스트 머신','둔근','machine_compound',''],
+        ['케이블 컬','이두','cable','']
+      ]}
+    ]},
+  { id:'f_busy2', days:'2', level:'입문', sex:'f', tags:['busy'], backoffPct:80, name:'여성 바쁜 주 2회 전신', blurb:'40분 · 주 2번. 힙·등·어깨만 남긴 최소 루틴',
+    routines: [
+      { id:'fb2_a', name:'여성 전신 A', light:false, note:'힙 쓰러스트가 메인.', items:[
+        ['힙 쓰러스트 머신','둔근','machine_compound',''],
+        ['랫풀다운','등','machine_compound',''],
+        ['레그프레스','대퇴사두','machine_compound',''],
+        ['케이블 레터럴 레이즈','어깨','cable','']
+      ]},
+      { id:'fb2_b', name:'여성 전신 B', light:false, note:'뒤 허벅지와 등 중앙.', items:[
+        ['루마니안 데드리프트','햄스트링','free_compound',''],
+        ['시티드 로우','등','machine_compound',''],
+        ['힙 어브덕션','둔근','machine_isolation',''],
+        ['체스트 프레스','가슴','machine_compound','']
+      ]}
+    ]},
+  { id:'home_db3', days:'3', level:'입문', tags:['home'], backoffPct:75, name:'집에서 덤벨만 주 3회', blurb:'덤벨 한 쌍과 의자면 됩니다. 헬스장 가기 전 시작용',
+    routines: [
+      { id:'hd_a', name:'덤벨 전신 A', light:false, note:'5종목 30분. 무게가 가벼우면 내릴 때 3초로 천천히.', items:[
+        ['불가리안 스플릿 스쿼트','대퇴사두','free_compound',''],
+        ['덤벨 프레스','가슴','free_compound',''],
+        ['덤벨 로우','등','free_compound',''],
+        ['덤벨 사이드 레터럴 레이즈','어깨','free_isolation',''],
+        ['덤벨 컬','이두','free_isolation','']
+      ]},
+      { id:'hd_b', name:'덤벨 전신 B', light:false, note:'엉덩이·뒤 허벅지와 어깨.', items:[
+        ['루마니안 데드리프트','햄스트링','free_compound',''],
+        ['덤벨 숄더 프레스','어깨','free_compound',''],
+        ['워킹 런지','대퇴사두','free_compound',''],
+        ['힙 쓰러스트','둔근','free_compound',''],
+        ['라잉 트라이셉스 익스텐션','삼두','free_isolation','']
+      ]}
     ]}
 
 ];
@@ -5992,14 +6097,16 @@ function clearTodayWork(){
   toast('오늘 중량만 지웠습니다');
 }
 /* ── 루틴 라이브러리: 주 몇 회·레벨로 골라 보기 ── */
-const PROG_FILTERS = [['all','전체'],['2','주 2~3회'],['4','주 4회'],['5','주 5~6회'],['f','여성'],['new','입문']];
+const PROG_FILTERS = [['all','전체'],['busy','직장인·짧게'],['2','주 2회'],['3','주 3회'],['4','주 4회'],['5','주 5~6회'],['f','여성'],['new','입문'],['home','집·덤벨']];
 function progMatch(p, f){
   if(f==='all') return true;
   if(f==='f') return p.sex==='f';
   if(f==='new') return /입문|초/.test(p.level||'');
+  if(f==='busy' || f==='home') return (p.tags||[]).includes(f);
   const d = String(p.days||''); const nums = d.split(/[~·]/).map(Number);
   const lo = nums[0], hi = nums[nums.length-1];
-  if(f==='2') return lo<=3;
+  if(f==='2') return lo<=2;
+  if(f==='3') return lo<=3 && hi>=3;
   if(f==='4') return lo<=4 && hi>=4;
   if(f==='5') return hi>=5;
   return true;
@@ -8535,7 +8642,7 @@ function cycleInfo(k){
   const phase = day<=5 ? 'mens' : (toNext>=1 && toNext<=7) ? 'pms' : 'other';
   return { phase, day, len, toNext, predicted, last };
 }
-const CYCLE_BUF = 150;
+const CYCLE_BUF = 100;
 function cycleBufOn(k){
   if(!S.profile || S.profile.sex!=='f' || S.cycleBuf===false) return 0;
   const ci = cycleInfo(k||todayKey()); return ci && ci.phase==='pms' ? CYCLE_BUF : 0;
