@@ -132,6 +132,11 @@ const RIGS = {
     bad:{ B:{ P:[-12,-6], tor:30, tor2:-8, H:[20,-44] } }, legIK:true, kpick:'x', bar:true, hold:'H', az:0.75, reach:true,
     props:[ { at:'O', c:[6,-89], len:56, th:4, ang:0, depth:70 } ]
   },
+  back_ext45: {  // 45도 백 익스텐션(로만체어): 다리는 45도로 뻗고 골반만 접었다 편다
+    A:{ P:[0,0], tor:-28, th:-135, sh:-135, ft:90, H:'S+9,-10' }, B:{ tor:45 },
+    bad:{ B:{ tor:66, tor2:78 } }, hold:'none', noHandle:true, az:0.5,
+    props:[ { at:'P', along:-135, d:12, side:10, len:26, th:8 }, { at:'O', c:[-68,-54], len:10, th:10, ang:45, depth:40 }, { at:'O', c:[-66,-70], len:26, th:4, ang:-45, depth:44 }, { at:'O', c:[-24,-92], len:110, th:4, ang:0, depth:60 }, { at:'O', c:[-30,-52], len:6, th:78, ang:-35, depth:8 } ]
+  },
   shrug: {
     A:{ P:[0,0], tor:90, th:-90, sh:-90, ft:90, H:'S+2,-54' }, B:{ sy:8 },
     bad:{ B:{ sy:4, H:'S+6,-34' } }, badIdx:1, hold:'H',
