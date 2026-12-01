@@ -127,6 +127,11 @@ const RIGS = {
     bad:{ B:{ tor:124 } }, hold:'none', noHandle:true,
     props:[ SEAT, backPad(40,11,22), { at:'O', c:[26,10], len:22, th:6, ang:0 } ]
   },
+  rdl: {
+    A:{ P:[0,0], tor:88, F:[6,-83], fta:0, H:'S+4,-54' }, B:{ P:[-17,-6], tor:30, H:'S+3,-54' },
+    bad:{ B:{ P:[-10,-8], tor:38, tor2:2 } }, legIK:true, kpick:'x', bar:true, hold:'H', az:0.75,
+    props:[ { at:'O', c:[6,-89], len:56, th:4, ang:0, depth:70 } ]
+  },
   shrug: {
     A:{ P:[0,0], tor:90, th:-90, sh:-90, ft:90, H:'S+2,-54' }, B:{ sy:8 },
     bad:{ B:{ sy:4, H:'S+6,-34' } }, badIdx:1, hold:'H',
@@ -158,6 +163,11 @@ const RIGS = {
   lunge: {
     A:{ P:[0,-4], tor:92, F:[30,-84], F2:[-38,-80], fta:0, fta2:-50, H:'S+4,6' }, B:{ P:[-2,-40] },
     bad:{ B:{ kz:13 } }, legIK:true, kpick:'x', kpick2:'x', bar:true, view:'oblique', az:0.85, hold:'H',
+    props:[ { at:'O', c:[-4,-89], len:110, th:4, ang:0, depth:70 } ]
+  },
+  split_squat: {  // 맨몸 스플릿 스쿼트(책 그림용): 손은 골반, 상체는 살짝 숙임
+    A:{ P:[0,-4], tor:82, F:[30,-84], F2:[-38,-80], fta:0, fta2:-50, H:'P+7,3' }, B:{ P:[-2,-40], tor:72 },
+    bad:{ B:{ kz:13 } }, legIK:true, kpick:'x', kpick2:'x', view:'oblique', az:0.85, hold:'none', noHandle:true,
     props:[ { at:'O', c:[-4,-89], len:110, th:4, ang:0, depth:70 } ]
   },
   leg_curl_seated: {
