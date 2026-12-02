@@ -137,6 +137,8 @@
   .wk-past b { font-size:14px; } .wk-past em { font-style:normal; color:#8e8e93; font-size:12px; margin-left:6px; }
   .wk-past ul { margin:8px 0 10px; padding:0; list-style:none; font-size:12.5px; line-height:1.6; color:#3a3a3c; }
   html.dark .wk-past { border-color:#3a3a3c; } html.dark .wk-past ul { color:#d1d1d6; }
+  .wk-pick.fit-first { background:#111; color:#fff; border-color:#111; } .wk-pick.fit-first span { color:#d1d1d6; } html.dark .wk-pick.fit-first { background:#fff; color:#111; } html.dark .wk-pick.fit-first span { color:#555; }
+  .rou-more { margin-top:12px; } .rou-more > summary { font-size:14px; font-weight:700; color:#6c6c70; cursor:pointer; padding:8px 0; }
   .book-card ol { margin:8px 0 10px 18px; padding:0; font-size:13px; line-height:1.6; } .book-card .mini-btn { width:auto; height:38px; padding:0 20px; margin:0; }
   .start-card { margin:10px 24px 0; padding:14px; border-radius:16px; background:#f2f2f7; }
   .start-card .st-h { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:14px; }
@@ -1282,6 +1284,7 @@
           <li><b>지난 운동 불러오기</b> — 2주, 3주 전 기록도 운동 화면에서 바로 보고 그날 종목 그대로 시작 (사용자 의견 반영)</li>
           <li><b>끼니 옮기기</b> — 잘못 넣은 음식을 눌러서 다른 끼니로 바로 이동 (사용자 의견 반영)</li>
           <li><b>백업 안내 띠 없앰</b> — 홈에 계속 뜨던 안내를 뺐어요. 옮기기는 더보기 → 다른 기기로 옮기기</li>
+          <li><b>처음 쓰는 분용 정리</b> — 루틴 받기를 맨 위로, 간단 모드에선 "1세트·2세트"로, 첫 기록 전엔 루틴과 기록 칸만</li>
           <li><b>모두가 채운 음식</b> — 직접 넣은 음식을 확인한 뒤 모든 사람 검색에 보여 줘요</li>
           <li><b>책 독자용 정리</b> — 책 링크를 다시 열어도 루틴이 들어가고, 첫 화면에 오늘 할 일 안내 · 국물 요리에 식당/집밥 기준 표시</li>
           <li><b>음식 검색 개선</b> — 순서 바꿔 써도 찾고("신라면 농심"), 없으면 비슷한 이름으로 (설문 의견 반영)</li>
@@ -2517,8 +2520,8 @@ function renderSyncBar(){
     }
     el.innerHTML = `<div class="start-card">
       <div class="st-h"><b>처음이세요? 이 중 하나만 해 보세요</b><button type="button" aria-label="안내 닫기" onclick="S.startHide=true;save();render();">✕</button></div>
-      <button type="button" class="st-row" onclick="openSheet()"><i>1</i><span><b>방금 먹은 것 하나 적기</b><em>음식 이름을 검색해서 누르면 끝나요</em></span></button>
-      <button type="button" class="st-row" onclick="openFit()"><i>2</i><span><b>나한테 맞는 운동 루틴 찾기</b><em>질문 네 개 · 가입 없이 · 고르면 오늘 할 종목이 깔려요</em></span></button>
+      <button type="button" class="st-row" onclick="openFit()"><i>1</i><span><b>운동 루틴 받기</b><em>질문 네 개 · 가입 없이 · 고르면 오늘 할 종목이 깔려요</em></span></button>
+      <button type="button" class="st-row" onclick="openSheet()"><i>2</i><span><b>방금 먹은 것 하나 적기</b><em>음식 이름을 검색해서 누르면 끝나요</em></span></button>
       <button type="button" class="st-row" onclick="cloudLogin()"><i>3</i><span><b>구글로 저장하기 (선택)</b><em>폰을 바꿔도 기록이 남아요. 안 해도 이 폰에는 저장돼요</em></span></button>
       <p>아래 큰 숫자는 오늘 먹을 단백질 목표예요. <button type="button" onclick="openSettings('goal')">내 몸에 맞추기</button></p>
     </div>`;
@@ -7191,9 +7194,11 @@ function renderWork(){
       : ['split5_now','f_hourglass','f_ul4','full_3','upper_lower'];
     const presets = WK_PRESETS.slice().sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
     box.innerHTML = `<h2 style="margin-bottom:8px;">내 루틴</h2>
-      <p style="font-size:13px;color:#8e8e93;line-height:1.5;margin-bottom:12px;">처음부터 종목을 넣거나, 아래 분할을 가져온 뒤 고치면 됩니다. 한 종목은 탑세트 1 + 백오프 1만 적습니다. 워밍업·피더는 적지 않습니다. <button type="button" class="helper-link" onclick="openWhy()">왜 이렇게 하나요</button></p>
+      <button type="button" class="wk-pick fit-first" onclick="openFit()"><b>나한테 맞는 루틴 찾기</b><span>질문 네 개에 답하면 오늘 할 종목이 바로 깔려요. 처음이면 이걸 누르세요.</span></button>
+      <details class="rou-more"><summary>직접 고르거나 만들기</summary>
+      <p style="font-size:13px;color:#8e8e93;line-height:1.5;margin:10px 0 12px;">처음부터 종목을 넣거나, 아래 분할을 가져온 뒤 고치면 됩니다. 한 종목은 탑세트 1 + 백오프 1만 적습니다. 워밍업·피더는 적지 않습니다. <button type="button" class="helper-link" onclick="openWhy()">왜 이렇게 하나요</button></p>
       <button type="button" class="wk-pick" onclick="startBare()"><b>빈 루틴으로 시작</b><span>이름만 정하고 종목을 넣습니다. 나중에 루틴을 여러 개 둬도 됩니다.</span></button>`
-      + programLibraryHtml('applyPreset', '', presets);
+      + programLibraryHtml('applyPreset', '', presets) + `</details>`;
     return;
   }
   if(viewDate===todayKey()) bootTodayRoutine();
@@ -7201,12 +7206,14 @@ function renderWork(){
   const rou = day.routineId ? (routines.find(r=>r.id===day.routineId) || null) : null;
   const stagnant = rou ? (typeof stagnantList==='function' ? stagnantList(rou.exerciseIds) : (rou.exerciseIds||[]).filter(isStagnantEx)) : [];
   const dl = deloadState();
+  const fresh = !everWorkedOut() && !wkSettings().detail;   // 처음 쓰는 사람: 루틴과 기록 칸만 먼저
   let html = '';
   if(S.bookCard){
     const nm = rou ? String(rou.name).replace(/[<>]/g,'') : '여성 전신 A';
-    html += `<div class="wk-banner book-card"><b>책 1단계 루틴이 들어왔어요</b>
-      <ol><li>오늘은 <b>${nm}</b>예요. 위에서부터 네 종목을 해요.</li>
-      <li>종목마다 2세트, 한 세트에 10~12번. 내릴 때는 3초.</li>
+    const book = S.bookCard===1;
+    html += `<div class="wk-banner book-card"><b>${book?'책 1단계 루틴이':'루틴이'} 들어왔어요</b>
+      <ol><li>오늘은 <b>${nm}</b>예요. 위에서부터 차례로 해요.</li>
+      <li>${book?'종목마다 2세트, 한 세트에 10~12번. 내릴 때는 3초.':'종목마다 1세트(제일 무겁게)와 2세트(조금 가볍게)만 적어요. 내릴 때는 3초.'}</li>
       <li>종목 아래 <b>사용법 ›</b>을 누르면 3D 자세와 자주 하는 실수가 나와요.</li>
       <li>한 세트 끝날 때마다 무게와 횟수만 적으면 돼요.</li></ol>
       <button type="button" class="mini-btn" onclick="S.bookCard=0;save();renderWork();">알겠어요</button></div>`;
@@ -7229,7 +7236,7 @@ function renderWork(){
   const menu = routineMenu(sorted, day);
   const mine = menu.shown;
   const curName = rou ? (String(rou.name||'루틴').replace(/[<>]/g,'')+(rou.light?' · 저강도':'')) : '루틴 없이 오늘만 적기';
-  html += recoveryCardHtml(rou, typeof todayPickHtml==='function' ? todayPickHtml(routines, day, rou) : '');
+  if(everWorkedOut()) html += recoveryCardHtml(rou, typeof todayPickHtml==='function' ? todayPickHtml(routines, day, rou) : '');
   html += `<div class="flabel" style="margin:0">오늘 할 루틴</div>
     <button type="button" class="rp" id="wkRouToggle" style="margin-top:8px;" aria-expanded="${window._rouOpen?'true':'false'}" onclick="window._rouOpen=!window._rouOpen; renderWork()">${curName}<span style="float:right;font-weight:800;">${window._rouOpen?'▴':'▾'}</span></button>
     ${window._rouOpen ? `<div class="rou-pick" id="wkRouList">
@@ -7237,6 +7244,7 @@ function renderWork(){
       ${mine.map(r=>rouBtn(r, r.id===day.routineId)).join('')}
     </div>` : ''}
     ${pinned ? `<p class="wk-hint" style="margin:6px 0 0;">${wdName}요일 고정 · 다음 주도 이 루틴으로 시작</p>` : ''}
+    ${fresh?'<details class="wk-help"><summary>루틴 바꾸기·설정</summary>':''}
     <div class="rou-btns">
       <button type="button" class="mini-btn ghost" onclick="pinWeekday()">${wdName}요일에 고정</button>
       <button type="button" class="mini-btn ghost" onclick="fillLastNumbers(false)">지난 숫자 채우기</button>
@@ -7262,7 +7270,7 @@ function renderWork(){
       <button type="button" class="wk-pick" onclick="cloneRoutine()"><b>이 루틴 복사해 새로 짜기</b><span>종목은 같고 이름만 다르게 하나 더 생깁니다. 원래 루틴은 안 지워집니다.</span></button>
       <button type="button" class="wk-pick" onclick="rebuildRoutine()"><b>종목만 비우기</b><span>이 루틴 종목 목록만 지웁니다. 지난 날 중량과 식단은 남습니다.</span></button>
       <button type="button" class="helper-link" style="margin-top:10px;" onclick="clearTodayWork()">오늘 적은 중량만 지우기</button>
-    </details>`;
+    </details>${fresh?'</details>':''}`;
   if(rou && rou.note && day.routineId) html += `<div class="wk-hint" style="margin:8px 0 4px;">${rou.note}</div>`;
   if(wkSettings().detail) html += `<div class="wk-row" style="margin:14px 0 2px;">
       <span class="wk-lab" style="width:72px;">${viewDate===todayKey()?'어제 수면':'전날 수면'}</span>
@@ -7271,7 +7279,7 @@ function renderWork(){
     </div>
     <div class="wk-hint">${day.sleepHours!=null && day.sleepHours<6 ? '6시간 미만 — 정체면 무게보다 잠을 먼저 봅니다.' : '어제 몇 시간 잤는지. 정체가 나오면 원인 추적에 씁니다.'}</div>`;
   { const det = !!wkSettings().detail;
-    html += `<div class="wk-view seg" role="group" aria-label="기록 칸 보기">
+    if(!fresh) html += `<div class="wk-view seg" role="group" aria-label="기록 칸 보기">
       <button type="button" class="${det?'':'on'}" onclick="setWkDetail(false)">간단히</button>
       <button type="button" class="${det?'on':''}" onclick="setWkDetail(true)">자세히 (RIR·피더·비교)</button></div>
       <button type="button" class="rest-tog" onclick="toggleRestOff()">${ico('timer',14)} 휴식 타이머 ${wkSettings().restOff?'꺼짐':'켜짐 · 횟수 적으면 자동'}</button>`; }
@@ -7290,14 +7298,14 @@ function renderWork(){
     <button type="button" class="mini-btn" style="margin-top:8px;" onclick="finishWorkout()">운동 완료 · 저장 확인</button>
     ${day.done ? `<details class="wk-fold wk-saved" ${window._wkSavedOpen?'open':''} ontoggle="window._wkSavedOpen=this.open"><summary>✓ 저장됨 · ${day.durationMin||0}분${day.finishedAt?' · '+hhmm(day.finishedAt):''} · 종목 ${workLines(day).length}개</summary><div class="wk-fold-body">${workLines(day).map(l=>l.replace(/</g,'')).join('<br>')}</div></details>` : ''}
     ${(()=>{ const t = weakMuscleText(); return t ? `<div class="wk-weak">${t}</div>` : ''; })()}
-    <div class="info-line" style="margin-top:18px;"><button type="button" onclick="openWhy()">${ico('book',15)} <b>근비대 원리</b> — 왜 탑세트 하나만 적나</button><a href="hypert.html">긴 글 ›</a></div>
+    ${fresh ? `<p class="wk-hint" style="margin-top:16px;">1세트는 오늘 제일 무겁게 하는 세트, 2세트는 무게를 조금 내려 한 번 더 하는 세트예요. 한 번 기록하면 더 많은 기능이 열려요.</p>` : `<div class="info-line" style="margin-top:18px;"><button type="button" onclick="openWhy()">${ico('book',15)} <b>근비대 원리</b> — 왜 탑세트 하나만 적나</button><a href="hypert.html">긴 글 ›</a></div>
     <div class="flabel" style="margin-top:18px;">백오프 자동 계산</div>
     <p style="font-size:12px;color:#8e8e93;line-height:1.55;margin:0 0 8px;">탑세트에서 20~25% 감량 = 탑의 <b style="color:inherit">${pct}%</b>. kg는 2.5, lb는 5 단위로 반올림. 종목 이름 옆에서 kg·lb를 고릅니다. 워밍업·피더는 적지 않습니다.</p>
     <div class="seg" id="boPctSeg">
       <button type="button" data-v="70" onclick="setBoPct(70)">70%</button>
       <button type="button" data-v="75" onclick="setBoPct(75)">75%</button>
       <button type="button" data-v="80" onclick="setBoPct(80)">80%</button>
-    </div>
+    </div>`}
     <p style="font-size:11px;color:#8e8e93;line-height:1.5;margin-top:16px;">자력 반복만 입력하세요. 보조가 닿은 반복은 적지 않습니다. 일반적인 참고이며 의학적 조언이 아닙니다.</p>`;
   box.innerHTML = html;
   setSegOnly('boPctSeg', String(pct));
@@ -7380,7 +7388,7 @@ function workCardHtml(exId, day, light){
     ${(()=>{ if(!showTop || easy) return ''; const tg = topTarget(exId, ex, unit, ent); const base = (ent.top&&ent.top.weight>0) ? ent.top.weight : (tg ? tg.w : '');
       return `<div class="wk-feed" id="feed_${sid}">${feederText(base, unit)}</div>`; })()}
     ${showTop ? `<div>
-      <div class="wk-row"><span class="wk-lab">탑세트</span>
+      <div class="wk-row"><span class="wk-lab">${easy?'1세트':'탑세트'}</span>
         <input class="wk-in" inputmode="decimal" aria-label="${ex.name} 탑세트 중량" value="${ent.top&&ent.top.weight!=null?ent.top.weight:''}" oninput="onTopW('${sid}',this.value)">
         <span class="wk-unit">${ul} ×</span>
         <input class="wk-in" inputmode="numeric" aria-label="${ex.name} 탑세트 횟수" value="${ent.top&&ent.top.reps!=null?ent.top.reps:''}" oninput="patchEnt('${sid}','top','reps',this.value)">
@@ -7388,8 +7396,8 @@ function workCardHtml(exId, day, light){
         <button type="button" class="helper-link" onclick="setBlock('${sid}','top',true)">빼기</button>
       </div>
       ${easy ? '' : `<div class="wk-hint">${topRepHint(ex)} · 자력만 · RIR 0~1 ${evi('refalo2023')} · 후 2분 30초~3분</div>`}
-    </div>` : `<button type="button" class="helper-link" onclick="setBlock('${sid}','top',false)">＋ 탑세트</button>`}
-    ${showBo ? `<div class="wk-row"><span class="wk-lab">백오프</span>
+    </div>` : `<button type="button" class="helper-link" onclick="setBlock('${sid}','top',false)">＋ ${easy?'1세트':'탑세트'}</button>`}
+    ${showBo ? `<div class="wk-row"><span class="wk-lab">${easy?'2세트':'백오프'}</span>
       <input class="wk-in" id="boW_${sid}" inputmode="decimal" aria-label="${ex.name} 백오프 중량" value="${ent.backoff&&ent.backoff.weight!=null?ent.backoff.weight:''}" oninput="patchEnt('${sid}','backoff','weight',this.value)">
       <span class="wk-unit">${ul} ×</span>
       <input class="wk-in" inputmode="numeric" aria-label="${ex.name} 백오프 횟수" value="${ent.backoff&&ent.backoff.reps!=null?ent.backoff.reps:''}" oninput="patchEnt('${sid}','backoff','reps',this.value)">
@@ -7397,7 +7405,7 @@ function workCardHtml(exId, day, light){
       <button type="button" class="helper-link" onclick="setBlock('${sid}','bo',true)">빼기</button>
     </div>
     <div class="wk-hint${easy?' hidden':''}" id="boHint_${sid}">${ent.carried?'지난 세션 숫자입니다. 오늘 바뀐 것만 고치세요. ':''}${ent.backoff&&ent.backoff.weight ? ((ent.top&&ent.top.weight)? `${ent.top.weight} × ${backoffPct()}% → ${ent.backoff.weight}${ul}` : ent.backoff.weight+ul) : `탑세트 × ${backoffPct()}% → ${ul==='lb'?'5lb':'2.5kg'} 반올림`}</div>
-    <div class="wk-prev${easy?' hidden':''}">${cmp}</div>` : `<button type="button" class="helper-link" onclick="setBlock('${sid}','bo',false)">＋ 백오프</button>`}
+    <div class="wk-prev${easy?' hidden':''}">${cmp}</div>` : `<button type="button" class="helper-link" onclick="setBlock('${sid}','bo',false)">＋ ${easy?'2세트':'백오프'}</button>`}
     ${(ent.sets||[]).map((s,i)=>`<div class="wk-row"><span class="wk-lab">세트 ${i+1}</span>
         <input class="wk-in" inputmode="decimal" aria-label="${ex.name} 세트 ${i+1} 중량" value="${s.weight!=null?s.weight:''}" oninput="patchPlain('${sid}',${i},'weight',this.value)">
         <span class="wk-unit">${ul} ×</span>
@@ -8527,6 +8535,9 @@ function stagnantList(ids){ return []; } // 정체 알림은 끔 — 상급자�
 isStagnantEx = function(){ return false; };
 
 /* ── 3. 오늘 뭐하지: 회복 + 마지막으로 한 날 → 오늘 할 루틴 ── */
+function everWorkedOut(){ // 운동을 한 번이라도 적었나 (처음 쓰는 사람에겐 회복·추천 카드를 늦게 보여 준다)
+  try{ const log = loadStore(WK.log, {}); return Object.keys(log).some(d=>log[d] && (log[d].entries||[]).some(entDone)); }catch(_){ return true; }
+}
 function lastDoneOf(rid){
   const log = loadStore(WK.log, {});
   const ks = Object.keys(log).filter(d=>d<todayKey() && log[d] && log[d].routineId===rid && (log[d].entries||[]).some(entDone)).sort();
@@ -8940,7 +8951,9 @@ function renderFit(){
 }
 function fitSave(){ const a = window._fit||{}; if(a.sex){ S.sex = a.sex; if(S.profile && S.profile.sex!==a.sex) S.profile.sex = a.sex; } S.fit = { lv:a.lv, days:a.days, cond:a.cond }; save(); }
 function fitApply(pid){
-  fitSave(); S.startHide = true; save(); closeFit(); statHit('v.app_fit_'+pid);
+  const fresh = !loadStore(WK.rou, []).length;
+  fitSave(); S.startHide = true; if(fresh) S.bookCard = 2; save(); closeFit(); statHit('v.app_fit_'+pid);
+  try{ render(); }catch(_){}
   goTab('lift'); applyPreset(pid);
 }
 
