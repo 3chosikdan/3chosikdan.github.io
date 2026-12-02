@@ -139,6 +139,23 @@
   html.dark .wk-past { border-color:#3a3a3c; } html.dark .wk-past ul { color:#d1d1d6; }
   .wk-pick.fit-first { background:#111; color:#fff; border-color:#111; } .wk-pick.fit-first span { color:#d1d1d6; } html.dark .wk-pick.fit-first { background:#fff; color:#111; } html.dark .wk-pick.fit-first span { color:#555; }
   .rou-more { margin-top:12px; } .rou-more > summary { font-size:14px; font-weight:700; color:#6c6c70; cursor:pointer; padding:8px 0; }
+  .prot-why { border:none; background:none; color:#0F8A35; font-size:12.5px; font-weight:700; padding:4px 0 0; cursor:pointer; font-family:inherit; }
+  .prot-why.big { font-size:13.5px; line-height:1.45; color:#111; } html.dark .prot-why.big { color:#f2f2f7; }
+  .pq-cap { width:100%; text-align:center; font-size:11.5px; color:#8e8e93; margin-bottom:6px; }
+  #protQuick { flex-wrap:wrap; }
+  .pp-bg { position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:200; display:none; align-items:flex-end; justify-content:center; }
+  .pp-bg.show { display:flex; }
+  .pp-sheet { background:#fff; width:100%; max-width:520px; border-radius:22px 22px 0 0; padding:20px 20px calc(24px + env(safe-area-inset-bottom)); max-height:88vh; overflow:auto; }
+  html.dark .pp-sheet { background:#1c1c1e; }
+  .pp-h { display:flex; justify-content:space-between; align-items:center; font-size:18px; } .pp-h button { border:none; background:#f2f2f7; border-radius:50%; width:30px; height:30px; cursor:pointer; }
+  .pp-sub { font-size:13px; color:#8e8e93; margin:6px 0 14px; line-height:1.5; }
+  .pp-w { display:flex; align-items:center; gap:8px; margin-bottom:14px; } .pp-w input { flex:1; } .pp-w span { font-weight:700; }
+  .pp-card { display:block; width:100%; text-align:left; border:1.5px solid #e5e5ea; background:#fff; border-radius:14px; padding:13px 14px; margin-bottom:8px; cursor:pointer; font-family:inherit; color:inherit; }
+  html.dark .pp-card { background:#2c2c2e; border-color:#3a3a3c; }
+  .pp-card.on { border-color:#0F8A35; box-shadow:0 0 0 1px #0F8A35 inset; }
+  .pp-top { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:15px; } .pp-top em { font-style:normal; font-size:11.5px; font-weight:800; color:#fff; background:#0F8A35; border-radius:100px; padding:2px 8px; white-space:nowrap; }
+  .pp-g { font-size:13.5px; margin:5px 0 4px; } .pp-g b { font-size:17px; } .pp-g span { color:#8e8e93; font-size:12px; }
+  .pp-d { font-size:12.5px; color:#6c6c70; line-height:1.5; }
   .book-card ol { margin:8px 0 10px 18px; padding:0; font-size:13px; line-height:1.6; } .book-card .mini-btn { width:auto; height:38px; padding:0 20px; margin:0; }
   .start-card { margin:10px 24px 0; padding:14px; border-radius:16px; background:#f2f2f7; }
   .start-card .st-h { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:14px; }
@@ -1284,6 +1301,7 @@
           <li><b>지난 운동 불러오기</b> — 2주, 3주 전 기록도 운동 화면에서 바로 보고 그날 종목 그대로 시작 (사용자 의견 반영)</li>
           <li><b>끼니 옮기기</b> — 잘못 넣은 음식을 눌러서 다른 끼니로 바로 이동 (사용자 의견 반영)</li>
           <li><b>백업 안내 띠 없앰</b> — 홈에 계속 뜨던 안내를 뺐어요. 옮기기는 더보기 → 다른 기기로 옮기기</li>
+          <li><b>내 단백질 목표 정하기</b> — 몸무게와 목표(처음 시작·감량 중 근육 지키기·체지방 낮게)에 맞춰 직접 고르기 · 운동 시간 안 적어도 완료 · 휴식 타이머가 다음 칸을 안 가리게</li>
           <li><b>견과류 추가</b> — 아몬드·호두·캐슈넛·마카다미아는 알 단위(한 줌부터), 땅콩·피스타치오 등은 g · 이름이 똑같은 음식이 맨 위에 (제보 반영)</li>
           <li><b>처음 쓰는 분용 정리</b> — 루틴 받기를 맨 위로, 간단 모드에선 "1세트·2세트"로, 첫 기록 전엔 루틴과 기록 칸만</li>
           <li><b>모두가 채운 음식</b> — 직접 넣은 음식을 확인한 뒤 모든 사람 검색에 보여 줘요</li>
@@ -2467,6 +2485,9 @@ function mergeSnapshot(data){
     saveStore('3cho:workout:deload', data['3cho:workout:deload']);
   save();
 }
+function everWorkedOut(){ if(typeof WK==='undefined') return true; // 운동을 한 번이라도 적었나 (처음 쓰는 사람에겐 회복·추천 카드를 늦게 보여 준다)
+  try{ const log = loadStore(WK.log, {}); return Object.keys(log).some(d=>log[d] && (log[d].entries||[]).some(entDone)); }catch(_){ return true; }
+}
 function hasLocalRecords(){
   const meals = Object.keys(S.meals||{}).length;
   const wk = Object.keys(loadStore('3cho:workout:log',{})||{}).length;
@@ -2528,6 +2549,7 @@ function renderSyncBar(){
     </div>`;
     return;
   }
+  if(!window._syncLineInHome){ el.innerHTML = ''; return; } // 12-01 승혁: 홈 저장 띠는 걸리적거림 → 더보기 '내 기록 지키기'에만
   el.innerHTML = `<div class="sync-line">
     <span>${ico('cloud',15)} 이 폰에만 저장 중</span>
     <button type="button" class="sl-go" onclick="cloudLogin()">구글로 저장</button>
@@ -2779,7 +2801,8 @@ function proteinCalc(w, bf, adjust){
   return Math.round(w * (adjust<0 ? 2.3 : 2.0));
 }
 function proteinTarget(){
-  const w = lastWeight() || (S.profile && S.profile.weight) || 70;
+  const w = knownW() || 70;
+  if(S.protPer > 0 && !(S.profile && S.profile.protG > 0)) return Math.round(w * S.protPer);
   const bf = latestBf() || (S.profile && S.profile.bf) || 0;
   if(S.profile && S.profile.protG > 0) return Math.round(Math.max(40, Math.min(400, +S.profile.protG)));
   if(!S.profile) return Math.round(w*1.6);
@@ -2819,7 +2842,7 @@ function fatGrams(w, adjust, style, goal, pT, bf, cfg){
 function macrosFor(goal, w, bf, adjust, style, cfg){
   cfg = cfg || S.profile || {};
   const day = cfg.dayMacro || {};
-  const autoP = proteinCalc(w, bf||0, adjust||0);
+  const autoP = cfg.protPer > 0 ? Math.round(w * cfg.protPer) : proteinCalc(w, bf||0, adjust||0);
   const pT = day.p > 0 ? Math.round(Math.max(40, Math.min(400, +day.p)))
     : (cfg.protG > 0 ? Math.round(Math.max(40, Math.min(400, +cfg.protG))) : autoP);
   const autoF = fatGrams(w, adjust||0, style||'balanced', goal, pT, bf||0, cfg);
@@ -2838,13 +2861,61 @@ function dayMacroOf(date){
   if(!(d.c > 0) && S.carbG && S.carbG[date] > 0) d.c = S.carbG[date];
   return d;
 }
+const PROT_PLANS = [
+  { per:1.6, t:'처음 시작 · 근육 늘리기', d:'근력운동을 하는 사람에게 필요한 만큼이에요. 49개 연구를 모은 분석에서 이보다 더 먹어도 근육이 느는 차이가 거의 없었어요.', tag:'책 기준' },
+  { per:2.0, t:'살 빼면서 근육 지키기', d:'칼로리를 줄이는 동안엔 근육이 같이 빠지기 쉬워서, 조금 더 먹는 쪽을 권하는 연구가 많아요.' },
+  { per:2.3, t:'오래 운동했고 체지방을 낮게', d:'운동 경력이 길고 체지방을 많이 낮추는 중이라면 이 정도까지 올려요. 보디빌딩 감량기 기준이에요.' }
+];
+function protRecommend(){
+  if(localStorage.getItem('3cho_start_book')) return 1.6;
+  const lv = S.fit && S.fit.lv;
+  if(lv==='new' || lv==='lt1') return 1.6;
+  if(S.profile && S.profile.adjust < 0) return (lv==='gt3') ? 2.3 : 2.0;
+  return 1.6;
+}
+function openProtPlan(){
+  let el = document.getElementById('protPlan');
+  if(!el){ el = document.createElement('div'); el.id = 'protPlan'; el.className = 'pp-bg'; el.onclick = e=>{ if(e.target===el) closeProtPlan(); }; document.body.appendChild(el); }
+  const w = Math.round(knownW()) || '';
+  const rec = protRecommend(), cur = S.protPer || 0;
+  el.innerHTML = `<div class="pp-sheet" role="dialog" aria-label="단백질 목표 정하기">
+    <div class="pp-h"><b>내 단백질 목표 정하기</b><button type="button" onclick="closeProtPlan()" aria-label="닫기">✕</button></div>
+    <p class="pp-sub">몸무게와 지금 목표에 맞춰 하루에 먹을 단백질을 계산해요.</p>
+    <label class="flabel" for="ppW">지금 몸무게</label>
+    <div class="pp-w"><input id="ppW" class="txt-input" type="number" inputmode="decimal" min="30" max="200" value="${w}" placeholder="예: 58" oninput="renderProtPlanCards()"><span>kg</span></div>
+    <div id="ppCards"></div>
+    <button type="button" class="helper-link" style="margin-top:6px;" onclick="closeProtPlan(); openSettings('goal','pProtG')">숫자를 직접 정할래요</button>
+  </div>`;
+  el._rec = rec; el._cur = cur;
+  el.classList.add('show'); renderProtPlanCards();
+  if(!w) setTimeout(()=>{ const i = document.getElementById('ppW'); if(i) i.focus(); }, 200);
+}
+function renderProtPlanCards(){
+  const el = document.getElementById('protPlan'); const box = document.getElementById('ppCards'); if(!el || !box) return;
+  const w = parseFloat((document.getElementById('ppW')||{}).value) || 0;
+  box.innerHTML = PROT_PLANS.map(pl=>`<button type="button" class="pp-card ${el._cur===pl.per?'on':''}" onclick="pickProtPlan(${pl.per})">
+      <div class="pp-top"><b>${pl.t}</b>${el._rec===pl.per?'<em>나한테 추천</em>':''}</div>
+      <div class="pp-g">${w>0 ? `하루 <b>${Math.round(w*pl.per)}g</b> <span>(${w}kg × ${pl.per}g)</span>` : `몸무게 1kg당 ${pl.per}g`}${pl.tag?` · ${pl.tag}`:''}</div>
+      <div class="pp-d">${pl.d}</div></button>`).join('');
+}
+function pickProtPlan(per){
+  const w = parseFloat((document.getElementById('ppW')||{}).value) || 0;
+  if(!(w >= 30 && w <= 200)){ toast('몸무게를 먼저 넣어 주세요'); const i = document.getElementById('ppW'); if(i) i.focus(); return; }
+  S.protPer = per;
+  if(!lastWeight()){ if(S.profile) S.profile.weight = w; else S.bodyW = w; }
+  if(S.profile && S.profile.protG > 0) S.profile.protG = 0;
+  save(); closeProtPlan(); render();
+  toast(`하루 단백질 ${Math.round(w*per)}g으로 맞췄어요`);
+}
+function closeProtPlan(){ const el = document.getElementById('protPlan'); if(el) el.classList.remove('show'); }
+function knownW(){ return lastWeight() || (S.profile && S.profile.weight) || S.bodyW || 0; }
 function macroTargets(){
-  const w = lastWeight() || (S.profile && S.profile.weight) || 70;
+  const w = knownW() || 70;
   const bf = latestBf() || (S.profile && S.profile.bf) || 0;
   const adj = S.profile ? S.profile.adjust : 0;
   const style = (S.profile && S.profile.macro) || 'balanced';
   const kcal = (viewDate===todayKey()) ? currentGoal() : baseGoal();
-  return macrosFor(kcal, w, bf, adj, style, Object.assign({}, S.profile||{}, { dayMacro: dayMacroOf(viewDate) }));
+  return macrosFor(kcal, w, bf, adj, style, Object.assign({}, S.profile||{}, { dayMacro: dayMacroOf(viewDate), protPer: S.protPer||0 }));
 }
 function editDayMacro(which){
   const t = macroTargets();
@@ -4300,8 +4371,17 @@ function render(){
   const prot = protMode();
   if(prot){
     const pl = t.p - s.p;
-    const kn = document.getElementById('kcalNow'); if(pl>0) animNum(kn, pl, v=>Math.round(v)+'g'); else { kn._v = 0; kn.textContent = '✓'; }
-    document.getElementById('kcalGoalLabel').innerHTML = pl>0 ? `단백질 남음<br><span class="ks2">${s.p} / ${t.p}g 먹음</span>` : `단백질 달성<br><span class="ks2">${s.p} / ${t.p}g</span>`;
+    const kn = document.getElementById('kcalNow');
+    const wK = knownW();
+    const why = (S.profile && S.profile.protG > 0) ? '직접 정한 목표' : (S.protPer > 0 && wK) ? `${Math.round(wK)}kg × ${S.protPer}g` : '내 기준 고르기';
+    const whyBtn = `<button type="button" class="prot-why" onclick="openProtPlan()">${why} ›</button>`;
+    if(!wK && !(S.profile && S.profile.protG > 0)){
+      kn._v = 0; kn.textContent = '?';
+      document.getElementById('kcalGoalLabel').innerHTML = `<button type="button" class="prot-why big" onclick="openProtPlan()">몸무게를 넣으면<br>내 단백질 목표가 나와요 ›</button>`;
+    } else {
+      if(pl>0) animNum(kn, pl, v=>Math.round(v)+'g'); else { kn._v = 0; kn.textContent = '✓'; }
+      document.getElementById('kcalGoalLabel').innerHTML = (pl>0 ? `단백질 남음<br><span class="ks2">${s.p} / ${t.p}g 먹음</span>` : `단백질 달성<br><span class="ks2">${s.p} / ${t.p}g</span>`) + `<br>${whyBtn}`;
+    }
     document.getElementById('ringFg').style.strokeDashoffset = 515*(1-Math.min(s.p/t.p,1));
     document.getElementById('ringFg').style.stroke = s.p>=t.p ? '#30d158' : (isDark() ? '#f2f2f7' : '#111');
   } else {
@@ -4315,7 +4395,7 @@ function render(){
   if(prot) document.getElementById('kcalNow').style.color = '';
   const pq = document.getElementById('protQuick');
   if(pq){ pq.classList.toggle('hidden', !prot);
-    pq.innerHTML = prot ? [20,25,30,40].map(g=>`<button type="button" onclick="quickProtein(${g})">+${g}g</button>`).join('') + `<button type="button" onclick="quickProtein()">직접</button>` : ''; }
+    pq.innerHTML = prot ? `<div class="pq-cap">음식 이름 없이 단백질만 빠르게 더하기</div>` + [20,25,30,40].map(g=>`<button type="button" onclick="quickProtein(${g})">+${g}g</button>`).join('') + `<button type="button" onclick="quickProtein()">직접</button>` : ''; }
   const ptg = document.getElementById('protToggle');
   if(ptg) ptg.textContent = prot ? '칼로리·탄수·지방도 보기 ›' : '단백질만 셀래요 ›';
   const mac = document.querySelector('#dietChrome .macros'); if(mac) mac.classList.toggle('hidden', prot);
@@ -4355,7 +4435,8 @@ function render(){
   const condRow = document.getElementById('condRow');
   const condMini = document.getElementById('condMini'), condBoxEl = document.getElementById('condBox');
   if(condRow) condRow.innerHTML = Object.entries(condList).map(([k,label])=>`<button type="button" class="cond-chip ${curCond===k?'on':''}" onclick="setCond('${k}')">${label}</button>`).join('');
-  if(condBoxEl) condBoxEl.style.display = '';
+  if(condBoxEl) condBoxEl.style.display = (Object.keys(S.meals||{}).some(k=>(S.meals[k]||[]).length) || everWorkedOut() || S.condition[viewDate]) ? '' : 'none';
+  if(condRow && !condRow.dataset.lab){ condRow.dataset.lab = 1; condRow.insertAdjacentHTML('beforebegin', '<span class="flabel cond-lab">오늘 컨디션</span>'); }
   if(condMini) condMini.innerHTML = '';
 
   document.getElementById('reco').innerHTML = (!isToday || prot) ? '' : recommend();
@@ -6725,9 +6806,13 @@ function finishWorkout(){
   }
   const typed = parseInt((document.getElementById('durIn')||{}).value, 10);
   if(!isNaN(typed) && typed>0) day.durationMin = Math.min(300, typed);
-  if(!day.durationMin){ toast('운동한 시간을 분으로 적거나 시작을 누르세요'); return; }
   const lines = workLines(day);
   if(!lines.length){ toast('저장할 세트가 없습니다. 중량을 적고 완료하세요'); return; }
+  if(!day.durationMin){ // 시간을 안 적었으면 종목 수로 대략 넣고 저장은 막지 않는다
+    const n = (day.entries||[]).filter(entDone).length || 1;
+    day.durationMin = Math.min(120, Math.max(15, n*8)); day.durGuess = true;
+    setTimeout(()=>toast(`운동 시간은 대략 ${day.durationMin}분으로 넣었어요 · 아래에서 고칠 수 있어요`), 900);
+  }
   const rou = loadStore(WK.rou, []).find(r=>r.id===day.routineId);
   const names = {};
   (day.entries||[]).forEach(e=>{ names[e.exerciseId] = exNameOf(day, e.exerciseId); });
@@ -7210,6 +7295,7 @@ function renderWork(){
   const dl = deloadState();
   const fresh = !everWorkedOut() && !wkSettings().detail;   // 처음 쓰는 사람: 루틴과 기록 칸만 먼저
   let html = '';
+  if(S.bookCard && (day.entries||[]).some(entDone)){ S.bookCard = 0; save(); }
   if(S.bookCard){
     const nm = rou ? String(rou.name).replace(/[<>]/g,'') : '여성 전신 A';
     const book = S.bookCard===1;
@@ -7717,7 +7803,26 @@ function restStart(sec, label){
   _rest = { end: Date.now()+sec*1000, total: sec, label: String(label||'').replace(/[<>]/g,''), done:false };
   try{ if(!window._restAC){ const AC = window.AudioContext||window.webkitAudioContext; if(AC) window._restAC = new AC(); } if(window._restAC && window._restAC.state==='suspended') window._restAC.resume(); }catch(_){}
   renderRest(); clearInterval(_restTick); _restTick = setInterval(renderRest, 250);
+  setTimeout(restClearView, 60);
 }
+function restClearView(){ // 다음에 적을 빈 칸이 타이머 아래에 깔리면 화면을 올린다
+  try{
+    const bar = document.getElementById('restBar'); if(!bar || !bar.classList.contains('show')) return;
+    const top = bar.getBoundingClientRect().top - 12;
+    const a = document.activeElement;
+    const ins = [...document.querySelectorAll('#workPanel input.wk-in, input.wk-in')].filter(i=>i.offsetParent);
+    let target = null;
+    if(a && a.classList && a.classList.contains('wk-in')){ const k = ins.indexOf(a); target = ins.slice(k+1).find(i=>!i.value) || null; }
+    if(!target) target = ins.find(i=>!i.value);
+    if(!target) return;
+    const r = target.getBoundingClientRect();
+    if(r.bottom > top) window.scrollBy({ top: r.bottom - top + 16, behavior:'smooth' });
+  }catch(_){}
+}
+document.addEventListener('focusin', e=>{ if(e.target && e.target.classList && e.target.classList.contains('wk-in')) setTimeout(()=>{
+  const bar = document.getElementById('restBar'); if(!bar || !bar.classList.contains('show')) return;
+  const r = e.target.getBoundingClientRect(), top = bar.getBoundingClientRect().top - 12;
+  if(r.bottom > top) window.scrollBy({ top: r.bottom - top + 16, behavior:'smooth' }); }, 50); });
 function restAdd(d){ if(!_rest) return; _rest.end += d*1000; _rest.total = Math.max(15, _rest.total + d); _rest.done = false; renderRest(); }
 function restStop(){ _rest = null; clearInterval(_restTick); const el = document.getElementById('restBar'); if(el) el.classList.remove('show'); }
 function restBeep(){
@@ -8537,9 +8642,6 @@ function stagnantList(ids){ return []; } // 정체 알림은 끔 — 상급자�
 isStagnantEx = function(){ return false; };
 
 /* ── 3. 오늘 뭐하지: 회복 + 마지막으로 한 날 → 오늘 할 루틴 ── */
-function everWorkedOut(){ // 운동을 한 번이라도 적었나 (처음 쓰는 사람에겐 회복·추천 카드를 늦게 보여 준다)
-  try{ const log = loadStore(WK.log, {}); return Object.keys(log).some(d=>log[d] && (log[d].entries||[]).some(entDone)); }catch(_){ return true; }
-}
 function lastDoneOf(rid){
   const log = loadStore(WK.log, {});
   const ks = Object.keys(log).filter(d=>d<todayKey() && log[d] && log[d].routineId===rid && (log[d].entries||[]).some(entDone)).sort();
@@ -8698,10 +8800,12 @@ function chalInfo(){
   const dw = (nowW!=null && C.w0) ? Math.round((nowW - C.w0)*10)/10 : null;
   return { C, day: Math.min(day, 31), done: day>30, dots, logged, dw, nowW, endK };
 }
+function recDays(){ try{ const d = new Set(Object.keys(S.meals||{}).filter(k=>(S.meals[k]||[]).length)); const log = loadStore(WK.log,{}); Object.keys(log).forEach(k=>{ if((log[k].entries||[]).some(entDone)) d.add(k); }); return d.size; }catch(_){ return 9; } }
 function renderChalCard(isToday){
   const el = document.getElementById('chalBox'); if(!el) return;
   if(!isToday){ el.innerHTML = ''; return; }
   const I = chalInfo();
+  if(!I && recDays() < 3){ el.innerHTML = ''; return; }
   if(!I){ el.innerHTML = `<button type="button" class="chal-start" onclick="openChal()">30일 바디 챌린지 <span>30일 뒤 비포·애프터 리포트 카드 ›</span></button>`; return; }
   const pct = Math.min(100, Math.round(Math.min(I.day,30)/30*100));
   const dwTxt = I.dw==null ? '' : ` · 체중 ${I.dw>0?'+':''}${I.dw}kg`;
