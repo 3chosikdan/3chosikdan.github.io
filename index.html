@@ -164,6 +164,21 @@
   .start-card .st-row i { flex:0 0 24px; height:24px; border-radius:50%; background:#111; color:#fff; font-style:normal; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; }
   .start-card .st-row b { display:block; font-size:14px; } .start-card .st-row em { display:block; font-style:normal; font-size:12px; color:#8e8e93; margin-top:2px; }
   .start-card p { font-size:12px; color:#8e8e93; margin:8px 2px 0; } .start-card p button { border:none; background:none; color:#0a84ff; font-weight:700; font-size:12px; cursor:pointer; padding:0; }
+  /* v145 홈 화면에 추가 안내 */
+  .ig-wrap { position:fixed; inset:0; z-index:330; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; justify-content:center; }
+  .ig-box { width:100%; max-width:520px; max-height:92vh; overflow:auto; background:#fff; border-radius:22px 22px 0 0; padding:22px 20px calc(22px + env(safe-area-inset-bottom)); }
+  .ig-box h3 { font-size:20px; letter-spacing:-.4px; margin-bottom:6px; } .ig-box .ig-sub { font-size:13.5px; color:#6c6c70; line-height:1.55; margin-bottom:16px; }
+  .ig-step { display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-top:1px solid #f0f0f3; } .ig-step:first-of-type { border-top:none; }
+  .ig-step i { flex:0 0 26px; height:26px; border-radius:50%; background:#111; color:#fff; font-style:normal; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .ig-step b { display:block; font-size:15px; } .ig-step span { display:block; font-size:13px; color:#6c6c70; margin-top:3px; line-height:1.5; }
+  .ig-step .ig-key { display:inline-flex; margin:0 2px; vertical-align:1px; }
+  .ig-box.ios { padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
+  .ig-key { display:inline-flex; align-items:center; gap:4px; border:1.5px solid #d1d1d6; border-radius:8px; padding:1px 7px; font-size:12px; font-weight:800; color:#111; background:#fff; vertical-align:1px; }
+  .ig-go { width:100%; margin-top:14px; border:none; border-radius:14px; background:#111; color:#fff; font-size:15px; font-weight:800; padding:14px; cursor:pointer; }
+  .ig-later { display:block; width:100%; border:none; background:none; color:#8e8e93; font-size:13px; padding:12px; cursor:pointer; }
+  .ig-arrow { position:fixed; left:50%; bottom:calc(8px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:331; font-size:30px; animation:igb 1s ease-in-out infinite; pointer-events:none; }
+  @keyframes igb { 0%,100%{ transform:translate(-50%,0);} 50%{ transform:translate(-50%,8px);} }
+  html.dark .ig-box { background:#1c1c1e; color:#f2f2f7; } html.dark .ig-step { border-color:#2c2c2e; } html.dark .ig-step i, html.dark .ig-go { background:#f2f2f7; color:#111; } html.dark .ig-key { background:#2c2c2e; color:#f2f2f7; border-color:#48484a; } html.dark .ig-box .ig-sub, html.dark .ig-step span { color:#aeaeb2; }
   /* v143 처음 설문 */
   .onb-wrap { position:fixed; inset:0; z-index:320; background:#fff; overflow:auto; }
   .onb-box { max-width:520px; margin:0 auto; padding:calc(18px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom)); min-height:100%; display:flex; flex-direction:column; }
@@ -1304,6 +1319,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>홈 화면에 놓는 법</b> — 아이폰·갤럭시·인스타 안에서 열었을 때 각각 맞는 방법을 단계별로 보여 줘요. 더보기 → '홈 화면에 앱처럼 놓기'</li>
           <li><b>처음 1분 설문</b> — 성별·목표(2개까지)·체형·활동량·외식·잠을 고르면 칼로리·단백질·루틴을 내 몸으로 계산하고, 어떻게 계산했는지까지 보여 줘요</li>
           <li><b>나한테 맞는 루틴 찾기</b> — 성별·경험·주 몇 번을 고르면 루틴을 추천 (가입 없이). 운동 탭의 어려운 말은 눌러서 뜻 보기</li>
           <li><b>45도 백 익스텐션 3D 추가</b> — 골반을 접었다 펴는 자세와 실수 3가지</li>
@@ -1342,6 +1358,7 @@
       <button type="button" class="more-row" onclick="openSettings('goal')"><span>목표 · 몸 정보</span><em id="moreGoalSub"></em></button>
       <button type="button" class="more-row" onclick="openSettings('track')"><span>기록할 것</span><em id="moreTrackSub"></em></button>
       <button type="button" class="more-row" onclick="cycleTheme();renderMore()"><span>화면 밝기</span><em id="moreThemeSub"></em></button>
+      <button type="button" class="more-row" id="moreInstallRow" onclick="openInstallGuide('menu')"><span>홈 화면에 앱처럼 놓기</span><em>방법 보기</em></button>
     </div>
 
     <div class="more-lbl">가이드 · 도구</div>
@@ -4357,8 +4374,7 @@ async function installApp(){
     render();
     return;
   }
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  toast(ios ? '공유(□↑) 버튼 → 홈 화면에 추가' : '브라우저 메뉴에서 홈 화면에 추가');
+  openInstallGuide('btn');
 }
 
 /* ============ 렌더 ============ */
@@ -4498,14 +4514,13 @@ function render(){
   const mealDays = Object.keys(S.meals).filter(k=>(S.meals[k]||[]).length).length;
   if(!isToday){
     tip.classList.add('hidden');
-  } else if(!isStandalone() && mealDays >= 1 && !S.tipHome){
+  } else if(!isStandalone() && hasLocalRecords() && !S.tipHome){
     tip.classList.remove('hidden');
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const how = _deferredPrompt ? '아래 버튼 한 번이면 앱처럼 열려요'
-      : (ios ? "공유(□↑) 버튼 → '홈 화면에 추가'" : '브라우저 메뉴 → 홈 화면에 추가');
+    const how = '버튼을 누르면 내 폰에 맞는 방법을 보여 드려요';
     tip.innerHTML = `<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#f2f2f7;font-size:12.5px;line-height:1.5;color:#3a3a3c;">
       <span style="flex:1;">${ico('pin',15)} <b>홈 화면에 추가</b>하면 앱처럼 열리고 기록도 덜 날아가요 — ${how}</span>
-      ${(_deferredPrompt || ios) ? '<button class="inst-btn" onclick="installApp()">추가</button>' : ''}
+      <button class="inst-btn" onclick="openInstallGuide('tip')">방법</button>
       <button style="border:none;background:none;color:#c7c7cc;font-size:14px;cursor:pointer;" onclick="dismissTip()">✕</button>
     </div>`;
   } else if(isSunday && totalMeals >= 3 && S.shareWk !== weekKeyOf()){
@@ -4926,6 +4941,7 @@ function updateTabs(){
 }
 function renderMore(){
   const p = S.profile;
+  const ir = document.getElementById('moreInstallRow'); if(ir) ir.style.display = isStandalone() ? 'none' : '';
   const g = document.getElementById('moreGoalSub');
   if(g) g.textContent = !p ? '아직 안 정함' : p.adjust<0 ? ('감량 '+String(p.adjust).replace('-','−')) : p.adjust>0 ? ('증량 +'+p.adjust) : '유지';
   const tm = S.trackMode || 'both';
@@ -9235,8 +9251,90 @@ function onbApply(){
   if(P.pid && fresh){ S.bookCard = 2; save(); try{ applyPreset(P.pid); }catch(_){} }
   try{ goTab('diet'); }catch(_){} try{ render(); }catch(_){}
   toast((a.nick?onbEsc(a.nick)+'님, ':'')+'계획이 들어왔어요. 오늘 먹은 것 하나만 적어 보세요');
+  maybeInstallGuide('onb');
 }
 setTimeout(()=>{ try{ if(onbShouldOpen()) openOnb(); }catch(_){} }, 400);
+
+
+/* ── v145 홈 화면에 추가: 기기·브라우저별 단계 안내 + 인앱 브라우저(인스타·카톡)에서 빠져나가기 ── */
+function envInfo(){
+  const ua = navigator.userAgent || '';
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const android = /android/i.test(ua);
+  const inapp = /Instagram|FBAN|FBAV|KAKAOTALK|NAVER\(inapp|Line\/|Threads|DaumApps|everytimeApp|BAND\//i.test(ua);
+  const app = /Instagram/i.test(ua) ? '인스타그램' : /KAKAOTALK/i.test(ua) ? '카카오톡' : /NAVER/i.test(ua) ? '네이버' : /FBAN|FBAV/i.test(ua) ? '페이스북' : /Threads/i.test(ua) ? '스레드' : '앱';
+  const samsung = /SamsungBrowser/i.test(ua);
+  const iosOther = ios && /CriOS|FxiOS|EdgiOS|Whale/i.test(ua);
+  return { ios, android, inapp, app, samsung, iosOther, desktop: !ios && !android };
+}
+function openInExternal(){
+  const env = envInfo(), url = 'https://3cho.kr/' + (location.search||'');
+  statHit('v.app_install_external');
+  if(/KAKAOTALK/i.test(navigator.userAgent)){ location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); return; }
+  if(env.android){ location.href = 'intent://3cho.kr/' + (location.search||'') + '#Intent;scheme=https;package=com.android.chrome;end'; return; }
+  try{ navigator.clipboard.writeText(url); toast('주소를 복사했어요. Safari를 열고 붙여넣기 하세요'); }catch(_){ toast('Safari를 열고 3cho.kr 을 입력하세요'); }
+}
+function installGuideHtml(){
+  const env = envInfo(); let steps = [], title = '홈 화면에 3초식단 놓기', sub = '앱처럼 아이콘 한 번에 열리고, 기록도 이 폰에 더 안전하게 남아요. 설치할 건 없어요.', go = '';
+  const st = (n,b,t)=>`<div class="ig-step"><i>${n}</i><div><b>${b}</b>${t?`<span>${t}</span>`:''}</div></div>`;
+  if(env.inapp){
+    title = `지금은 ${env.app} 안에서 열려 있어요`;
+    sub = `${env.app} 안의 화면에서는 홈 화면에 추가가 안 되고, 기록이 지워질 수도 있어요. ${env.ios?'Safari':'Chrome'}에서 한 번만 열어 주세요.`;
+    if(env.ios){
+      steps = [ st(1, `오른쪽 위(또는 아래) <span class="ig-key">···</span> 누르기`, ''), st(2, `'Safari로 열기' 또는 '외부 브라우저로 열기' 누르기`, '메뉴에 없으면 아래 버튼으로 주소를 복사해서 Safari에 붙여넣어요.'), st(3, 'Safari에서 열리면 이 안내가 다시 떠요', '거기서 홈 화면에 추가하면 끝이에요.') ];
+      go = `<button type="button" class="ig-go" onclick="openInExternal()">주소 복사하기</button>`;
+    } else {
+      steps = [ st(1, '아래 버튼 누르기', 'Chrome으로 바로 열려요.'), st(2, 'Chrome에서 열리면 이 안내가 다시 떠요', '거기서 한 번만 누르면 홈 화면에 추가돼요.') ];
+      go = `<button type="button" class="ig-go" onclick="openInExternal()">Chrome으로 열기</button>`;
+    }
+  } else if(_deferredPrompt){
+    steps = [ st(1, '아래 버튼 누르기', ''), st(2, "뜨는 창에서 '설치' 또는 '추가' 누르기", '홈 화면에 3초식단 아이콘이 생겨요.') ];
+    go = `<button type="button" class="ig-go" onclick="closeInstallGuide();installApp()">홈 화면에 추가</button>`;
+  } else if(env.ios){
+    if(env.iosOther) sub = '아이폰은 Safari에서 추가하는 게 제일 확실해요. 크롬에서도 공유 버튼으로 될 수 있어요.';
+    steps = [ st(1, `Safari 아래(또는 주소창 옆) 공유 버튼 <span class="ig-key">□↑</span> 누르기`, `안 보이면 <span class="ig-key">···</span> 를 누르면 '공유'가 있어요.`),
+              st(2, `아래로 내려서 '홈 화면에 추가' 누르기`, '목록에 없으면 맨 아래 "동작 편집"에서 추가할 수 있어요.'),
+              st(3, `오른쪽 위 '추가' 누르기`, '홈 화면에 3초식단 아이콘이 생기면 끝이에요. 다음부터는 아이콘으로 여세요.') ];
+  } else if(env.samsung){
+    steps = [ st(1, `아래 메뉴 <span class="ig-key">≡</span> 누르기`, ''), st(2, `'현재 페이지 추가' → '홈 화면' 누르기`, ''), st(3, `'추가' 누르기`, '') ];
+  } else if(env.android){
+    steps = [ st(1, `오른쪽 위 <span class="ig-key">⋮</span> 누르기`, ''), st(2, `'홈 화면에 추가' 또는 '앱 설치' 누르기`, ''), st(3, `'추가' 또는 '설치' 누르기`, '') ];
+  } else {
+    title = '컴퓨터에서는 바로가기로'; sub = '폰에서 3cho.kr 을 열면 홈 화면에 놓을 수 있어요.';
+    steps = [ st(1, '주소창 오른쪽 설치 아이콘 누르기', '크롬·엣지에서 보여요.') ];
+  }
+  return `<div class="ig-box${env.ios && !env.inapp && !_deferredPrompt?' ios':''}"><h3>${title}</h3><div class="ig-sub">${sub}</div>${steps.join('')}${go}<button type="button" class="ig-later" onclick="closeInstallGuide(true)">나중에 할게요</button></div>`;
+}
+function openInstallGuide(src){
+  if(isStandalone()) { toast('이미 홈 화면에서 열려 있어요'); return; }
+  closeInstallGuide();
+  const w = document.createElement('div'); w.id='igWrap'; w.className='ig-wrap'; w.addEventListener('click', e=>{ if(e.target===w) closeInstallGuide(true); });
+  w.innerHTML = installGuideHtml(); document.body.appendChild(w);
+  const env = envInfo();
+  if(env.ios && !env.inapp && !_deferredPrompt){ const ar = document.createElement('div'); ar.id='igArrow'; ar.className='ig-arrow'; ar.textContent='⬇'; document.body.appendChild(ar); }
+  S.igShown = (S.igShown||0)+1; S.igLast = todayKey(); save();
+  statHit('v.app_install_guide_'+(src||'menu')+(env.inapp?'_inapp':env.ios?'_ios':env.android?'_and':'_pc'));
+}
+function closeInstallGuide(later){
+  ['igWrap','igArrow'].forEach(id=>{ const e=document.getElementById(id); if(e) e.remove(); });
+  if(later){ S.igLater = todayKey(); save(); }
+}
+// 좋은 순간에 한 번씩만: 처음 설문을 마쳤을 때 / 첫 기록 뒤 다음 방문 / 인앱 브라우저로 들어왔을 때
+function maybeInstallGuide(src){
+  try{
+    if(isStandalone() || (S.igShown||0) >= 3 || S.igLast===todayKey()) return;
+    if(S.igLater && (Date.now() - new Date(S.igLater+'T00:00:00').getTime()) < 3*86400000) return;
+    setTimeout(()=>{ if(!document.getElementById('onbWrap') && !document.getElementById('fitWrap')) openInstallGuide(src); }, 900);
+  }catch(_){}
+}
+window.addEventListener('appinstalled', ()=>{ statHit('v.app_installed'); S.igDone=1; save(); });
+setTimeout(()=>{ try{
+  if(isStandalone()){ if(!S.standSeen){ S.standSeen=1; save(); statHit('v.app_standalone_first'); } return; }
+  const env = envInfo();
+  if(env.inapp && !document.getElementById('onbWrap')) { if(!S.igInapp || S.igInapp!==todayKey()){ S.igInapp=todayKey(); save(); openInstallGuide('inapp'); } return; }
+  if(hasLocalRecords() && S.igFirstSeen && S.igFirstSeen!==todayKey()) maybeInstallGuide('return');
+  if(hasLocalRecords() && !S.igFirstSeen){ S.igFirstSeen = todayKey(); save(); }
+}catch(_){} }, 1500);
 
 /* ── 책에서 온 링크: 3cho.kr/?start=book → 여성으로 맞추고 1단계 루틴을 깐다(기기당 한 번) ── */
 (function(){ try{
