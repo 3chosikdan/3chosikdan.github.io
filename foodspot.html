@@ -661,6 +661,8 @@
   .pl-card > span { display:block; }
   .pl-days { font-size:11.5px !important; color:#aeaeb2 !important; margin-top:3px; }
   html.dark .pl-chips button, html.dark .pl-tags i { background:#2c2c2e; color:#d1d1d6; } html.dark .pl-chips button.on { background:#f2f2f7; color:#111; }
+  .wk-first { font-size:12.5px; color:#636366; background:#f2f2f7; border-radius:12px; padding:9px 12px; margin:4px 0 10px; line-height:1.5; }
+  html.dark .wk-first { background:#1c1c1e; color:#aeaeb2; }
   .wk-quick { background:#f2f2f7; border-radius:14px; padding:10px 12px; margin:4px 0 10px; }
   .wk-quick .q-last { font-size:12.5px; color:#636366; font-weight:600; }
   .wk-quick .q-btns { display:flex; gap:8px; margin-top:8px; }
@@ -1321,6 +1323,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>기구 사용 중?</b> — 종목 이름 아래 버튼을 누르면 같은 근육을 쓰는 운동으로 오늘만 바꿔요. <b>다음 무게 추천</b>도 더 똑똑해졌어요(오래 쉬면 낮춰서, 회복 덜 되면 유지)</li>
           <li><b>매일 알림</b> — 정한 시간에, 그날 아무것도 안 적었을 때만 한 번 알려 줘요. 더보기 → '매일 알림' (아이폰은 홈 화면에 놓은 앱에서)</li>
           <li><b>내 계획 카드</b> — 1분 설문 결과를 스토리 크기 이미지로 저장·공유해요. 더보기 → '내 계획 카드'</li>
           <li><b>홈 화면에 놓는 법</b> — 아이폰·갤럭시·인스타 안에서 열었을 때 각각 맞는 방법을 단계별로 보여 줘요. 더보기 → '홈 화면에 앱처럼 놓기'</li>
@@ -6960,21 +6963,56 @@ function dayExIndex(day, exId){
   const saved = day && day.savedRoutine && day.savedRoutine.exerciseIds;
   return saved ? saved.indexOf(exId) : -1;
 }
-/* ── 오늘 목표 (이중 점진 과부하): 범위 상한을 채우면 무게↑, 아니면 같은 무게로 1회 더 ── */
+/* ── 오늘 목표 (이중 점진 과부하) v148
+   근거: ACSM 2009 — 정한 횟수보다 1~2회 더 하면 무게 2~10%↑ / 초보 8~12RM · 횟수 진행도 무게 진행과 효과 비슷(Plotkin 2022)
+   안전장치(앱 규칙): 오래 쉼 −10~20% · 2번 연속 범위 아래 −10% · 3번 제자리 −10% · 회복 70% 미만이면 유지 */
+function isBeginnerLv(){ try{ return !!(S.fit && S.fit.lv==='new'); }catch(_){ return false; } }
+function repRange(ex){
+  const iso = isIsolationEx(ex);
+  if(iso) return { lo:12, hi:15 };
+  return isBeginnerLv() ? { lo:8, hi:12 } : { lo:6, hi:9 };
+}
+function topRepHint(ex){ const R = repRange(ex); return R.lo+'~'+R.hi+'회 · '+(isIsolationEx(ex)?'고립':'복합'); }
+function loadStep(ex, unit, w){ // 작은 단위 2.5kg, 무거운 하체 복합은 5kg (약 2.5~5%)
+  const lower = ['대퇴사두','둔근','햄스트링'].indexOf(ex&&ex.muscle)>=0;
+  const big = !isIsolationEx(ex) && lower && toKg(w, unit) >= 60;
+  return unit==='lb' ? (big?10:5) : (big?5:2.5);
+}
+let _recCache = null;
+function exRecoveryPct(ex){ // 오늘 0시 기준(오늘 한 세트는 빼고) 주 근육 회복 %
+  try{
+    if(!window.BODYMAP || !ex) return null;
+    const at = new Date(viewDate+'T00:00:00').getTime();
+    if(!_recCache || _recCache.at!==at || _recCache.t < Date.now()-60000) _recCache = { at, t:Date.now(), R:computeRecovery(at) };
+    const R = _recCache.R; if(!R) return null;
+    const p = exRegions(ex).p; if(!p.length) return null;
+    const v = p.map(id=>R[id]).filter(r=>r && r.last).map(r=>r.pct);
+    return v.length ? Math.min(...v) : null;
+  }catch(_){ return null; }
+}
 function topTarget(exId, ex, unit, ent){
   const h = topHist(exId).filter(x=>x.date < viewDate && +x.r>0);
   if(!h.length) return null;
   const last = h[h.length-1];
   if((last.unit||'kg') !== unit) return null;
-  const iso = isIsolationEx(ex);
-  const lo = iso ? 12 : 6, hi = iso ? 15 : 9;
-  const step = unit==='lb' ? 5 : 2.5;
+  const { lo, hi } = repRange(ex);
   const w = +last.w, r = +last.r;
+  const step = loadStep(ex, unit, w);
+  const gap = Math.round((new Date(viewDate+'T12:00:00') - new Date(last.date+'T12:00:00'))/864e5);
+  const same = h.slice(-3).filter(x=>+x.w===w && (x.unit||'kg')===unit);
+  const lastE = (loadStore(WK.log,{})[last.date]||{}).entries || [];
+  const lastRir = (lastE.find(x=>x.exerciseId===exId)||{}).top; const rir = lastRir && lastRir.rir!=='' && lastRir.rir!=null ? +lastRir.rir : null;
   let t;
   if(deloadState()) t = { w: plateRound(w*0.9, unit), r: Math.max(lo, Math.min(r, hi)), why: '쉬어가는 주간 · 무게 −10%' };
-  else if(r >= hi) t = { w: plateRound(w+step, unit), r: lo, why: hi+'회 채움 → 무게 올리기' };
+  else if(gap >= 28) t = { w: plateRound(w*0.8, unit), r: lo, why: '4주 쉼 → 20% 내려 시작' };
+  else if(gap >= 14) t = { w: plateRound(w*0.9, unit), r: lo, why: '2주 쉼 → 10% 내려 시작' };
+  else if(same.length>=2 && same.slice(-2).every(x=>+x.r < lo)) t = { w: plateRound(w*0.9, unit), r: lo, why: lo+'회 못 채움 2번 → 10% 내리기' };
+  else if(same.length>=3 && +same[2].r <= +same[1].r && +same[1].r <= +same[0].r && r < hi) t = { w: plateRound(w*0.9, unit), r: Math.min(hi, lo+2), why: '3번 제자리 → 10% 내려 다시', stall:true };
+  else if(r >= hi && step/w > 0.10 && r < hi+3) t = { w, r: r+1, why: '무게 한 칸이 커서 → 1회 더', up:true };
+  else if(r >= hi) t = { w: plateRound(w + (rir!=null && rir>=3 ? step*2 : step), unit), r: lo, why: (r>hi?r:hi)+'회 채움'+(rir!=null && rir>=3?'·여유 많았음':'')+' → 무게 올리기', up:true };
   else if(r >= lo) t = { w, r: r+1, why: '같은 무게로 1회 더' };
   else t = { w, r: lo, why: '같은 무게로 '+lo+'회부터' };
+  if(t.up){ const rp = exRecoveryPct(ex); if(rp!=null && rp < 70) t = { w, r, why: '회복 '+rp+'% → 오늘은 유지' }; }
   t.last = last;
   const cur = String((ent&&ent.setupUsed)||'').trim();
   t.setupDiff = !!(cur && last.setup && cur!==last.setup);
@@ -7123,9 +7161,6 @@ function pickExSug(i){
 }
 function isIsolationEx(ex){
   return !!(ex && String(ex.type||'').indexOf('isolation')>=0);
-}
-function topRepHint(ex){
-  return isIsolationEx(ex) ? '12~15회 · 고립' : '6~9회 · 복합';
 }
 function condMismatch(a, b){
   if(!a || !b) return '';
@@ -7416,7 +7451,7 @@ function renderWork(){
       <button type="button" class="rest-tog" onclick="toggleRestOff()">${ico('timer',14)} 휴식 타이머 ${wkSettings().restOff?'꺼짐':'켜짐 · 횟수 적으면 자동'}</button>`; }
   const light = !!(rou && rou.light && day.routineId);
   if(light) html += `<div class="wk-banner" style="margin-top:12px;">저강도 세션 — 탑세트 없이 백오프만. 고강도는 주 4회로 제한합니다.</div>`;
-  const ids = (day.routineId && rou) ? (rou.exerciseIds||[]) : (day.entries||[]).map(e=>e.exerciseId);
+  const ids = ((day.routineId && rou) ? (rou.exerciseIds||[]) : (day.entries||[]).map(e=>e.exerciseId)).map(id=> (day.swaps && day.swaps[id]) || id);
   const seen = new Set();
   ids.forEach(id=>{ if(!seen.has(id)){ seen.add(id); html += workCardHtml(id, day, light); } });
   html += `<button type="button" class="mini-btn" style="margin-top:8px;background:#f2f2f7;color:#111;" onclick="openExSheet()">＋ 종목 추가</button>
@@ -7446,7 +7481,8 @@ function renderWork(){
 function entDone(e){ return !!e && !e.carried && ((e.top&&e.top.weight>0)||(e.backoff&&e.backoff.weight>0)||(e.sets||[]).some(x=>x&&x.weight>0)); }
 function quickRowHtml(exId, ex, unit, ent, sid, light){
   if(entDone(ent)) return '';
-  const prev = lastSet(exId); if(!prev) return '';
+  const prev = lastSet(exId);
+  if(!prev){ const R = repRange(ex); return `<div class="wk-first">처음 하는 종목 · <b>${R.hi}번을 여유 있게</b> 할 수 있는 가벼운 무게로 시작하세요. 다음부터 무게를 계산해 드려요.</div>`; }
   const pu = uLabel(exUnitOf(ex, prev));
   const bits = [];
   if(!light && !ent.noTop && prev.top && prev.top.weight>0) bits.push(`탑 ${prev.top.weight}×${prev.top.reps||'?'}`);
@@ -7484,7 +7520,7 @@ function hitTarget(exId){
   if(!(e.sets&&e.sets.length) && prev.sets) e.sets = prev.sets.map(x=>({ weight:x.weight, reps:x.reps, rir:x.rir!=null?x.rir:'' }));
   e.carried = false;
   putTodayLog(day); renderWork();
-  toast('🎯 탑세트 '+tg.w+uLabel(unit)+'×'+tg.r+' 기록 · 백오프는 자동 계산');
+  toast('🎯 탑세트 '+tg.w+uLabel(unit)+'×'+tg.r+' 기록 · 백오프는 자동 계산'); statHit('v.app_target_hit'+(tg.up?'_up':''));
   setTimeout(()=>prCheck(exId), 600); restQueue(exId); hap(10);
 }
 function toggleRestOff(){ const s = wkSettings(); s.restOff = !s.restOff; saveStore(WK.settings, s); if(s.restOff) restStop(); renderWork(); toast(s.restOff ? '휴식 타이머를 껐어요' : '횟수를 적으면 휴식 타이머가 자동으로 시작돼요'); }
@@ -7513,7 +7549,7 @@ function workCardHtml(exId, day, light){
       <button type="button" class="arr" onclick="moveExOnDay('${sid}',1)" aria-label="아래로">↓</button>
       <button type="button" class="helper-link" onclick="openExSheet('${sid}')">수정</button></h4>
     <div class="wk-links"><a class="wk-how" href="move.html?n=${encodeURIComponent(ex.name)}">사용법 ›</a>
-    <button type="button" class="wk-setup" onclick="editSetup('${sid}')">${String(ent.setupUsed||'').trim() ? ico('sliders',13)+' '+String(ent.setupUsed).trim().replace(/[<>"]/g,'') : ico('sliders',13)+' 세팅 번호'}</button></div>
+    <button type="button" class="wk-setup" onclick="editSetup('${sid}')">${String(ent.setupUsed||'').trim() ? ico('sliders',13)+' '+String(ent.setupUsed).trim().replace(/[<>"]/g,'') : ico('sliders',13)+' 세팅 번호'}</button>${(()=>{ const of = swappedFrom(day, exId); if(of){ const o = exercises.find(x=>x.id===of); return `<button type="button" class="wk-setup" onclick="undoSwap('${String(of).replace(/['"]/g,'')}')">↩ ${(o?o.name:'원래 종목').replace(/[<>"]/g,'')}(으)로</button>`; } return day.done ? '' : `<button type="button" class="wk-setup" onclick="openSwap('${sid}')">기구 사용 중?</button>`; })()}</div>
     ${quickRowHtml(exId, ex, unit, ent, sid, light)}
     ${(()=>{ if(easy) return ''; const b = bestBefore(exId, viewDate, ex.name, String(ent.setupUsed||'').trim()); if(!(b.v>0)) return ''; const tw = ent.top && +ent.top.weight; const pc = tw>0 ? Math.round(toKg(tw, unit)/b.v*100) : 0; return `<div class="wk-1rm">지난 최고 추정 1RM <b>${Math.round(b.v)}kg</b> · ${b.d.slice(5).replace('-','/')}${pc ? ` · 오늘 탑세트 <b>${pc}%</b> ${zoneOf(pc)} ${evi('nsca')}` : ''}</div>`; })()}
     ${(()=>{ if(!showTop || easy) return ''; const tg = topTarget(exId, ex, unit, ent); const base = (ent.top&&ent.top.weight>0) ? ent.top.weight : (tg ? tg.w : '');
@@ -9401,6 +9437,89 @@ async function saveOnbCard(fromSaved){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   toast('이미지를 저장했어요');
 }
+
+
+/* ── v148 기구 사용 중 → 대체 운동 (그날만 바꾸기). [이름, 부위, 종류] — 같은 근육·같은 동작 방향 ── */
+const MC='machine_compound', MI='machine_isolation', FC='free_compound', FI='free_isolation';
+const SWAPS = {
+  chest_press:[['덤벨 벤치프레스','가슴',FC],['스미스 벤치프레스','가슴',MC],['푸시업','가슴',FC]],
+  incline_press:[['인클라인 덤벨 프레스','가슴',FC],['스미스 인클라인 프레스','가슴',MC],['체스트 프레스','가슴',MC]],
+  decline_press:[['딥스','가슴',FC],['체스트 프레스','가슴',MC],['케이블 크로스오버','가슴',MI]],
+  pec_fly:[['케이블 플라이','가슴',MI],['덤벨 플라이','가슴',FI],['체스트 프레스','가슴',MC]],
+  cable_fly:[['펙덱 플라이','가슴',MI],['덤벨 플라이','가슴',FI],['체스트 프레스','가슴',MC]],
+  dip:[['케이블 푸시다운','삼두',MI],['체스트 프레스','가슴',MC]],
+  lat_pulldown:[['어시스트 풀업','등',MC],['하이로우','등',MC],['원암 덤벨 로우','등',FC]],
+  high_row:[['랫풀다운','등',MC],['시티드 로우','등',MC],['원암 덤벨 로우','등',FC]],
+  tbar_row:[['시티드 로우','등',MC],['원암 덤벨 로우','등',FC],['하이로우','등',MC]],
+  seated_row:[['티바로우','등',MC],['원암 덤벨 로우','등',FC],['하이로우','등',MC]],
+  pullover:[['스트레이트암 풀다운','등',MI],['랫풀다운','등',MC]],
+  assist_pullup:[['랫풀다운','등',MC],['하이로우','등',MC]],
+  rdl:[['덤벨 루마니안 데드리프트','햄스트링',FC],['45도 백 익스텐션','둔근',FC],['라잉 레그컬','햄스트링',MI]],
+  back_ext45:[['루마니안 데드리프트','햄스트링',FC],['힙쓰러스트','둔근',MC]],
+  back_ext:[['45도 백 익스텐션','둔근',FC],['루마니안 데드리프트','햄스트링',FC]],
+  shrug:[['덤벨 슈러그','등',FI],['스미스 슈러그','등',MI]],
+  shoulder_press:[['덤벨 숄더프레스','어깨',FC],['스미스 숄더프레스','어깨',MC],['머신 숄더프레스','어깨',MC]],
+  lateral_raise:[['케이블 레터럴 레이즈','어깨',MI],['덤벨 레터럴 레이즈','어깨',FI],['머신 레터럴 레이즈','어깨',MI]],
+  rear_delt:[['페이스풀','어깨',MI],['덤벨 리어 델트 플라이','어깨',FI],['리어 델트 플라이','어깨',MI]],
+  biceps_curl:[['덤벨 컬','이두',FI],['케이블 컬','이두',MI],['바벨 컬','이두',FI]],
+  triceps_ext:[['케이블 푸시다운','삼두',MI],['오버헤드 케이블 익스텐션','삼두',MI],['딥스','삼두',FC]],
+  calf:[['레그프레스 카프 레이즈','종아리',MI],['스미스 카프 레이즈','종아리',MI],['덤벨 카프 레이즈','종아리',FI]],
+  lunge:[['불가리안 스플릿 스쿼트','둔근',FC],['레그프레스','대퇴사두',MC],['고블릿 스쿼트','대퇴사두',FC]],
+  leg_press:[['핵스쿼트','대퇴사두',MC],['스미스 스쿼트','대퇴사두',MC],['고블릿 스쿼트','대퇴사두',FC]],
+  hack_squat:[['레그프레스','대퇴사두',MC],['스미스 스쿼트','대퇴사두',MC],['고블릿 스쿼트','대퇴사두',FC]],
+  leg_ext:[['레그프레스','대퇴사두',MC],['고블릿 스쿼트','대퇴사두',FC]],
+  leg_curl_seated:[['라잉 레그컬','햄스트링',MI],['덤벨 루마니안 데드리프트','햄스트링',FC]],
+  leg_curl_lying:[['시티드 레그컬','햄스트링',MI],['덤벨 루마니안 데드리프트','햄스트링',FC]],
+  hip_thrust:[['바벨 힙쓰러스트','둔근',FC],['45도 백 익스텐션','둔근',FC],['케이블 킥백','둔근',MI]],
+  glute_kick:[['케이블 킥백','둔근',MI],['힙쓰러스트','둔근',MC],['45도 백 익스텐션','둔근',FC]],
+  abduction:[['케이블 힙 어브덕션','둔근',MI],['밴드 사이드 워크','둔근',FI]],
+  adduction:[['케이블 힙 어덕션','내전',MI],['와이드 고블릿 스쿼트','내전',FC]],
+  ab_crunch:[['케이블 크런치','복부',MI],['행잉 레그 레이즈','복부',FI]],
+  torso_rot:[['케이블 우드찹','복부',MI],['케이블 크런치','복부',MI]]
+};
+function swapOptions(ex, day){
+  const mv = window.moveOf ? window.moveOf(ex.name) : null;
+  const taken = new Set(((day&&day.entries)||[]).map(e=>e.exerciseId));
+  const exs = loadStore(WK.ex, []);
+  const nm = x=>String(x||'').replace(/\s+/g,'');
+  let list = (mv && SWAPS[mv.id]) ? SWAPS[mv.id].slice() : [];
+  if(!list.length){ // 동작을 모르면: 내 종목 중 같은 부위
+    list = exs.filter(x=>x.id!==ex.id && x.muscle===ex.muscle && !taken.has(x.id)).slice(0,3).map(x=>[x.name, x.muscle, x.type]);
+  }
+  return list.filter(a=>nm(a[0])!==nm(ex.name)).slice(0,3);
+}
+function openSwap(exId){
+  loadMoves(()=>{
+    const day = todayLog(); const ex = loadStore(WK.ex, []).find(x=>x.id===exId); if(!ex) return;
+    const opts = swapOptions(ex, day);
+    closeInstallGuide();
+    const w = document.createElement('div'); w.id='igWrap'; w.className='ig-wrap'; w.addEventListener('click', e=>{ if(e.target===w) closeInstallGuide(); });
+    const esc = x=>String(x).replace(/[<>"']/g,'');
+    w.innerHTML = `<div class="ig-box"><h3>${esc(ex.name)} 대신</h3><div class="ig-sub">같은 근육을 쓰는 운동이에요. 오늘만 바뀌고, 다음엔 원래 루틴으로 돌아와요.</div>
+      ${opts.length ? opts.map((a,i)=>`<button type="button" class="wk-pick" style="width:100%;text-align:left;" onclick="doSwap('${esc(exId)}',${i})"><b>${esc(a[0])}</b><span>${esc(a[1])} · ${a[2].indexOf('free')===0?'덤벨·바벨·맨몸':'머신·케이블'}</span></button>`).join('') : '<div class="ig-sub">비슷한 운동을 찾지 못했어요. 아래 \'종목 추가\'로 직접 넣어 주세요.</div>'}
+      <button type="button" class="ig-later" onclick="closeInstallGuide()">닫기</button></div>`;
+    document.body.appendChild(w); window._swapOpts = opts; statHit('v.app_swap_open');
+  });
+}
+function doSwap(origId, i){
+  const a = (window._swapOpts||[])[i]; if(!a) return;
+  const day = todayLog();
+  const cur = (day.entries||[]).find(e=>e.exerciseId===origId);
+  if(cur && entDone(cur) && !confirm('이 종목에 오늘 적은 기록이 있어요. 그래도 바꿀까요? (기록은 남아요)')) return;
+  const exs = loadStore(WK.ex, []);
+  let nx = exs.find(x=>String(x.name).replace(/\s+/g,'')===String(a[0]).replace(/\s+/g,''));
+  if(!nx){ nx = mkEx(a[0], a[1], a[2], ''); nx.addedBySwap = true; exs.push(nx); saveStore(WK.ex, exs); }
+  day.swaps = day.swaps || {}; day.swaps[origId] = nx.id;
+  day.entries = day.entries || [];
+  if(!day.entries.some(e=>e.exerciseId===nx.id)) day.entries.push(copySet(nx.id, lastSet(nx.id)));
+  putTodayLog(day); closeInstallGuide(); renderWork();
+  statHit('v.app_swap_do'); toast('오늘만 '+a[0]+'(으)로 바꿨어요'); hap(10);
+}
+function undoSwap(origId){
+  const day = todayLog(); if(!day.swaps || !day.swaps[origId]) return;
+  delete day.swaps[origId]; putTodayLog(day); renderWork(); toast('원래 종목으로 돌렸어요');
+}
+function swappedFrom(day, exId){ const sw = (day&&day.swaps)||{}; return Object.keys(sw).find(k=>sw[k]===exId) || null; }
 
 /* ── v145 홈 화면에 추가: 기기·브라우저별 단계 안내 + 인앱 브라우저(인스타·카톡)에서 빠져나가기 ── */
 function envInfo(){
