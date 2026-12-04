@@ -1321,6 +1321,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>매일 알림</b> — 정한 시간에, 그날 아무것도 안 적었을 때만 한 번 알려 줘요. 더보기 → '매일 알림' (아이폰은 홈 화면에 놓은 앱에서)</li>
           <li><b>내 계획 카드</b> — 1분 설문 결과를 스토리 크기 이미지로 저장·공유해요. 더보기 → '내 계획 카드'</li>
           <li><b>홈 화면에 놓는 법</b> — 아이폰·갤럭시·인스타 안에서 열었을 때 각각 맞는 방법을 단계별로 보여 줘요. 더보기 → '홈 화면에 앱처럼 놓기'</li>
           <li><b>처음 1분 설문</b> — 성별·목표(2개까지)·체형·활동량·외식·잠을 고르면 칼로리·단백질·루틴을 내 몸으로 계산하고, 어떻게 계산했는지까지 보여 줘요</li>
@@ -9301,7 +9302,7 @@ setTimeout(()=>{ try{ if(onbShouldOpen()) openOnb(); }catch(_){} }, 400);
 const PUSH_KEY = 'BOnXuCxPRwc8uQej7lgSL_HhuIx0-ht_C_G8Ap3ERwxZQgJJrL1gi1fO71Mt8oVGH6oE_ateW6UA7rwKHEMox1g';
 const PUSH_DB = 'https://firestore.googleapis.com/v1/projects/chosikdan/databases/(default)/documents/push/';
 const PUSH_HOURS = [[8,'아침 8시'],[12,'점심 12시'],[19,'저녁 7시'],[21,'밤 9시'],[22,'밤 10시']];
-const PUSH_READY = false; // 보내는 쪽(Firestore 규칙·깃허브 비밀값) 준비되면 true
+const PUSH_READY = true;  // 보내는 쪽(Firestore 규칙·깃허브 비밀값) 준비되면 true
 function pushSupported(){ return PUSH_READY && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function pushPatch(id, fields){
   const v = x=> typeof x==='boolean' ? { booleanValue:x } : typeof x==='number' ? { integerValue:String(x) } : { stringValue:String(x) };
