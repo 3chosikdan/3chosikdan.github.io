@@ -1,5 +1,5 @@
 // 3초식단 Service Worker — 오프라인 + 데이터 보존(iOS 설치 PWA)
-const CACHE = 'sikdan-v145';
+const CACHE = 'sikdan-v146';
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -65,3 +65,21 @@ function raceCache(req, ms){
     });
   });
 }
+
+// 매일 알림(웹 푸시) — 보내는 쪽: .github/push/send.mjs
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || '3초식단', {
+    body: d.body || '오늘 먹은 거 하나만 적어요. 3초면 끝나요.',
+    icon: './icon-192.png', badge: './icon-192.png', tag: 'daily', renotify: true,
+    data: { url: d.url || './?from=push' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './?from=push', self.location.href).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if (c.url.startsWith(self.location.origin)) { c.focus(); return c.navigate ? c.navigate(url).catch(()=>{}) : null; } }
+    return self.clients.openWindow(url);
+  }));
+});

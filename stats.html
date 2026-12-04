@@ -37,6 +37,10 @@
   <h2>앱 성장 지표</h2>
   <div class="kpi" id="kpiApp"></div>
   <p class="sub" id="appNote" style="margin-top:8px;"></p>
+  <h2>다시 오나 (처음 온 날별)</h2>
+  <p class="sub">그날 처음 앱을 연 기기 중, 1주·2주·한 달 안에 다시 연 비율. 아직 기간이 안 지난 칸은 비워 둡니다.</p>
+  <div style="overflow-x:auto;margin-top:8px;"><table id="coh"></table></div>
+  <p class="sub" id="cohNote" style="margin-top:8px;"></p>
   <h2>어디서 왔나 (처음 온 기기 수)</h2>
   <div class="kpi" id="refBox"></div>
   <h2>앱 오류 (기기 수)</h2>
@@ -55,7 +59,7 @@
 <script src="moves.js?v=3"></script>
 <script>
 (function(){
-const BASE = 'https://firestore.googleapis.com/v1/projects/chosikdan/databases/(default)/documents/stats?pageSize=300&key=AIzaSyD17qEFamnJnI6QareudsE6_Cy7hoQ7THg';
+const BASE = 'https://firestore.googleapis.com/v1/projects/chosikdan/databases/(default)/documents/stats?pageSize=1000&key=AIzaSyD17qEFamnJnI6QareudsE6_Cy7hoQ7THg';
 const NAME = {}; (window.MOVES||[]).forEach(m=>NAME[m.id]=m.name); NAME.hub='사용법 첫 화면'; NAME.etc='분류 안 된 종목';
 const num = v=>v ? Number(v.integerValue||v.doubleValue||0) : 0;
 function flat(fields){ // {v:{mapValue:{fields:{id:{integerValue}}}}} → {v:{id:n}}
@@ -100,6 +104,20 @@ function draw(range){
   document.getElementById('days').innerHTML = '<tr><th>날짜</th><th>열림</th><th>3D</th><th>실수</th><th>세팅</th></tr>' +
     ds.map(d=>`<tr><td>${d.id.slice(1,5)}.${d.id.slice(5,7)}.${d.id.slice(7)}</td><td>${sum(d.data.v)}</td><td>${sum(d.data.d3)}</td><td>${sum(d.data.bad)}</td><td>${sum(d.data.set)}</td></tr>`).join('');
 }
+function drawCohort(){
+  const today = new Date(Date.now()+9*3600e3); today.setUTCHours(0,0,0,0);
+  const rows = docs.filter(d=>/^d\d{8}$/.test(d.id) && (d.data.app||{}).c_new).sort((a,b)=>b.id<a.id?-1:1);
+  const pct = (n,d,ok)=> ok ? `${d?Math.round(n/d*100):0}%<br><small style="color:var(--sub)">${n}</small>` : '<span style="color:var(--sub)">–</span>';
+  let T={n:0,log:0,w1:0,w1n:0,w2:0,w2n:0,m1:0,m1n:0};
+  const html = rows.map(d=>{
+    const A=d.data.app, id=d.id.slice(1), dt=new Date(Date.UTC(+id.slice(0,4),+id.slice(4,6)-1,+id.slice(6))); const age=Math.round((today-dt)/864e5);
+    const n=A.c_new; T.n+=n; T.log+=A.c_log||0;
+    if(age>7){T.w1+=A.c_w1||0;T.w1n+=n;} if(age>14){T.w2+=A.c_w2||0;T.w2n+=n;} if(age>35){T.m1+=A.c_m1||0;T.m1n+=n;}
+    return `<tr><td>${id.slice(4,6)}.${id.slice(6)}</td><td>${n}</td><td>${pct(A.c_log||0,n,true)}</td><td>${pct(A.c_w1||0,n,age>7)}</td><td>${pct(A.c_w2||0,n,age>14)}</td><td>${pct(A.c_m1||0,n,age>35)}</td></tr>`;
+  }).join('');
+  document.getElementById('coh').innerHTML = '<tr><th>처음 온 날</th><th>새 기기</th><th>기록함</th><th>1주 안 재방문</th><th>2주째</th><th>한 달째</th></tr>' + (html || '<tr><td colspan="6" style="text-align:center;color:var(--sub)">v146 배포 뒤 처음 온 사람부터 쌓여요</td></tr>');
+  document.getElementById('cohNote').textContent = T.n ? `합계: 새 기기 ${T.n} · 기록함 ${Math.round(T.log/T.n*100)}% · 1주 재방문 ${T.w1n?Math.round(T.w1/T.w1n*100)+'%':'아직'} · 2주째 ${T.w2n?Math.round(T.w2/T.w2n*100)+'%':'아직'} · 한 달째 ${T.m1n?Math.round(T.m1/T.m1n*100)+'%':'아직'}` : '';
+}
 document.getElementById('seg').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
   document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on', x===b)); draw(b.dataset.r);
@@ -107,7 +125,7 @@ document.getElementById('seg').addEventListener('click', e=>{
 fetch(BASE).then(r=>r.json()).then(j=>{
   if(j.error) throw new Error(j.error.message||'읽기 실패');
   docs = (j.documents||[]).map(d=>({ id:d.name.split('/').pop(), data:flat(d.fields) }));
-  draw('7');
+  draw('7'); drawCohort();
 }).catch(e=>{ document.getElementById('kpi').outerHTML = `<p class="err">숫자를 못 읽었어요: ${String(e.message).replace(/</g,'&lt;')}<br>Firestore 규칙에 stats 읽기 허용이 들어갔는지 확인해 주세요.</p>`; });
 })();
 </script>

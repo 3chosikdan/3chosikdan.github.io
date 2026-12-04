@@ -1,0 +1,17 @@
+name: 매일 알림
+on:
+  schedule:
+    - cron: '7 * * * *'
+  workflow_dispatch:
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/push }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: cd .github/push && npm i web-push@3 --no-save --silent && node send.mjs
+        env:
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}

@@ -191,6 +191,8 @@
   .onb-ch.row { flex-direction:row; flex-wrap:wrap; } .onb-ch.row button { flex:1 1 40%; text-align:center; }
   .onb-in { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:16px; } .onb-in label { font-size:12px; color:#8e8e93; font-weight:700; } .onb-in input { width:100%; box-sizing:border-box; margin-top:4px; border:1.5px solid #e5e5ea; border-radius:12px; padding:13px 10px; font-size:17px; font-weight:700; background:#fff; color:#111; }
   .onb-foot { margin-top:auto; padding-top:24px; } .onb-foot .onb-next { width:100%; border:none; border-radius:16px; background:#111; color:#fff; font-size:16px; font-weight:800; padding:16px; cursor:pointer; } .onb-foot .onb-next:disabled { opacity:.3; }
+  .onb-cardbtn { display:block; width:100%; margin-top:10px; border:1.5px solid #d1d1d6; background:none; border-radius:14px; color:inherit; font:inherit; font-size:14.5px; font-weight:800; padding:13px; cursor:pointer; }
+  html.dark .onb-cardbtn { border-color:#48484a; }
   .onb-foot .onb-later { display:block; width:100%; border:none; background:none; color:#8e8e93; font-size:14px; padding:12px; cursor:pointer; }
   .onb-res { border-radius:18px; background:#f2f2f7; padding:16px; margin-bottom:10px; } .onb-res .k { font-size:12px; font-weight:800; color:#8e8e93; } .onb-res .v { font-size:22px; font-weight:900; letter-spacing:-.5px; margin-top:2px; } .onb-res .w { font-size:13px; color:#3a3a3c; line-height:1.55; margin-top:6px; }
   html.dark .onb-wrap { background:#000; color:#f2f2f7; } html.dark .onb-ch button, html.dark .onb-in input { background:#1c1c1e; border-color:#3a3a3c; color:#f2f2f7; } html.dark .onb-ch button.on { background:#f2f2f7; color:#111; border-color:#f2f2f7; } html.dark .onb-ch button.on em { color:#3a3a3c; }
@@ -1319,6 +1321,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>내 계획 카드</b> — 1분 설문 결과를 스토리 크기 이미지로 저장·공유해요. 더보기 → '내 계획 카드'</li>
           <li><b>홈 화면에 놓는 법</b> — 아이폰·갤럭시·인스타 안에서 열었을 때 각각 맞는 방법을 단계별로 보여 줘요. 더보기 → '홈 화면에 앱처럼 놓기'</li>
           <li><b>처음 1분 설문</b> — 성별·목표(2개까지)·체형·활동량·외식·잠을 고르면 칼로리·단백질·루틴을 내 몸으로 계산하고, 어떻게 계산했는지까지 보여 줘요</li>
           <li><b>나한테 맞는 루틴 찾기</b> — 성별·경험·주 몇 번을 고르면 루틴을 추천 (가입 없이). 운동 탭의 어려운 말은 눌러서 뜻 보기</li>
@@ -1358,6 +1361,8 @@
       <button type="button" class="more-row" onclick="openSettings('goal')"><span>목표 · 몸 정보</span><em id="moreGoalSub"></em></button>
       <button type="button" class="more-row" onclick="openSettings('track')"><span>기록할 것</span><em id="moreTrackSub"></em></button>
       <button type="button" class="more-row" onclick="cycleTheme();renderMore()"><span>화면 밝기</span><em id="moreThemeSub"></em></button>
+      <button type="button" class="more-row" id="morePushRow" onclick="openPushSheet('menu')"><span>매일 알림</span><em id="morePushSub">꺼짐</em></button>
+      <button type="button" class="more-row" id="morePlanCard" onclick="saveOnbCard(true)"><span>내 계획 카드</span><em>이미지로 저장</em></button>
       <button type="button" class="more-row" id="moreInstallRow" onclick="openInstallGuide('menu')"><span>홈 화면에 앱처럼 놓기</span><em>방법 보기</em></button>
     </div>
 
@@ -4942,6 +4947,9 @@ function updateTabs(){
 function renderMore(){
   const p = S.profile;
   const ir = document.getElementById('moreInstallRow'); if(ir) ir.style.display = isStandalone() ? 'none' : '';
+  const pr = document.getElementById('morePushRow'); if(pr) pr.style.display = PUSH_READY ? '' : 'none';
+  const ps = document.getElementById('morePushSub'); if(ps) ps.textContent = (S.push && S.push.on) ? ((PUSH_HOURS.find(x=>x[0]===S.push.h)||[0,S.push.h+'시'])[1]) : '꺼짐';
+  const pc = document.getElementById('morePlanCard'); if(pc) pc.style.display = (S.onb && S.onb.card) ? '' : 'none';
   const g = document.getElementById('moreGoalSub');
   if(g) g.textContent = !p ? '아직 안 정함' : p.adjust<0 ? ('감량 '+String(p.adjust).replace('-','−')) : p.adjust>0 ? ('증량 +'+p.adjust) : '유지';
   const tm = S.trackMode || 'both';
@@ -8072,8 +8080,37 @@ function importRoutine(today){
   toast(`'${name}' 루틴을 넣었어요`); _imp = null;
 }
 /* ── 성장 지표 (개수만, 익명) ── */
+// 재방문 측정: 첫 방문한 날(코호트) 문서에 '그날 온 사람 중 1주·2주·한 달 뒤 다시 온 수'를 센다. 사람마다 한 번씩만.
+function statAt(day, f){ // day = 'YYYY-MM-DD' → stats/dYYYYMMDD 에 +1
+  try{
+    if(!/3cho\.kr$|github\.io$/.test(location.hostname)) return;
+    const P = 'projects/chosikdan/databases/(default)/documents/stats/d'+day.replace(/-/g,'');
+    fetch('https://firestore.googleapis.com/v1/projects/chosikdan/databases/(default)/documents:commit?key=AIzaSyD17qEFamnJnI6QareudsE6_Cy7hoQ7THg',
+      { method:'POST', keepalive:true, headers:{'Content-Type':'application/json'}, body:JSON.stringify({ writes:[{ update:{ name:P, fields:{} }, updateMask:{ fieldPaths:[] }, updateTransforms:[{ fieldPath:f, increment:{ integerValue:'1' } }] }] }) }).catch(()=>{});
+  }catch(_){}
+}
+function cohortPing(){
+  try{
+    const T = todayKey(); let c = localStorage.getItem('3cho:cohort');
+    if(!c){ // 이 버전 전부터 쓰던 사람은 측정에서 뺀다(처음 온 날을 모르니까)
+      if(hasLocalRecords() || localStorage.getItem('3cho:act:last')){ localStorage.setItem('3cho:cohort','old'); return; }
+      localStorage.setItem('3cho:cohort', T); statAt(T, 'v.app_c_new'); return;
+    }
+    if(c==='old' || c===T) return;
+    const n = Math.round((new Date(T+'T00:00:00') - new Date(c+'T00:00:00'))/864e5);
+    const seen = JSON.parse(localStorage.getItem('3cho:cohortSeen')||'{}');
+    const mark = k=>{ if(!seen[k]){ seen[k]=1; statAt(c, 'v.app_c_'+k); } };
+    if(n>=1 && n<=7) mark('w1'); else if(n>=8 && n<=14) mark('w2'); else if(n>=22 && n<=35) mark('m1');
+    if(n>=1) mark('any');
+    localStorage.setItem('3cho:cohortSeen', JSON.stringify(seen));
+  }catch(_){}
+}
+function cohortLogPing(){ // 첫 방문 코호트 중 '기록을 한 번이라도 남긴 사람'
+  try{ const c = localStorage.getItem('3cho:cohort'); if(!c || c==='old' || localStorage.getItem('3cho:cohortLog')) return; localStorage.setItem('3cho:cohortLog','1'); statAt(c, 'v.app_c_log'); }catch(_){}
+}
 function growthPing(){
   try{
+    cohortPing();
     const T = todayKey();
     if(localStorage.getItem('3cho:act:last')===T) return;
     localStorage.setItem('3cho:act:last', T);
@@ -8084,6 +8121,7 @@ function growthPing(){
   }catch(_){}
 }
 function firstLogPing(){
+  try{ cohortLogPing(); pushTouch(); }catch(_){}
   try{ if(localStorage.getItem('3cho:first')) return; localStorage.setItem('3cho:first', todayKey()); statHit('v.app_first_log'); if(localStorage.getItem('3cho:fromGuide')) statHit('v.app_guide_first'); }catch(_){}
 }
 function loadBodyMap(cb){
@@ -9233,6 +9271,7 @@ function onbResultHtml(){
   const gl = P.G.map(g=>(ONB_GOALS[P.sx].find(x=>x[0]===g)||[0,g])[1]).join(' + ');
   return `<h2>${nm?nm+'님을 위한 계획':'내 답으로 만든 계획'}</h2><div class="onb-sub">${gl}${P.bf?` · 체지방 약 ${P.bf}%`:''}${P.wt?` · ${P.wt}kg`:''}<br>답한 내용으로 계산했어요. 나중에 얼마든지 바꿀 수 있어요.</div>
     ${kc}${pr}${ru}${rest?`<div class="onb-res"><div class="k">${nm?nm+'님':'내'} 답을 보고 맞춘 것</div>${rest}</div>`:''}
+    <button type="button" class="onb-cardbtn" onclick="saveOnbCard()">이 계획을 이미지로 저장·공유</button>
     <div class="onb-foot"><button type="button" class="onb-next" onclick="onbApply()">이 계획으로 시작</button><button type="button" class="onb-later" onclick="onbSkip()">계획 없이 둘러볼게요</button></div>`;
 }
 function onbApply(){
@@ -9242,7 +9281,7 @@ function onbApply(){
     if(!lastWeight()) setWeight(P.wt); if(P.bf && !(S.bodyfat||{})[todayKey()] && +a.bfIn>0) S.bodyfat[todayKey()] = P.bf; }
   else if(P.wt) S.bodyW = P.wt;
   S.protOnly = P.protOnly; S.protPer = (P.bf && P.hasBody) ? 0 : P.protPer;
-  S.onb = { goals:P.G, nick:a.nick||'', job:a.job, eat:a.eat, sleep:a.sleep, place:a.place, bf:P.bf||0, at:todayKey() };
+  S.onb = { goals:P.G, nick:a.nick||'', job:a.job, eat:a.eat, sleep:a.sleep, place:a.place, bf:P.bf||0, at:todayKey(), card:onbCardData() };
   S.fit = { lv:a.lv, days:a.days, cond: a.place==='home'?'home':'' };
   S.onbDone = 'done'; S.startHide = true; save();
   statHit('v.app_onb_done'); P.G.forEach(g=>statHit('v.app_onb_goal_'+g));
@@ -9255,6 +9294,112 @@ function onbApply(){
 }
 setTimeout(()=>{ try{ if(onbShouldOpen()) openOnb(); }catch(_){} }, 400);
 
+
+
+
+/* ── v146 매일 알림(웹 푸시): 정한 시간에, 그날 아직 안 적었을 때만 한 번 ── */
+const PUSH_KEY = 'BOnXuCxPRwc8uQej7lgSL_HhuIx0-ht_C_G8Ap3ERwxZQgJJrL1gi1fO71Mt8oVGH6oE_ateW6UA7rwKHEMox1g';
+const PUSH_DB = 'https://firestore.googleapis.com/v1/projects/chosikdan/databases/(default)/documents/push/';
+const PUSH_HOURS = [[8,'아침 8시'],[12,'점심 12시'],[19,'저녁 7시'],[21,'밤 9시'],[22,'밤 10시']];
+const PUSH_READY = false; // 보내는 쪽(Firestore 규칙·깃허브 비밀값) 준비되면 true
+function pushSupported(){ return PUSH_READY && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function pushPatch(id, fields){
+  const v = x=> typeof x==='boolean' ? { booleanValue:x } : typeof x==='number' ? { integerValue:String(x) } : { stringValue:String(x) };
+  const f = {}; Object.keys(fields).forEach(k=>f[k]=v(fields[k]));
+  const q = Object.keys(fields).map(k=>'updateMask.fieldPaths='+k).join('&');
+  return fetch(PUSH_DB+id+'?'+q+'&key=AIzaSyD17qEFamnJnI6QareudsE6_Cy7hoQ7THg', { method:'PATCH', keepalive:true, headers:{'Content-Type':'application/json'}, body:JSON.stringify({ fields:f }) })
+    .then(r=>{ if(!r.ok) throw new Error('save '+r.status); return r; });
+}
+function pushTouch(){ // 오늘 뭔가 적었으면 → 오늘 알림은 안 보내게
+  try{ const P = S.push; if(!P || !P.on || S.pushLast===todayKey()) return; S.pushLast = todayKey(); save(); pushPatch(P.id, { last: todayKey() }).catch(()=>{}); }catch(_){}
+}
+function pushSheetHtml(){
+  const env = envInfo(), P = S.push || {}, on = !!P.on && typeof Notification!=='undefined' && Notification.permission==='granted';
+  let body;
+  if(env.ios && !isStandalone()){
+    body = `<div class="ig-sub">아이폰은 <b>홈 화면에 놓은 3초식단</b>에서만 알림을 받을 수 있어요. 먼저 홈 화면에 놓고, 그 아이콘으로 열어서 여기서 켜 주세요.</div><button type="button" class="ig-go" onclick="closeInstallGuide();openInstallGuide('push')">홈 화면에 놓는 법 보기</button>`;
+  } else if(env.inapp){
+    body = `<div class="ig-sub">${env.app} 안에서는 알림을 켤 수 없어요. ${env.ios?'Safari':'Chrome'}에서 열어 주세요.</div><button type="button" class="ig-go" onclick="openInExternal()">${env.ios?'주소 복사하기':'Chrome으로 열기'}</button>`;
+  } else if(!pushSupported()){
+    body = `<div class="ig-sub">이 브라우저는 알림을 지원하지 않아요.${env.ios?' iOS 16.4 이상에서 홈 화면에 놓은 앱으로 열어 주세요.':''}</div>`;
+  } else if(typeof Notification!=='undefined' && Notification.permission==='denied'){
+    body = `<div class="ig-sub">알림이 꺼져 있어요. 폰 <b>설정 → 알림 → ${env.ios?'3초식단':'Chrome'}</b>에서 허용으로 바꾼 뒤 다시 눌러 주세요.</div>`;
+  } else {
+    const cur = window._pushH!=null ? window._pushH : (P.h!=null ? P.h : 21);
+    body = `<div class="ig-sub">정한 시간에 <b>그날 아직 아무것도 안 적었을 때만</b> 한 번 알려 줘요. 적은 날은 조용해요.</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px;">${PUSH_HOURS.map(([h,l])=>`<button type="button" style="border:1.5px solid ${h===cur?'#111':'#d1d1d6'};background:${h===cur?'#111':'none'};color:${h===cur?'#fff':'inherit'};border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;" onclick="window._pushH=${h};document.getElementById('igWrap').innerHTML=pushSheetHtml()">${l}</button>`).join('')}</div>
+      <button type="button" class="ig-go" onclick="pushEnable()">${on?'시간 바꾸기':'알림 켜기'}</button>
+      ${on?`<button type="button" class="ig-later" style="color:#d70015" onclick="pushDisable()">알림 끄기</button>`:''}`;
+  }
+  return `<div class="ig-box"><h3>${on?'매일 알림 켜져 있어요':'하루 한 번 알림'}</h3>${body}<button type="button" class="ig-later" onclick="closeInstallGuide()">닫기</button></div>`;
+}
+function openPushSheet(src){
+  closeInstallGuide(); window._pushH = (S.push && S.push.h!=null) ? S.push.h : 21;
+  const w = document.createElement('div'); w.id='igWrap'; w.className='ig-wrap'; w.addEventListener('click', e=>{ if(e.target===w) closeInstallGuide(); });
+  document.body.appendChild(w); w.innerHTML = pushSheetHtml();
+  statHit('v.app_push_sheet_'+(src||'menu'));
+}
+function b64ToU8(b){ const p = '='.repeat((4-b.length%4)%4); const r = atob((b+p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from([...r].map(c=>c.charCodeAt(0))); }
+async function pushEnable(){
+  const h = window._pushH!=null ? window._pushH : 21;
+  try{
+    const perm = await Notification.requestPermission();
+    if(perm!=='granted'){ statHit('v.app_push_denied'); document.getElementById('igWrap') && (document.getElementById('igWrap').innerHTML = pushSheetHtml()); toast('알림이 허용되지 않았어요'); return; }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:b64ToU8(PUSH_KEY) });
+    const j = JSON.stringify(sub.toJSON());
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sub.endpoint));
+    const id = [...new Uint8Array(hash)].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
+    const today = todayKey(), logged = S.pushLast===today || (S.meals[today]||[]).length>0;
+    await pushPatch(id, { sub:j, h, on:true, last: logged ? today : '', at: today });
+    const first = !(S.push && S.push.on);
+    S.push = { id, h, on:true }; if(logged) S.pushLast = today; save();
+    statHit(first ? 'v.app_push_on' : 'v.app_push_time'); statHit('v.app_push_h'+h);
+    closeInstallGuide(); toast(`매일 ${(PUSH_HOURS.find(x=>x[0]===h)||[0,h+'시'])[1]}에 알려 드릴게요 (안 적은 날만)`); try{ renderMore(); }catch(_){}
+  }catch(e){ statHit('v.app_push_fail'); toast('알림을 켜지 못했어요. 잠시 뒤 다시 해 주세요'); }
+}
+async function pushDisable(){
+  try{ const P = S.push; if(P && P.id) await pushPatch(P.id, { on:false }).catch(()=>{}); const reg = await navigator.serviceWorker.ready; const sub = await reg.pushManager.getSubscription(); if(sub) await sub.unsubscribe(); }catch(_){}
+  if(S.push) S.push.on = false; save(); statHit('v.app_push_off'); closeInstallGuide(); toast('알림을 껐어요'); try{ renderMore(); }catch(_){}
+}
+try{ if(/[?&]from=push/.test(location.search)){ statHit('v.app_push_open'); history.replaceState(null,'',location.pathname+location.hash); } }catch(_){}
+
+/* ── v146 내 계획 카드: 설문 결과를 스토리 크기(1080×1920) 이미지로 ── */
+function onbCardData(){
+  const P = onbPlan(), nm = String(P.a.nick||'').trim().slice(0,10);
+  const gl = P.G.map(g=>(ONB_GOALS[P.sx].find(x=>x[0]===g)||[0,g])[1]).join(' + ');
+  return { nick:nm, goals:gl, kcal:P.kcal||0, protOnly:!!P.protOnly, prot: P.protG ? P.protG+' g' : '몸무게 × '+P.protPer+' g',
+    rou: P.p ? P.p.name : '', lines: P.why.slice(1,4).map(x=>String(x).replace(/<[^>]+>/g,'')), at: todayKey() };
+}
+async function saveOnbCard(fromSaved){
+  const X = fromSaved ? (S.onb && S.onb.card) : onbCardData(); if(!X){ toast('먼저 1분 설문을 해 주세요'); return; }
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const F = (w,sz)=>`${w} ${sz}px "Pretendard Variable", Pretendard, -apple-system, sans-serif`;
+  try{ await document.fonts.ready; }catch(_){}
+  const grd = g.createLinearGradient(0,0,0,H); grd.addColorStop(0,'#16161a'); grd.addColorStop(1,'#050506'); g.fillStyle = grd; g.fillRect(0,0,W,H);
+  const wrap = (txt, x, y, maxW, lh, max)=>{ const out=[]; let line=''; for(const ch of String(txt)){ if(g.measureText(line+ch).width>maxW && line){ out.push(line); line=ch.trimStart(); } else line+=ch; } if(line) out.push(line); out.slice(0,max||9).forEach((l,i)=>g.fillText(l, x, y+i*lh)); return Math.min(out.length, max||9)*lh; };
+  const L = 90;
+  g.fillStyle = '#fff'; g.font = F(900,46); g.fillText('3초식단', L, 170); const ww = g.measureText('3초식단').width; g.fillStyle = '#30d158'; g.beginPath(); g.arc(L+ww+14, 162, 9, 0, Math.PI*2); g.fill();
+  g.fillStyle = '#8e8e93'; g.font = F(700,34); g.fillText('1분 설문으로 받은', L, 300);
+  g.fillStyle = '#fff'; g.font = F(900,92); let y = 410; y += wrap(X.nick ? X.nick+'님을 위한 계획' : '나를 위한 계획', L, y, W-2*L, 112, 2);
+  g.font = F(800,36); const gw = Math.min(W-2*L, g.measureText(X.goals).width+56); g.fillStyle = 'rgba(48,209,88,.16)'; if(g.roundRect){ g.beginPath(); g.roundRect(L, y-10, gw, 74, 37); g.fill(); } else g.fillRect(L, y-10, gw, 74);
+  g.fillStyle = '#30d158'; g.fillText(X.goals, L+28, y+40); y += 140;
+  const box = (k, v, sub)=>{ g.fillStyle = 'rgba(255,255,255,.06)'; const h = sub?250:210; if(g.roundRect){ g.beginPath(); g.roundRect(L, y, W-2*L, h, 36); g.fill(); } else g.fillRect(L, y, W-2*L, h);
+    g.fillStyle = '#8e8e93'; g.font = F(700,32); g.fillText(k, L+48, y+70); g.fillStyle = '#fff'; g.font = F(900, String(v).length>12?60:78); g.fillText(v, L+48, y+165); if(sub){ g.fillStyle = '#8e8e93'; g.font = F(600,28); g.fillText(sub, L+48, y+215); } y += h+28; };
+  box('하루 칼로리', X.kcal ? X.kcal.toLocaleString()+' kcal' : '단백질만 세기', X.kcal && X.protOnly ? '처음 4주는 참고만' : '');
+  box('하루 단백질', X.prot);
+  if(X.rou) box('운동 루틴', X.rou);
+  if(X.lines && X.lines.length){ y += 56; g.fillStyle = '#c7c7cc'; g.font = F(800,34); g.fillText('내 답을 보고 맞춘 것', L, y); y += 64; g.font = F(600,32); g.fillStyle = '#aeaeb2';
+    X.lines.forEach(l=>{ if(y > H-320) return; y += wrap('· '+l, L, y, W-2*L, 48, 2) + 18; }); }
+  g.fillStyle = '#fff'; g.font = F(800,40); g.fillText('나도 1분 설문 받기 → 3cho.kr', L, H-170);
+  g.fillStyle = '#636366'; g.font = F(600,28); g.fillText('가입 없이 · 무료', L, H-118);
+  const blob = await new Promise(r=>c.toBlob(r, 'image/png')); statHit('v.app_plan_card'+(fromSaved?'_menu':'_onb'));
+  const file = new File([blob], '3cho-my-plan.png', { type:'image/png' });
+  try{ if(navigator.canShare && navigator.canShare({ files:[file] })){ await navigator.share({ files:[file], title:'내 계획' }); return; } }catch(e){ if(e && e.name==='AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('이미지를 저장했어요');
+}
 
 /* ── v145 홈 화면에 추가: 기기·브라우저별 단계 안내 + 인앱 브라우저(인스타·카톡)에서 빠져나가기 ── */
 function envInfo(){
@@ -9329,7 +9474,9 @@ function maybeInstallGuide(src){
 }
 window.addEventListener('appinstalled', ()=>{ statHit('v.app_installed'); S.igDone=1; save(); });
 setTimeout(()=>{ try{
-  if(isStandalone()){ if(!S.standSeen){ S.standSeen=1; save(); statHit('v.app_standalone_first'); } return; }
+  if(isStandalone()){ if(!S.standSeen){ S.standSeen=1; save(); statHit('v.app_standalone_first'); }
+    if(!S.pushAsked && !(S.push&&S.push.on) && hasLocalRecords() && pushSupported() && !document.getElementById('onbWrap')){ S.pushAsked = todayKey(); save(); openPushSheet('auto'); }
+    return; }
   const env = envInfo();
   if(env.inapp && !document.getElementById('onbWrap')) { if(!S.igInapp || S.igInapp!==todayKey()){ S.igInapp=todayKey(); save(); openInstallGuide('inapp'); } return; }
   if(hasLocalRecords() && S.igFirstSeen && S.igFirstSeen!==todayKey()) maybeInstallGuide('return');
