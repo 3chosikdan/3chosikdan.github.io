@@ -9102,8 +9102,9 @@ const ONB = [
   { k:'eat', t:'외식이나 회식은 얼마나 해요?', o:[['low','거의 안 해요','일주일에 0~1번'],['mid','가끔 해요','일주일에 2~3번'],['high','자주 해요','일주일에 4번 이상']] },
   { k:'sleep', t:'평소에 몇 시간 자요?', sub:'잠이 짧으면 같은 식단에도 결과가 달라져요.', o:[['s','6시간보다 적게',''],['m','6~7시간',''],['l','7시간 이상','']] },
 ];
+const ONB_FROM_LINK = (()=>{ try{ return !!new URLSearchParams(location.search).get('start'); }catch(_){ return false; } })();
 function onbShouldOpen(){
-  try{ if(S.onbDone || S.startHide || hasLocalRecords()) return false; if(new URLSearchParams(location.search).get('start')) return false; return true; }catch(_){ return false; }
+  try{ if(ONB_FROM_LINK || S.onbDone || S.startHide || hasLocalRecords()) return false; return true; }catch(_){ return false; }
 }
 function openOnb(){
   window._onb = window._onb || { i:0, a:{ sex:S.sex||'', goals:[] } };
