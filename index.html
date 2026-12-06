@@ -1057,6 +1057,13 @@
   .flabel { letter-spacing:-.1px; }
   html.dark .wk-card, html.dark .rc-card { background:#1c1c1e; border-color:#2c2c2e; box-shadow:none; }
   html.dark .wk-quick { background:#2c2c2e; }
+  /* v150 자세히 보기: 탑·백오프 한 줄에 RIR까지 (390px) */
+  .wk-card:not(.easy) .wk-row { gap:5px; flex-wrap:nowrap; }
+  .wk-card:not(.easy) .wk-lab { width:42px; }
+  .wk-card:not(.easy) .wk-in { width:52px; padding:0 4px; }
+  .wk-card:not(.easy) .wk-in.wk-rir { width:40px; }
+  .wk-card:not(.easy) .wk-unit { white-space:nowrap; }
+  .wk-card:not(.easy) .wk-del { min-width:22px; padding:4px 2px; color:#8e8e93; }
   html.dark .wk-in { background:#2c2c2e; border-color:transparent; color:#f2f2f7; } html.dark .wk-in:focus { border-color:#30d158; background:#111; }
 
   /* v117 메뉴 정리: 하단 탭 5개 + 더보기 */
@@ -1323,6 +1330,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>RIR 칸 줄바꿈</b> — 자세히 보기에서 RIR 칸이 다음 줄로 떨어지던 것을 탑세트·백오프 한 줄에 맞췄어요</li>
           <li><b>보쌈·족발 그램 수정</b> — 보쌈 1인분이 780g으로 잡혀 300g을 넣으면 단백질이 17g밖에 안 나오던 오류를 고쳤어요(이제 1인분 260g · 300g이면 단백질 약 52g)</li>
           <li><b>기구 사용 중?</b> — 종목 이름 아래 버튼을 누르면 같은 근육을 쓰는 운동으로 오늘만 바꿔요. <b>다음 무게 추천</b>도 더 똑똑해졌어요(오래 쉬면 낮춰서, 회복 덜 되면 유지)</li>
           <li><b>매일 알림</b> — 정한 시간에, 그날 아무것도 안 적었을 때만 한 번 알려 줘요. 더보기 → '매일 알림' (아이폰은 홈 화면에 놓은 앱에서)</li>
@@ -7541,7 +7549,7 @@ function workCardHtml(exId, day, light){
   const showTop = !light && !ent.noTop;
   const showBo = !ent.noBo;
   const easy = !wkSettings().detail;
-  const rirT = (inp)=> easy ? `<span class="wk-unit">회</span>` : `<span class="wk-unit">회 RIR</span>${inp}`;
+  const rirT = (inp)=> easy ? `<span class="wk-unit">회</span>` : `<span class="wk-unit">회 RIR</span>${inp.replace('class="wk-in"','class="wk-in wk-rir"')}`;
   return `<div class="wk-card${easy?' easy':''}" id="wkc_${sid}">
     <h4><span class="nm" role="button" tabindex="0" onclick="openExHistory('${sid}')" title="기록 보기">${ex.name}${stag}<svg class="i nm-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span>
       <span class="unit-tog" role="group" aria-label="${ex.name} 중량 단위">
@@ -7563,7 +7571,7 @@ function workCardHtml(exId, day, light){
         <span class="wk-unit">${ul} ×</span>
         <input class="wk-in" inputmode="numeric" aria-label="${ex.name} 탑세트 횟수" value="${ent.top&&ent.top.reps!=null?ent.top.reps:''}" oninput="patchEnt('${sid}','top','reps',this.value)">
         ${rirT(`<input class="wk-in" inputmode="numeric" aria-label="${ex.name} 탑세트 RIR" value="${ent.top&&ent.top.rir!=null?ent.top.rir:effectiveRir(ex)}" oninput="patchEnt('${sid}','top','rir',this.value)">`)}
-        <button type="button" class="helper-link" onclick="setBlock('${sid}','top',true)">빼기</button>
+        <button type="button" class="helper-link wk-del" onclick="setBlock('${sid}','top',true)" aria-label="빼기">${easy?'빼기':'✕'}</button>
       </div>
       ${easy ? '' : `<div class="wk-hint">${topRepHint(ex)} · 자력만 · RIR 0~1 ${evi('refalo2023')} · 후 2분 30초~3분</div>`}
     </div>` : `<button type="button" class="helper-link" onclick="setBlock('${sid}','top',false)">＋ ${easy?'1세트':'탑세트'}</button>`}
@@ -7572,7 +7580,7 @@ function workCardHtml(exId, day, light){
       <span class="wk-unit">${ul} ×</span>
       <input class="wk-in" inputmode="numeric" aria-label="${ex.name} 백오프 횟수" value="${ent.backoff&&ent.backoff.reps!=null?ent.backoff.reps:''}" oninput="patchEnt('${sid}','backoff','reps',this.value)">
       ${rirT(`<input class="wk-in" inputmode="numeric" aria-label="${ex.name} 백오프 RIR" value="${ent.backoff&&ent.backoff.rir!=null?ent.backoff.rir:0}" oninput="patchEnt('${sid}','backoff','rir',this.value)">`)}
-      <button type="button" class="helper-link" onclick="setBlock('${sid}','bo',true)">빼기</button>
+      <button type="button" class="helper-link wk-del" onclick="setBlock('${sid}','bo',true)" aria-label="빼기">${easy?'빼기':'✕'}</button>
     </div>
     <div class="wk-hint${easy?' hidden':''}" id="boHint_${sid}">${ent.carried?'지난 세션 숫자입니다. 오늘 바뀐 것만 고치세요. ':''}${ent.backoff&&ent.backoff.weight ? ((ent.top&&ent.top.weight)? `${ent.top.weight} × ${backoffPct()}% → ${ent.backoff.weight}${ul}` : ent.backoff.weight+ul) : `탑세트 × ${backoffPct()}% → ${ul==='lb'?'5lb':'2.5kg'} 반올림`}</div>
     <div class="wk-prev${easy?' hidden':''}">${cmp}</div>` : `<button type="button" class="helper-link" onclick="setBlock('${sid}','bo',false)">＋ ${easy?'2세트':'백오프'}</button>`}
