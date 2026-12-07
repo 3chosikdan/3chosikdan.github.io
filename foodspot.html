@@ -1330,6 +1330,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>지난주 루틴이 일반 세트로 뜨던 것</b> — 탑세트로 하는 사람은 지난번 숫자를 탑·백오프 칸에 다시 채워 줘요. 탑·백오프 ✕는 숫자가 있으면 한 번 더 물어봐요. <b>식약처 음식</b>은 탄수·지방 값이 비어 있으면 0 대신 '?'로 보여 줘요</li>
           <li><b>RIR 칸 줄바꿈</b> — 자세히 보기에서 RIR 칸이 다음 줄로 떨어지던 것을 탑세트·백오프 한 줄에 맞췄어요</li>
           <li><b>보쌈·족발 그램 수정</b> — 보쌈 1인분이 780g으로 잡혀 300g을 넣으면 단백질이 17g밖에 안 나오던 오류를 고쳤어요(이제 1인분 260g · 300g이면 단백질 약 52g)</li>
           <li><b>기구 사용 중?</b> — 종목 이름 아래 버튼을 누르면 같은 근육을 쓰는 운동으로 오늘만 바꿔요. <b>다음 무게 추천</b>도 더 똑똑해졌어요(오래 쉬면 낮춰서, 회복 덜 되면 유지)</li>
@@ -2047,7 +2048,7 @@ const FOODS = {
 };
 /* 그램 단위를 아는 음식 (DB 값 = 이 그램 기준) — 나머지는 인분 배수로 조절 */
 const SERVING_G = {
-  "대구":100,
+  "대구":100, "명태포":25,
   "닭가슴살":100,"흰쌀밥":210,"현미밥":210,"잡곡밥":210,"보리밥":210,"곤약밥":200,"고구마":130,"감자":140,
   "사과":250,"연어":100,"회":200,"스테이크":200,"두부":150,"단호박":100,
   "그릭요거트":100,"오트밀":40,"견과류":30,"라라스윗 생우유 파인트":100,"라라스윗 초콜릿 파인트":100,"라라스윗 쿠앤크 파인트":100,"라라스윗 인절미 파인트":100,"라라스윗 흑임자 파인트":100,"스키니피그 딸기":100,"스키니피그 초코":100,"스키니피그 팥떡":100,"잇메이트 저염 훈제 닭가슴살":100,"잇메이트 스팀 닭가슴살":100,"잇메이트 소프트 닭가슴살":100,"잇메이트 저염 닭가슴살":100,"잇메이트 닭가슴살볼 오리지널":100,"아임닭 훈제 닭가슴살":100,"땅콩":20,"피스타치오":20,"피칸":20,"해바라기씨":20,"방울토마토":150,"닭가슴살샐러드":250,
@@ -3552,7 +3553,10 @@ function extChoIndex(){ // 초성 검색은 처음 쓸 때만 색인 생성 (비
 }
 function extItem(i){
   const a = EXT_L[i].split('|');
-  return { n:a[0], k:+a[1], p:+a[2], c:+a[3], f:+a[4], g:(+a[5]||100), t:+a[6], u:(a[7]==='m'?'ml':'g') };
+  const k=+a[1], p=+a[2], c=+a[3], f=+a[4];
+  // 식약처 DB는 측정 안 한 칸을 0으로 둔다 → 열량이 설명 안 되면 '모름'으로 표시 (0이라고 속이지 않기)
+  const left = k - 4*p - 4*c - 9*f;
+  return { n:a[0], k, p, c, f, g:(+a[5]||100), t:+a[6], u:(a[7]==='m'?'ml':'g'), mc: c===0 && left>30, mf: f===0 && left>30 };
 }
 /* 확장 DB 항목은 전부 100g(ml) 기준 → 1회분량으로 환산해서 담는다 */
 function quickPickExt(i, qty){
@@ -3598,14 +3602,14 @@ function rowScale(r){
   return r.per ? r.amt/r.per : 1;                                    // 그램
 }
 /* 영양 표기는 앱 전체에서 "탄 · 단 · 지" 한글 순서로 통일한다 (P/C/F는 알아보기 어렵다) */
-function macroText(p, c, f){
-  return `탄${Math.round(c)} · 단${Math.round(p)} · 지${Math.round(f)}`;
+function macroText(p, c, f, mc, mf){
+  return `탄${mc?'?':Math.round(c)} · 단${Math.round(p)} · 지${mf?'?':Math.round(f)}`;
 }
 /* 검색 결과 줄 오른쪽 — 칼로리만으로는 부족하다. 탄단지까지 한눈에 */
 function maText(r){
   const s = rowScale(r);
   return `<span class="ma-k">${rowAmtText(r)} ${Math.round(r.k*s)}kcal</span>`
-       + `<span class="ma-m">${macroText(r.p*s, r.c*s, r.f*s)}</span>`;
+       + `<span class="ma-m">${macroText(r.p*s, r.c*s, r.f*s, r.mc, r.mf)}</span>`;
 }
 function rowAmtText(r){
   if(r.mode === 'x') return r.amt === 1 ? '1인분' : `${r.amt}인분`;
@@ -3659,7 +3663,7 @@ function rowCalc(i){
   const r = window._rows[i], s = rowScale(r);
   const info = document.getElementById('ri'+i);
   if(info) info.innerHTML = r.amt > 0
-    ? `<b>${Math.round(r.k*s)} kcal</b> · ${macroText(r.p*s, r.c*s, r.f*s)}`
+    ? `<b>${Math.round(r.k*s)} kcal</b> · ${macroText(r.p*s, r.c*s, r.f*s, r.mc, r.mf)}`
     : '분량을 입력하세요';
   const ma = document.getElementById('ma'+i);
   if(ma) ma.innerHTML = maText(r);
@@ -3830,7 +3834,7 @@ function renderMatches(fallbackQ){
       const e = extItem(i);
       const isProduct = e.t === 2;
       return rowHtml({ name:e.n, emoji:emojiFor(e.n), tag: isProduct?'<span class="mtag">제품</span>':(SOUP_RE.test(e.n.replace(/\s/g,''))?'<span class="mtag">집밥 기준</span>':''),
-        k:e.k, p:e.p, c:e.c, f:e.f,
+        k:e.k, p:e.p, c:e.c, f:e.f, mc:e.mc, mf:e.mf,
         per:100, unitG:e.g, unit: isProduct ? '개' : null, uLabel:e.u,
         amt: qty ? qty : (isProduct ? 1 : e.g),
         mode: qty ? 'g' : (isProduct ? 'unit' : 'g') });
@@ -7218,6 +7222,19 @@ function copySet(exId, prev){
     return { exerciseId:exId, setupUsed:(ex&&ex.setup)||'', unit: exUnitOf(ex, null),
       top:{weight:'',reps:'',rir:ex?effectiveRir(ex):1}, backoff:{weight:'',reps:'',rir:0}, sets:[], memo:'' };
   }
+  // v151 탑세트로 하는 사람(자세히 보기)인데 지난번 숫자가 '일반 세트'에만 있으면 → 무거운 세트를 탑, 다음을 백오프로 올려서 가져온다
+  try{
+    const hasTB = (prev.top && prev.top.weight>0) || (prev.backoff && prev.backoff.weight>0);
+    const ps = (prev.sets||[]).filter(x=>x && x.weight>0 && x.reps>0);
+    if(!hasTB && ps.length && wkSettings().detail){
+      const e1 = x=> +x.weight * (1 + (+x.reps)/30);
+      const srt = ps.slice().sort((a,b)=> e1(b)-e1(a));
+      const t = srt[0], rest = ps.filter(x=>x!==t).sort((a,b)=> (+b.weight)-(+a.weight) || (+b.reps)-(+a.reps));
+      prev = Object.assign({}, prev, { top:{ weight:t.weight, reps:t.reps, rir:t.rir!=null&&t.rir!==''?t.rir:1 },
+        backoff: rest[0] ? { weight:rest[0].weight, reps:rest[0].reps, rir:0 } : { weight:'', reps:'', rir:0 },
+        sets: rest.slice(1), noTop:false, noBo:false });
+    } else if(hasTB || !ps.length){ prev = Object.assign({}, prev, { noTop:false, noBo:false }); } // 빼기는 그날만 — 다음 날로 이어지지 않게
+  }catch(_){}
   return {
     exerciseId:exId,
     setupUsed: prev.setupUsed || (ex&&ex.setup)||'',
@@ -7560,7 +7577,7 @@ function workCardHtml(exId, day, light){
       <button type="button" class="arr" onclick="moveExOnDay('${sid}',1)" aria-label="아래로">↓</button>
       <button type="button" class="helper-link" onclick="openExSheet('${sid}')">수정</button></h4>
     <div class="wk-links"><a class="wk-how" href="move.html?n=${encodeURIComponent(ex.name)}">사용법 ›</a>
-    <button type="button" class="wk-setup" onclick="editSetup('${sid}')">${String(ent.setupUsed||'').trim() ? ico('sliders',13)+' '+String(ent.setupUsed).trim().replace(/[<>"]/g,'') : ico('sliders',13)+' 세팅 번호'}</button>${(()=>{ const of = swappedFrom(day, exId); if(of){ const o = exercises.find(x=>x.id===of); return `<button type="button" class="wk-setup" onclick="undoSwap('${String(of).replace(/['"]/g,'')}')">↩ ${(o?o.name:'원래 종목').replace(/[<>"]/g,'')}(으)로</button>`; } return day.done ? '' : `<button type="button" class="wk-setup" onclick="openSwap('${sid}')">기구 사용 중?</button>`; })()}</div>
+    <button type="button" class="wk-setup" onclick="editSetup('${sid}')">${String(ent.setupUsed||'').trim() ? ico('sliders',13)+' '+String(ent.setupUsed).trim().replace(/[<>"]/g,'') : ico('sliders',13)+' 세팅 번호'}</button>${(()=>{ const of = (typeof swappedFrom==='function') ? swappedFrom(day, exId) : null; if(of){ const o = exercises.find(x=>x.id===of); return `<button type="button" class="wk-setup" onclick="undoSwap('${String(of).replace(/['"]/g,'')}')">↩ ${(o?o.name:'원래 종목').replace(/[<>"]/g,'')}(으)로</button>`; } return day.done ? '' : `<button type="button" class="wk-setup" onclick="openSwap('${sid}')">기구 사용 중?</button>`; })()}</div>
     ${quickRowHtml(exId, ex, unit, ent, sid, light)}
     ${(()=>{ if(easy) return ''; const b = bestBefore(exId, viewDate, ex.name, String(ent.setupUsed||'').trim()); if(!(b.v>0)) return ''; const tw = ent.top && +ent.top.weight; const pc = tw>0 ? Math.round(toKg(tw, unit)/b.v*100) : 0; return `<div class="wk-1rm">지난 최고 추정 1RM <b>${Math.round(b.v)}kg</b> · ${b.d.slice(5).replace('-','/')}${pc ? ` · 오늘 탑세트 <b>${pc}%</b> ${zoneOf(pc)} ${evi('nsca')}` : ''}</div>`; })()}
     ${(()=>{ if(!showTop || easy) return ''; const tg = topTarget(exId, ex, unit, ent); const base = (ent.top&&ent.top.weight>0) ? ent.top.weight : (tg ? tg.w : '');
@@ -7598,6 +7615,8 @@ function workCardHtml(exId, day, light){
 }
 function setBlock(exId, which, off){
   const { day, e } = ensureEnt(exId);
+  const b = which==='top' ? e.top : e.backoff;
+  if(off && b && (+b.weight>0 || +b.reps>0) && !confirm((which==='top'?'탑세트':'백오프')+' 칸을 뺄까요? 적은 숫자도 지워져요.')) return;
   if(which==='top'){
     e.noTop = !!off;
     if(off) e.top = { weight:'', reps:'', rir:'' };
