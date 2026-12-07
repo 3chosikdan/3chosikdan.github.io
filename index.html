@@ -1330,6 +1330,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>새 동작 설명 3개</b> — 스쿼트(바벨·고블릿), 페이스 풀, 데드버그 사용법이 생겼어요. 그동안 스쿼트는 핵스쿼트, 페이스 풀은 리어 델트 설명이 떴어요</li>
           <li><b>출처와 계산 근거</b> — 음식 값이 어디서 왔는지, 칼로리·단백질·다음 무게를 어떤 논문으로 계산하는지 더보기에서 한눈에 볼 수 있어요. 검색 결과에도 출처가 붙어요</li>
           <li><b>음식 값 2차 점검</b> — 식약처 값과 비교해 1인분 무게가 틀린 9개(크로와상·베이글·약과·치즈볼·멸치볶음·낙지볶음·잔치국수·물회·수제비)와 된장찌개 칼로리를 고쳤어요</li>
           <li><b>머신을 바꿔 써도</b> — 같은 자리에서 1번 머신 → 2번 머신 → 다시 1번을 쓰면, 1번 머신으로 마지막에 한 무게·횟수를 불러와요</li>
@@ -8361,7 +8362,7 @@ function renderRecSheet(){
 }
 function loadMoves(cb){
   if(window.MOVES){ cb&&cb(); return; }
-  const sc = document.createElement('script'); sc.src = 'moves.js?v=3'; sc.async = true;
+  const sc = document.createElement('script'); sc.src = 'moves.js?v=4'; sc.async = true;
   sc.onload = ()=>{ cb&&cb(); }; sc.onerror = ()=>{ cb&&cb(); };
   document.head.appendChild(sc);
 }
