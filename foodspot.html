@@ -1330,6 +1330,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>출처와 계산 근거</b> — 음식 값이 어디서 왔는지, 칼로리·단백질·다음 무게를 어떤 논문으로 계산하는지 더보기에서 한눈에 볼 수 있어요. 검색 결과에도 출처가 붙어요</li>
           <li><b>음식 값 2차 점검</b> — 식약처 값과 비교해 1인분 무게가 틀린 9개(크로와상·베이글·약과·치즈볼·멸치볶음·낙지볶음·잔치국수·물회·수제비)와 된장찌개 칼로리를 고쳤어요</li>
           <li><b>머신을 바꿔 써도</b> — 같은 자리에서 1번 머신 → 2번 머신 → 다시 1번을 쓰면, 1번 머신으로 마지막에 한 무게·횟수를 불러와요</li>
           <li><b>지난주 루틴이 일반 세트로 뜨던 것</b> — 탑세트로 하는 사람은 지난번 숫자를 탑·백오프 칸에 다시 채워 줘요. 탑·백오프 ✕는 숫자가 있으면 한 번 더 물어봐요. <b>식약처 음식</b>은 탄수·지방 값이 비어 있으면 0 대신 '?'로 보여 줘요</li>
@@ -1377,6 +1378,7 @@
       <button type="button" class="more-row" onclick="openSettings('goal')"><span>목표 · 몸 정보</span><em id="moreGoalSub"></em></button>
       <button type="button" class="more-row" onclick="openSettings('track')"><span>기록할 것</span><em id="moreTrackSub"></em></button>
       <button type="button" class="more-row" onclick="cycleTheme();renderMore()"><span>화면 밝기</span><em id="moreThemeSub"></em></button>
+      <button type="button" class="more-row" onclick="openSources()"><span>출처와 계산 근거</span><em>식약처·논문</em></button>
       <button type="button" class="more-row" id="morePushRow" onclick="openPushSheet('menu')"><span>매일 알림</span><em id="morePushSub">꺼짐</em></button>
       <button type="button" class="more-row" id="morePlanCard" onclick="saveOnbCard(true)"><span>내 계획 카드</span><em>이미지로 저장</em></button>
       <button type="button" class="more-row" id="moreInstallRow" onclick="openInstallGuide('menu')"><span>홈 화면에 앱처럼 놓기</span><em>방법 보기</em></button>
@@ -3807,7 +3809,7 @@ function renderMatches(fallbackQ){
   const genHits = scored.slice(0,8).map(s=>s[0]);
   window._firstHit = (myHits[0] && myHits[0].name) || genHits[0] || null;
   if(genHits.length){
-    groups.push({ title:'일반 음식', rows: genHits.map(n=>{
+    groups.push({ title:'자주 먹는 음식 · 1인분 평균', rows: genHits.map(n=>{
       used.add(n.replace(/\s/g,''));
       const [k,p,c,f] = normFood(all[n]);
       const per = servingOf(n, k);
@@ -3844,8 +3846,8 @@ function renderMatches(fallbackQ){
     });
     brandRows.push(...pack(extB));
     cookRows.push(...pack(extC));
-    if(cookRows.length) groups.push({ title:'식약처 DB', rows: cookRows, extra: extC.length });
-    if(brandRows.length) groups.push({ title:'브랜드 제품', rows: brandRows, extra: extB.length });
+    if(cookRows.length) groups.push({ title:'식약처 음식 DB · 100g 기준', rows: cookRows, extra: extC.length });
+    if(brandRows.length) groups.push({ title:'브랜드 제품 · 식약처 가공식품 DB', rows: brandRows, extra: extB.length });
   }
   const allRows = [];
   groups.forEach(g=> g.rows.forEach(r=> allRows.push(r)));
@@ -4747,6 +4749,7 @@ const EVI = {
   macdougall1995: { t:'근단백 합성은 24시간 정점, 36시간 기준선', b:'무거운 웨이트 후 근단백 합성(MPS)은 4시간에 +50%, 24시간에 +109%까지 오르고, 36시간이면 기준선과 거의 같아졌습니다(+14%, 유의차 없음). 훈련된 남성 대상이라 초보자는 더 오래 갑니다.', s:'MacDougall JD 외. Can J Appl Physiol 1995;20(4):480–486', u:'https://pubmed.ncbi.nlm.nih.gov/8563679/' },
   schoenfeld2017: { t:'주당 세트와 근성장', b:'근육 하나당 주간 세트가 늘수록 근비대가 커지는 용량-반응 관계가 있었습니다. 다만 세트가 적어도 한계 가까이 하면 효과가 큽니다 — 이 앱의 탑세트+백오프 방식은 그쪽에 가깝습니다.', s:'Schoenfeld BJ, Ogborn D, Krieger JW. J Sports Sci 2017;35(11):1073–1082', u:PM('Dose-response relationship between weekly resistance training volume and increases in muscle mass') },
   refalo2023: { t:'한계 가까이 할수록 근비대', b:'세트를 실패 지점에 가깝게 끝낼수록 근비대가 커지는 경향이 있었습니다. 그래서 탑세트는 RIR 0~1(1개 더 못 들 정도)로 끝냅니다.', s:'Refalo MC 외. Sports Med 2023;53(3):649–665', u:PM('Influence of Resistance Training Proximity-to-Failure on Skeletal Muscle Hypertrophy meta-analysis') },
+  acsm2009: { t:'다음 무게 올리는 기준', b:'정한 횟수보다 1~2회를 더 할 수 있게 되면 무게를 2~10% 올리라는 미국스포츠의학회 기준입니다. 초보는 8~12회 범위로 시작합니다. 이 앱의 다음 무게 추천(🎯)은 이 기준에 회복·휴식 기간 안전장치를 더했습니다.', s:'American College of Sports Medicine. Med Sci Sports Exerc 2009;41(3):687–708', u:PM('American College of Sports Medicine position stand progression models resistance training 2009') },
   epley1985: { t:'추정 1RM (Epley 공식)', b:'1RM ≈ 무게 × (1 + 횟수 ÷ 30). 10회 이하에서 가장 정확하고, 15회를 넘으면 오차가 커져서 15회까지만 씁니다. 실제로 1회를 들어 본 값이 아니라 추정치입니다.', s:'Epley B. Poundage Chart. Boyd Epley Workout, 1985', u:'' },
   nsca: { t:'강도 구간 (1RM 대비 %)', b:'근력은 1RM의 85% 이상(6회 이하), 근비대는 67~85%(6~12회), 근지구력은 67% 미만(12회 이상)이 일반 지침입니다. 다만 근비대 자체는 한계 가까이만 하면 가벼운 무게로도 비슷하게 일어납니다.', s:'NSCA, Essentials of Strength Training and Conditioning 4판(Haff & Triplett, 2016)', u:'' }
 };
@@ -9483,6 +9486,23 @@ async function saveOnbCard(fromSaved){
   toast('이미지를 저장했어요');
 }
 
+
+
+/* ── v154 출처와 계산 근거 한 화면 ── */
+function openSources(){
+  closeInstallGuide();
+  const w = document.createElement('div'); w.id='igWrap'; w.className='ig-wrap'; w.addEventListener('click', e=>{ if(e.target===w) closeInstallGuide(); });
+  const row = (k)=> EVI[k] ? `<button type="button" class="more-row" onclick="showEvi('${k}')"><span>${EVI[k].t}</span><em>근거</em></button>` : '';
+  w.innerHTML = `<div class="ig-box"><h3>출처와 계산 근거</h3>
+    <div class="ig-sub">숫자는 공공 데이터와 논문에서 가져와요. 같은 음식도 식당·레시피마다 다르니, 매일 같은 기준으로 적는 게 제일 중요해요.</div>
+    <div class="ig-step"><i>1</i><div><b>식약처 식품영양성분 DB · 37,614종</b><span>음식 16,539종 · 가공식품 21,075종, 100g 기준. 식약처가 측정하지 않은 탄수·지방은 0이 아니라 '?'로 보여요.</span></div></div>
+    <div class="ig-step"><i>2</i><div><b>자주 먹는 음식 705개 · 1인분 평균</b><span>식당·집밥 1인분 기준으로 맞춘 값이에요. 식약처에 같은 음식이 있는 143개는 식약처 값과 대조해 점검했어요(2026년 12월).</span></div></div>
+    <div class="ig-step"><i>3</i><div><b>사용자가 넣은 음식</b><span>바로 공용 DB에 들어가지 않고, 확인한 것만 반영해요.</span></div></div>
+    <div style="font-size:13px;font-weight:800;margin:16px 0 4px;">계산에 쓰는 논문</div>
+    <div class="more-card" style="margin:0;">${['mifflin1990','morton2018','helms2014','hall2011','acsm2009','refalo2023','schoenfeld2017','epley1985','macdougall1995','kouri1995'].map(row).join('')}</div>
+    <button type="button" class="ig-later" onclick="closeInstallGuide()">닫기</button></div>`;
+  document.body.appendChild(w); statHit('v.app_sources');
+}
 
 /* ── v148 기구 사용 중 → 대체 운동 (그날만 바꾸기). [이름, 부위, 종류] — 같은 근육·같은 동작 방향 ── */
 const MC='machine_compound', MI='machine_isolation', FC='free_compound', FI='free_isolation';
