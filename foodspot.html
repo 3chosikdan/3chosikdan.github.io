@@ -1330,6 +1330,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>머신을 바꿔 써도</b> — 같은 자리에서 1번 머신 → 2번 머신 → 다시 1번을 쓰면, 1번 머신으로 마지막에 한 무게·횟수를 불러와요</li>
           <li><b>지난주 루틴이 일반 세트로 뜨던 것</b> — 탑세트로 하는 사람은 지난번 숫자를 탑·백오프 칸에 다시 채워 줘요. 탑·백오프 ✕는 숫자가 있으면 한 번 더 물어봐요. <b>식약처 음식</b>은 탄수·지방 값이 비어 있으면 0 대신 '?'로 보여 줘요</li>
           <li><b>RIR 칸 줄바꿈</b> — 자세히 보기에서 RIR 칸이 다음 줄로 떨어지던 것을 탑세트·백오프 한 줄에 맞췄어요</li>
           <li><b>보쌈·족발 그램 수정</b> — 보쌈 1인분이 780g으로 잡혀 300g을 넣으면 단백질이 17g밖에 안 나오던 오류를 고쳤어요(이제 1인분 260g · 300g이면 단백질 약 52g)</li>
@@ -6897,15 +6898,28 @@ function agoLabel(k){
   if(d<=0) return '';
   return d<7 ? d+'일 전' : Math.floor(d/7)+'주 전';
 }
-function lastSetKey(exId){
+/* v152 같은 자리(종목)에서 머신을 바꿔 썼다면 → 지금 이름의 머신으로 마지막에 한 기록을 찾는다.
+   1) 이 종목 + 같은 머신 이름  2) 다른 종목이라도 같은 머신 이름  3) 없으면 이 종목의 마지막(다른 머신, other 표시) */
+function _mnn(x){ return String(x||'').replace(/\s+/g,'').toLowerCase(); }
+function _hasNum(e){ return e && ((e.top && e.top.weight>0) || (e.backoff && e.backoff.weight>0) || (e.sets||[]).some(s=>s&&s.weight>0)); }
+function lastRec(exId){
   const log = loadStore(WK.log, {});
+  const exs = loadStore(WK.ex, []);
+  const ex = exs.find(x=>x.id===exId); const nm = _mnn(ex && ex.name);
   const keys = Object.keys(log).sort().filter(d=>d<viewDate);
+  const nameOf = e => _mnn(e.name || ((exs.find(x=>x.id===e.exerciseId)||{}).name));
+  let anySame = null, other = null;
   for(let i=keys.length-1;i>=0;i--){
-    const e = (log[keys[i]].entries||[]).find(x=>x.exerciseId===exId);
-    if(e && ((e.top && e.top.weight>0) || (e.backoff && e.backoff.weight>0) || (e.sets||[]).some(s=>s&&s.weight>0))) return keys[i];
+    const es = (log[keys[i]].entries||[]).filter(x=>_hasNum(x) && !x.carried);
+    const mine = es.find(x=>x.exerciseId===exId);
+    if(mine && (!mine.name || !nm || nameOf(mine)===nm)) return { e:mine, d:keys[i], other:false };
+    if(mine && !other) other = { e:mine, d:keys[i], other:true };
+    if(!anySame && nm){ const o = es.find(x=>x.exerciseId!==exId && nameOf(x)===nm); if(o) anySame = { e:o, d:keys[i], other:false }; }
+    if(anySame) return anySame;
   }
-  return null;
+  return anySame || other;
 }
+function lastSetKey(exId){ const r = lastRec(exId); return r ? r.d : null; }
 function recentWorkHtml(){
   const log = loadStore(WK.log, {});
   const rus = loadStore(WK.rou, []);
@@ -7013,7 +7027,10 @@ function topTarget(exId, ex, unit, ent){
   const { lo, hi } = repRange(ex);
   const w = +last.w, r = +last.r;
   const step = loadStep(ex, unit, w);
-  const gap = Math.round((new Date(viewDate+'T12:00:00') - new Date(last.date+'T12:00:00'))/864e5);
+  // 쉰 기간은 '이 자리에서 아무 머신이든 마지막으로 한 날' 기준 (지난주 다른 머신을 썼으면 쉰 게 아니다)
+  const lg = loadStore(WK.log, {}); const anyLast = Object.keys(lg).sort().filter(d=>d<viewDate && (lg[d].entries||[]).some(x=>x.exerciseId===exId && _hasNum(x))).pop() || last.date;
+  const ref = anyLast > last.date ? anyLast : last.date;
+  const gap = Math.round((new Date(viewDate+'T12:00:00') - new Date(ref+'T12:00:00'))/864e5);
   const same = h.slice(-3).filter(x=>+x.w===w && (x.unit||'kg')===unit);
   const lastE = (loadStore(WK.log,{})[last.date]||{}).entries || [];
   const lastRir = (lastE.find(x=>x.exerciseId===exId)||{}).top; const rir = lastRir && lastRir.rir!=='' && lastRir.rir!=null ? +lastRir.rir : null;
@@ -7207,15 +7224,7 @@ function isStagnantEx(exId){
   if(condMismatch(a,b) || condMismatch(b,c)) return false;
   return a.vol <= b.vol && b.vol <= c.vol;
 }
-function lastSet(exId){
-  const log = loadStore(WK.log, {});
-  const keys = Object.keys(log).sort().filter(d=>d<viewDate);
-  for(let i=keys.length-1;i>=0;i--){
-    const e = (log[keys[i]].entries||[]).find(x=>x.exerciseId===exId);
-    if(e && ((e.top && e.top.weight>0) || (e.backoff && e.backoff.weight>0) || (e.sets||[]).some(s=>s&&s.weight>0))) return e;
-  }
-  return null;
-}
+function lastSet(exId){ const r = lastRec(exId); return r ? r.e : null; }
 function copySet(exId, prev){
   const ex = loadStore(WK.ex, []).find(x=>x.id===exId);
   if(!prev){
@@ -7521,7 +7530,7 @@ function quickRowHtml(exId, ex, unit, ent, sid, light){
   const tgDiff = tg && !(+tg.w===+prev.top.weight && +tg.r===+prev.top.reps);
   const ul = uLabel(unit);
   return `<div class="wk-quick">
-    <div class="q-last">지난번${(()=>{ const a = agoLabel(lastSetKey(exId)||viewDate); return a ? '('+a+')' : ''; })()} · ${bits.join(' · ')}${pu}${tg&&tg.setupDiff?' · 세팅 달랐음':''}</div>
+    <div class="q-last">지난번${(()=>{ const a = agoLabel(lastSetKey(exId)||viewDate); return a ? '('+a+')' : ''; })()} · ${bits.join(' · ')}${pu}${tg&&tg.setupDiff?' · 세팅 달랐음':''}${(()=>{ const r = lastRec(exId); return r && r.other && r.e.name ? ' · <b>다른 머신('+String(r.e.name).replace(/[<>"]/g,'')+')</b> 기록' : ''; })()}</div>
     <div class="q-btns"><button type="button" class="q-same" onclick="sameAsLast('${sid}')">✓ 똑같이 했어요</button>${tgDiff ? `<button type="button" class="q-up" onclick="hitTarget('${sid}')">🎯 ${tg.w}${ul}×${tg.r} 성공<span>${tg.why}</span></button>` : ''}</div>
   </div>`;
 }
@@ -8568,8 +8577,12 @@ function sparkSvg(vals, w, h){
 }
 function topHist(exId){
   const log = loadStore(WK.log, {});
+  const exs = loadStore(WK.ex, []); const ex = exs.find(x=>x.id===exId); const nm = _mnn(ex && ex.name);
   return Object.keys(log).sort().map(d=>{
-    const e = (log[d].entries||[]).find(x=>x.exerciseId===exId);
+    const es = log[d].entries||[];
+    let e = es.find(x=>x.exerciseId===exId);
+    if(e && e.name && nm && _mnn(e.name)!==nm) e = null;            // 같은 자리라도 다른 머신이면 빼고
+    if(!e && nm) e = es.find(x=>x.exerciseId!==exId && _mnn(x.name || ((exs.find(y=>y.id===x.exerciseId)||{}).name))===nm); // 다른 종목이라도 같은 머신이면 넣고
     if(!e || !e.top || !(e.top.weight>0)) return null;
     return { date:d, w:e.top.weight, r:e.top.reps, unit:e.unit||'kg', setup:String(e.setupUsed||'').trim() };
   }).filter(Boolean);
