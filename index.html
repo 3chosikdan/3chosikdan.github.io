@@ -1381,6 +1381,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>연속 기록 표시 뺌</b> — 화면 위 불꽃 숫자를 없애 더 깔끔하게 했어요</li>
           <li><b>화면 색 통일</b> — 식단·추이·더보기도 운동 화면처럼 연회색 카드와 회색 버튼으로 맞췄어요. 칼로리 그래프의 목표 글씨가 오늘 숫자와 겹치던 것도 고쳤어요</li>
           <li><b>운동 화면 정리</b> — 버튼 색과 모양을 한 가지로 맞췄고, "오늘 할 루틴" 옆에 <b>순서 바꾸기</b>를 넣어 한 화면에서 종목 순서를 바꿀 수 있어요</li>
           <li><b>처음 화면을 단순하게</b> — 처음 온 분은 화면마다 큰 버튼 하나만 보여요. 설문 결과 버튼이 화면 아래에 가려지던 것도 고쳤어요</li>
@@ -4482,7 +4483,7 @@ function render(){
     } else { pb.classList.add('hidden'); pb.innerHTML=''; }
   }
   const st = streak();
-  document.getElementById('streak').textContent = st>0 ? `🔥 ${st}일` : '';
+  document.getElementById('streak').textContent = '';
 
   const t = macroTargets();
   const goal = t.goalKcal;
@@ -4592,7 +4593,7 @@ function render(){
     const score = Math.round((kcalScore*0.5 + pScore*0.5)*100);
     const msg = score>=80 ? '완벽에 가까운 하루였습니다' : score>=60 ? '충분히 잘한 하루입니다' : '기록한 것 자체가 이긴 겁니다';
     wrapEl.classList.remove('hidden');
-    wrapEl.innerHTML = `오늘 마감 — <b style="color:#30d158;">${score}점</b> · 단백질 ${Math.round(pScore*100)}% · 🔥 ${streak()}일째<br><span style="color:#98989f;">${msg}. 내일 아침 몸무게로 이어가요.</span>${pScore<0.8?`<br><b style="color:#30d158;cursor:pointer;" onclick="quickFirstLog('훈제닭가슴살')">단백질이 부족했어요 — 훈제닭가슴살 바로 기록 →</b>`:''}${score>=80?`<br><b style="color:#0a8f3c;cursor:pointer;" onclick="shareCard()">📤 이런 날은 자랑해도 됩니다 — 리포트 카드</b>`:''}`;
+    wrapEl.innerHTML = `오늘 마감 — <b style="color:#30d158;">${score}점</b> · 단백질 ${Math.round(pScore*100)}%<br><span style="color:#98989f;">${msg}. 내일 아침 몸무게로 이어가요.</span>${pScore<0.8?`<br><b style="color:#30d158;cursor:pointer;" onclick="quickFirstLog('훈제닭가슴살')">단백질이 부족했어요 — 훈제닭가슴살 바로 기록 →</b>`:''}${score>=80?`<br><b style="color:#0a8f3c;cursor:pointer;" onclick="shareCard()">이런 날은 자랑해도 됩니다 — 리포트 카드</b>`:''}`;
   } else wrapEl.classList.add('hidden');
 
   // 홈 화면 설치 유도 — 재방문(2일째 기록)부터 / 일요일엔 리포트 카드 배너
