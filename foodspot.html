@@ -953,7 +953,10 @@
     .home-mode { margin:10px 32px 0; }
     .desk-cols { display:grid; grid-template-columns:minmax(300px,400px) 1fr; gap:8px 36px; align-items:start; padding:0 32px; }
     #syncBar .sync-bar { margin-left:32px; margin-right:32px; }
-    .desk-left .macros, .desk-left .reco, .desk-left .cond-row { margin-left:0; margin-right:0; }
+    .desk-cols .macros, .desk-cols .reco, .desk-cols .cond-row { margin-left:0; margin-right:0; }
+    .desk-cols > #dietChrome, .desk-cols > #fillBox, .desk-cols > #bodySection { grid-column:1; }
+    .desk-cols > #diarySection { grid-column:2; grid-row:1 / span 3; }
+    .desk-cols > #fillBox { margin-left:0; margin-right:0; }
     #bodySection, #diarySection { padding-left:0; padding-right:0; }
     #workPanel { padding-left:32px !important; padding-right:32px !important; }
     .site-foot { padding-left:32px; padding-right:32px; }
@@ -1173,6 +1176,11 @@
   html.dark .evi { background:#2c2c2e; color:#aeaeb2; }
   html.dark .maker { background:#1c1c1e; } html.dark .maker-sub, html.dark .maker-h { color:#d1d1d6; }
   html.dark #viewTrend .photo-btn { background:#2c2c2e; color:#f2f2f7; }
+  /* v161 식단 탭 순서 */
+  #bodySection #condBox { padding:12px 0 0 !important; }
+  .bf-link { display:block; margin:10px 0 0 auto; padding:6px 2px; background:none; border:none; font-size:13px; font-weight:600; color:#6e6e73; cursor:pointer; font-family:inherit; }
+  html.dark .bf-link { color:#98989f; }
+  #fillBox:empty { display:none; }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -1202,14 +1210,13 @@
     <button type="button" class="on" data-v="diet" onclick="setHomeMode('diet')">식단</button>
     <button type="button" data-v="lift" onclick="setHomeMode('lift')">운동</button>
   </div>
-  <div id="condBox" style="padding:12px 24px 0;">
+  <div id="condSlot"><div id="condBox" style="padding:12px 24px 0;">
     <div class="cond-row" id="condRow" style="margin:0;"></div>
-  </div>
+  </div></div>
   <div id="setupBanner" class="hidden" style="margin:8px 24px 0;"></div>
   <div id="installTip" class="hidden" style="margin:10px 24px 0;"></div>
   <div id="syncBar"></div>
   <div class="desk-cols">
-  <div class="desk-left">
   <div id="dietChrome" class="hero">
     <div class="ring-wrap">
       <svg width="190" height="190" viewBox="0 0 190 190">
@@ -1233,25 +1240,22 @@
       <div class="mc-row"><button type="button" class="mname-btn" onclick="editDayMacro('f')" aria-label="지방 목표">지방</button><div class="mbar"><div id="barF"></div></div><button type="button" class="mval mval-btn" id="valF" onclick="editDayMacro('f')" aria-label="지방 목표 바꾸기"></button></div>
     </div>
     <div class="reco" id="reco"></div>
-    <div id="fillBox" class="fill"></div>
     <div class="reco hidden" id="dayWrap" style="background:#111;color:#e5e5ea;"></div>
   </div>
 
-  <section id="bodySection">
-    <h2>오늘 몸 상태</h2>
-    <div id="chalBox"></div>
-    <div id="weightArea"></div>
-    <div id="cycleNote"></div>
-    <div id="bfArea" style="margin-top:10px;"></div>
-  </section>
-  </div>
-  <div class="desk-right">
   <section id="diarySection">
     <h2>오늘 식단</h2>
     <div id="yestBox"></div>
     <div id="mealList"></div>
   </section>
-  </div>
+  <div id="fillBox" class="fill"></div>
+  <section id="bodySection">
+    <h2>오늘 몸 상태</h2>
+    <div id="chalBox"></div>
+    <div id="weightArea"></div>
+    <div id="cycleNote"></div>
+    <div id="bfArea"></div>
+  </section>
   </div>
   <div id="workPanel" class="hidden" style="padding:16px 24px 0;"></div>
   <footer class="site-foot">
@@ -1381,6 +1385,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>식단 화면 순서 정리</b> — 오늘 먹은 목록을 위로 올리고, 컨디션은 몸무게 옆으로 옮겼어요. 같은 말을 두 번 하던 추천은 하나로 줄였어요</li>
           <li><b>연속 기록 표시 뺌</b> — 화면 위 불꽃 숫자를 없애 더 깔끔하게 했어요</li>
           <li><b>화면 색 통일</b> — 식단·추이·더보기도 운동 화면처럼 연회색 카드와 회색 버튼으로 맞췄어요. 칼로리 그래프의 목표 글씨가 오늘 숫자와 겹치던 것도 고쳤어요</li>
           <li><b>운동 화면 정리</b> — 버튼 색과 모양을 한 가지로 맞췄고, "오늘 할 루틴" 옆에 <b>순서 바꾸기</b>를 넣어 한 화면에서 종목 순서를 바꿀 수 있어요</li>
@@ -4338,7 +4343,7 @@ function renderFill(isToday, s){
   let html = '';
   if(pair && !already){
     const short = foodBase(last.name);
-    html += `<button class="fill-pair" onclick="quickFirstLog('${pair.add}')">${short}에 <b>${pair.add}</b> 더하면 ${pair.why} · 탭해서 기록</button>`;
+    var pairHtml = `<button class="fill-pair" onclick="quickFirstLog('${pair.add}')">${short}에 <b>${pair.add}</b> 더하면 ${pair.why} · 탭해서 기록</button>`;
   }
   if(t && pLeft >= 15){
     const logged = new Set(meals.map(m=>foodBase(m.name)));
@@ -4391,6 +4396,7 @@ function renderFill(isToday, s){
       }
     }
   }
+  if(pairHtml && !html.includes('fill-item')) html = pairHtml + html;
   box.innerHTML = html;
 }
 
@@ -4735,7 +4741,7 @@ function render(){
     </div>`;
   } else {
     const lb = latestBf();
-    ba.innerHTML = `<button class="wempty-btn" onclick="openBfInput()">＋ 체지방률 기록${lb?` (최근 ${lb}%)`:''}</button>`;
+    ba.innerHTML = `<button type="button" class="bf-link" onclick="openBfInput()">＋ 체지방률 기록${lb?` (최근 ${lb}%)`:''}</button>`;
   }
 
   renderTrend();
@@ -6386,6 +6392,11 @@ function setHomeMode(v){
   const w = document.getElementById('workPanel');
   if(d) d.classList.toggle('hidden', lift);
   if(di) di.classList.toggle('hidden', lift);
+  const fbx = document.getElementById('fillBox'); if(fbx) fbx.classList.toggle('hidden', lift);
+  // 컨디션 칩: 식단 화면에선 몸 상태 칸 안, 운동 화면에선 맨 위
+  const cbx = document.getElementById('condBox');
+  if(cbx){ const to = lift ? document.getElementById('condSlot') : document.getElementById('weightArea');
+    if(lift){ if(cbx.parentNode!==to) to.appendChild(cbx); } else if(to && to.nextSibling!==cbx) to.after(cbx); }
   if(w) w.classList.toggle('hidden', !lift);
   if(lift && b) b.classList.add('hidden');
   else if(b){
@@ -9210,7 +9221,10 @@ function renderCycleNote(isToday){
   const el = document.getElementById('cycleNote'); if(!el) return;
   if(!isToday || !S.profile || S.profile.sex!=='f'){ el.innerHTML = ''; return; }
   const ci = cycleInfo(todayKey());
-  if(!cycleStarts().length){ el.innerHTML = `<p class="cyc-hint">생리 첫날에 위쪽 <b>생리</b> 칩을 눌러두면, 생리 전 수분 때문에 오른 체중을 따로 표시해 드려요.</p>`; return; }
+  if(!cycleStarts().length){
+    if(!S.cycHintDay){ S.cycHintDay = todayKey(); save(); }
+    el.innerHTML = S.cycHintDay===todayKey() ? `<p class="cyc-hint">생리 첫날에 아래 <b>생리</b> 칩을 눌러두면, 생리 전 수분 때문에 오른 체중을 따로 표시해 드려요.</p>` : '';
+    return; }
   if(!ci || ci.phase==='other'){ el.innerHTML = ci && ci.toNext<=14 && ci.toNext>7 ? `<p class="cyc-hint">다음 생리 ${ci.predicted?'예상 ':''}${ci.toNext}일 전 · 주기 ${ci.len}일</p>` : ''; return; }
   const ma = maAt(todayKey());
   const maTxt = ma ? ` 지금 7일 평균은 <b>${Math.round(ma*10)/10}kg</b>예요.` : '';
