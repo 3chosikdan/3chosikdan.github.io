@@ -193,6 +193,7 @@
   .onb-foot { margin-top:auto; padding-top:24px; } .onb-foot .onb-next { width:100%; border:none; border-radius:16px; background:#111; color:#fff; font-size:16px; font-weight:800; padding:16px; cursor:pointer; } .onb-foot .onb-next:disabled { opacity:.3; }
   .onb-cardbtn { display:block; width:100%; margin-top:10px; border:1.5px solid #d1d1d6; background:none; border-radius:14px; color:inherit; font:inherit; font-size:14.5px; font-weight:800; padding:13px; cursor:pointer; }
   html.dark .onb-cardbtn { border-color:#48484a; }
+  .onb-foot.onb-stick { position:sticky; bottom:0; background:#fff; margin:16px -2px 0; padding:12px 2px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -10px 16px -12px rgba(0,0,0,.18); } html.dark .onb-foot.onb-stick { background:#000; }
   .onb-foot .onb-later { display:block; width:100%; border:none; background:none; color:#8e8e93; font-size:14px; padding:12px; cursor:pointer; }
   .onb-res { border-radius:18px; background:#f2f2f7; padding:16px; margin-bottom:10px; } .onb-res .k { font-size:12px; font-weight:800; color:#8e8e93; } .onb-res .v { font-size:22px; font-weight:900; letter-spacing:-.5px; margin-top:2px; } .onb-res .w { font-size:13px; color:#3a3a3c; line-height:1.55; margin-top:6px; }
   html.dark .onb-wrap { background:#000; color:#f2f2f7; } html.dark .onb-ch button, html.dark .onb-in input { background:#1c1c1e; border-color:#3a3a3c; color:#f2f2f7; } html.dark .onb-ch button.on { background:#f2f2f7; color:#111; border-color:#f2f2f7; } html.dark .onb-ch button.on em { color:#3a3a3c; }
@@ -1037,6 +1038,15 @@
   .sync-line .sl-x { border:none; background:none; color:#aeaeb2; font-size:13px; padding:4px 6px; cursor:pointer; }
   html.dark .sync-line { background:#1c1c1e; color:#aeaeb2; } html.dark .sync-line .sl-go { background:#f2f2f7; color:#111; }
   body.track-lift .diet-only { display:none !important; }
+  .first-add { display:none; }
+  .wk-go { padding:4px 0 8px; } .wk-go-h { display:flex; justify-content:space-between; align-items:baseline; margin:4px 0 12px; } .wk-go-h b { font-size:18px; } .wk-go-h span { font-size:13px; color:#8e8e93; }
+  .wk-go-card { background:#f5f6f7; border-radius:16px; padding:16px; } .wk-go-card > b { font-size:15px; } .wk-go-card ul { list-style:none; padding:0; margin:10px 0 6px; } .wk-go-card li { padding:5px 0; font-size:14px; } .wk-go-card li .wk-tag { margin-right:4px; } .wk-go-card p { margin:4px 0 0; font-size:12.5px; color:#8e8e93; }
+  .wk-go-btn { display:block; width:100%; margin-top:16px; border:none; border-radius:16px; background:#111; color:#fff; font-size:16px; font-weight:800; padding:16px; cursor:pointer; }
+  .wk-go-alt { display:block; width:100%; margin-top:6px; border:none; background:none; color:#8e8e93; font-size:13.5px; padding:10px; cursor:pointer; }
+  html.dark .wk-go-card { background:#1c1c1e; } html.dark .wk-go-btn { background:#f2f2f7; color:#111; }
+  body.newbie-diet .first-add { display:block; width:calc(100% - 48px); max-width:360px; margin:18px auto 4px; border:none; border-radius:16px; background:#111; color:#fff; font-size:16px; font-weight:800; padding:16px; cursor:pointer; }
+  html.dark body.newbie-diet .first-add { background:#f2f2f7; color:#111; }
+  body.newbie-diet #protQuick, body.newbie-diet #protToggle, body.newbie-diet #trackHint, body.newbie-diet .start-card, body.newbie-diet #condBox, body.newbie-diet #bodySection, body.newbie-diet #diarySection, body.newbie-diet #reco, body.newbie-diet #fillBox, body.newbie-diet .macros { display:none !important; }
   .track-hint { margin:8px 24px 0; font-size:12.5px; color:#8e8e93; text-align:center; } .track-hint button { border:none; background:#111; color:#fff; border-radius:100px; padding:5px 12px; margin-left:6px; font-size:12px; font-weight:800; font-family:inherit; cursor:pointer; } html.dark .track-hint button { background:#f2f2f7; color:#111; }
   .rou-btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; } .rou-btns .mini-btn { margin:0; width:100%; }
   .sync-files { margin:6px 28px 0; font-size:12px; color:#8e8e93; } .sync-files summary { cursor:pointer; } .sync-files .sync-actions { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
@@ -1173,6 +1183,7 @@
         <div class="kcal-sub" id="kcalGoalLabel"></div>
       </div>
     </div>
+    <button type="button" id="firstAdd" class="first-add" onclick="openSheet()">+ 먹은 것 추가</button>
     <div id="protQuick" class="prot-quick hidden"></div>
     <button type="button" class="mode-link" id="protToggle" onclick="toggleProtMode()"></button>
     <div id="adjPill" class="hidden" style="display:inline-block;margin-top:8px;padding:6px 14px;border-radius:100px;background:#f2f2f7;font-size:12px;font-weight:700;color:#3a3a3c;"></div>
@@ -1331,6 +1342,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>처음 화면을 단순하게</b> — 처음 온 분은 화면마다 큰 버튼 하나만 보여요. 설문 결과 버튼이 화면 아래에 가려지던 것도 고쳤어요</li>
           <li><b>종목마다 부위 표시</b> — 운동 카드 위에 엉덩이·허벅지 뒤·어깨 옆처럼 어디를 쓰는 운동인지 작게 떠요</li>
           <li><b>새 동작 설명 3개</b> — 스쿼트(바벨·고블릿), 페이스 풀, 데드버그 사용법이 생겼어요. 그동안 스쿼트는 핵스쿼트, 페이스 풀은 리어 델트 설명이 떴어요</li>
           <li><b>출처와 계산 근거</b> — 음식 값이 어디서 왔는지, 칼로리·단백질·다음 무게를 어떤 논문으로 계산하는지 더보기에서 한눈에 볼 수 있어요. 검색 결과에도 출처가 붙어요</li>
@@ -4410,7 +4422,9 @@ async function installApp(){
 }
 
 /* ============ 렌더 ============ */
+function isNewbieDiet(){ try{ return !Object.keys(S.meals||{}).some(k=>(S.meals[k]||[]).length) && S.trackMode!=='lift'; }catch(_){ return false; } }
 function render(){
+  try{ document.body.classList.toggle('newbie-diet', isNewbieDiet()); }catch(_){}
   const isToday = viewDate === todayKey();
   const rel = dateRel(viewDate);
   const dl = document.getElementById('dateLabel');
@@ -7419,6 +7433,16 @@ function renderWork(){
   const fresh = !everWorkedOut() && !wkSettings().detail;   // 처음 쓰는 사람: 루틴과 기록 칸만 먼저
   let html = '';
   if(S.bookCard && (day.entries||[]).some(entDone)){ S.bookCard = 0; save(); }
+  if(fresh && rou && !S.wkGo && viewDate===todayKey()){ // 처음 쓰는 사람: 오늘 할 것 미리 보기 + 버튼 하나
+    const ids = (rou.exerciseIds||[]);
+    const li = ids.map(id=>{ const e=exercises.find(x=>x.id===id); if(!e) return ''; const t=(typeof exTagLabel==='function')?exTagLabel(e):''; return `<li>${t?`<span class="wk-tag">${t}</span> `:''}${String(e.name).replace(/[<>]/g,'')}</li>`; }).join('');
+    const bookish = S.bookCard===1;
+    box.innerHTML = `<div class="wk-go"><div class="wk-go-h"><b>오늘 운동</b><span>${bookish?'책 1단계 · ':''}1일차</span></div>
+      <div class="wk-go-card"><b>${String(rou.name).replace(/[<>]/g,'')}</b><ul>${li}</ul><p>${bookish?'종목마다 2세트 · 10~12번 · 내릴 때 3초':'위에서부터 차례로 해요'}<br>종목마다 <b>사용법</b>을 누르면 자세와 흔한 실수가 나와요</p></div>
+      <button type="button" class="wk-go-btn" onclick="S.wkGo=1;S.bookCard=0;save();statHit('v.app_wk_go');renderWork();">오늘 운동 시작</button>
+      <button type="button" class="wk-go-alt" onclick="S.wkGo=1;S.bookCard=0;save();renderWork();setTimeout(()=>{ const r=document.querySelector('#workPanel select, .rou-sel'); if(r) r.focus(); },50);">다른 루틴 고르기</button></div>`;
+    return;
+  }
   if(S.bookCard){
     const nm = rou ? String(rou.name).replace(/[<>]/g,'') : '여성 전신 A';
     const book = S.bookCard===1;
@@ -9262,7 +9286,20 @@ function openOnb(){
   renderOnb(); statHit('v.app_onb_open');
 }
 function closeOnb(){ const w=document.getElementById('onbWrap'); if(w) w.remove(); }
-function onbSkip(){ statHit('v.app_onb_skip_'+((window._onb&&window._onb.i)||0)); S.onbDone='skip'; save(); closeOnb(); try{ render(); }catch(_){} }
+function onbSkip(){ statHit('v.app_onb_skip_'+((window._onb&&window._onb.i)||0)); S.onbDone='skip'; save();
+  const w=document.getElementById('onbWrap');
+  if(w && !hasLocalRecords()){ // 처음 온 사람: 무엇을 기록할지 하나만 묻고 그 탭으로
+    w.innerHTML = `<div class="onb-box"><div class="onb-top"><span></span><div></div><span></span></div>
+      <h2>무엇을 기록할까요?</h2><div class="onb-sub">나중에 언제든 바꿀 수 있어요.</div>
+      <div class="onb-ch"><button type="button" onclick="onbPick('lift')">운동<em>무게와 횟수, 다음에 들 무게까지</em></button>
+      <button type="button" onclick="onbPick('diet')">식단<em>먹은 것과 단백질</em></button>
+      <button type="button" onclick="onbPick('both')">둘 다</button></div></div>`;
+    statHit('v.app_onb_pick_open'); return;
+  }
+  closeOnb(); try{ render(); }catch(_){} }
+function onbPick(v){ statHit('v.app_onb_pick_'+v); S.trackMode = v; S.startHide = true; save(); closeOnb();
+  try{ setHomeMode(v==='lift' ? 'lift' : 'diet'); applyTrackMode(); }catch(_){}
+  try{ render(); renderWork(); }catch(_){} }
 function onbSet(k,v){ const a=window._onb.a; a[k]=v; if(k==='sex'){ a.goals=[]; a.bf=null; } renderOnb(); }
 function onbGoal(v){ const g=window._onb.a.goals; const i=g.indexOf(v);
   if(i>=0) g.splice(i,1); else { if(v==='keep') g.length=0; else { const k=g.indexOf('keep'); if(k>=0) g.splice(k,1); } if(g.length>=2) g.shift(); g.push(v); }
@@ -9283,7 +9320,7 @@ function onbEsc(x){ return String(x||'').replace(/[<>&"']/g,''); }
 function renderOnb(){
   const w=document.getElementById('onbWrap'); if(!w) return; const o=window._onb, a=o.a, n=ONB.length;
   const top = `<div class="onb-top">${o.i>0?`<button type="button" onclick="onbBack()" aria-label="이전">‹ 이전</button>`:''}<div class="onb-bar"><i style="width:${Math.round(Math.min(o.i,n)/n*100)}%"></i></div><button type="button" onclick="onbSkip()">건너뛰기</button></div>`;
-  if(o.i>=n){ w.innerHTML = `<div class="onb-box">${top}${onbResultHtml()}</div>`; return; }
+  if(o.i>=n){ const topR = `<div class="onb-top"><button type="button" onclick="onbBack()" aria-label="이전">‹ 이전</button><div class="onb-bar"><i style="width:100%"></i></div><span></span></div>`; w.innerHTML = `<div class="onb-box">${topR}${onbResultHtml()}</div>`; statHit('v.app_onb_result'); return; }
   const q=ONB[o.i], sx=a.sex||'f'; let h = `<h2>${q.t}</h2><div class="onb-sub">${q.sub||''}</div>`;
   const btn=(on,click,l,e)=>`<button type="button" class="${on?'on':''}" onclick="${click}">${l}${e?`<em>${e}</em>`:''}</button>`;
   if(q.k==='sex'){
@@ -9333,7 +9370,7 @@ function onbPlan(){
   if(a.eat==='high') why.push('외식이 잦다고 해서, 약속 있는 날은 홈의 "약속" 버튼으로 그 끼니만큼 미리 빼 두는 걸 추천해요. 하루 넘친 건 주간 통장에서 메워져요.');
   else if(a.eat==='mid') why.push('외식하는 날은 "약속" 버튼으로 미리 적어 두면 그날 목표가 알아서 맞춰져요.');
   if(a.sleep==='s' && !has('lose')) why.push('잠이 6시간보다 짧으면 회복이 느려요. 운동 전에 회복 지도를 보고 강도를 정하세요.');
-  if(sx==='f') why.push('생리 전 일주일은 체중이 물 때문에 잠깐 늘어요. 그 주는 하루 150kcal 여유를 자동으로 줘요.');
+  if(sx==='f') why.push('생리 전 일주일은 체중이 물 때문에 잠깐 늘어요. 그 주는 하루 100kcal 여유를 자동으로 줘요.');
   // 계산
   let calc=null, kcal=null;
   if(hasBody){
@@ -9367,7 +9404,7 @@ function onbResultHtml(){
   return `<h2>${nm?nm+'님을 위한 계획':'내 답으로 만든 계획'}</h2><div class="onb-sub">${gl}${P.bf?` · 체지방 약 ${P.bf}%`:''}${P.wt?` · ${P.wt}kg`:''}<br>답한 내용으로 계산했어요. 나중에 얼마든지 바꿀 수 있어요.</div>
     ${kc}${pr}${ru}${rest?`<div class="onb-res"><div class="k">${nm?nm+'님':'내'} 답을 보고 맞춘 것</div>${rest}</div>`:''}
     <button type="button" class="onb-cardbtn" onclick="saveOnbCard()">이 계획을 이미지로 저장·공유</button>
-    <div class="onb-foot"><button type="button" class="onb-next" onclick="onbApply()">이 계획으로 시작</button><button type="button" class="onb-later" onclick="onbSkip()">계획 없이 둘러볼게요</button></div>`;
+    <div class="onb-foot onb-stick"><button type="button" class="onb-next" onclick="onbApply()">이 계획으로 시작</button><button type="button" class="onb-later" onclick="onbSkip()">계획 없이 둘러볼게요</button></div>`;
 }
 function onbApply(){
   const P=onbPlan(), a=P.a;
@@ -9383,8 +9420,9 @@ function onbApply(){
   closeOnb();
   const fresh = !loadStore(WK.rou, []).length;
   if(P.pid && fresh){ S.bookCard = 2; save(); try{ applyPreset(P.pid); }catch(_){} }
-  try{ goTab('diet'); }catch(_){} try{ render(); }catch(_){}
-  toast((a.nick?onbEsc(a.nick)+'님, ':'')+'계획이 들어왔어요. 오늘 먹은 것 하나만 적어 보세요');
+  const toWork = !P.G.includes('lose') && !!P.pid;
+  try{ setHomeMode(toWork ? 'lift' : 'diet'); }catch(_){ try{ goTab('diet'); }catch(__){} } try{ render(); renderWork(); }catch(_){}
+  toast((a.nick?onbEsc(a.nick)+'님, ':'')+(toWork ? '루틴이 들어왔어요. 오늘 운동 시작을 눌러 보세요' : '계획이 들어왔어요. 오늘 먹은 것 하나만 적어 보세요'));
   maybeInstallGuide('onb');
 }
 setTimeout(()=>{ try{ if(onbShouldOpen()) openOnb(); }catch(_){} }, 400);
