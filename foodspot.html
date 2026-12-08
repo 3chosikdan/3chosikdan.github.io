@@ -1134,6 +1134,27 @@
   .miss-note { font-size:12.5px; color:#6c6c70; background:#f7f7f9; border-radius:10px; padding:10px 12px; margin:6px 0 8px; line-height:1.5; }
   html.dark .miss-note { background:#1c1c1e; color:#98989d; }
   @media (min-width: 900px) { .more-wrap { max-width:640px; margin:0 auto; } }
+
+  /* ── v158 디자인 통일: 카드 2색(흰·연회색), 초록은 부위·완료에만, 링크·작은 버튼은 회색 ── */
+  .rou-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .rou-order-btn { display:inline-flex; align-items:center; gap:4px; border:none; background:#f2f2f7; color:#3a3a3c; font-size:12px; font-weight:700; border-radius:100px; padding:6px 11px; cursor:pointer; }
+  .wk-banner, .wk-banner.book-card { background:#f5f6f7; color:#3a3a3c; font-weight:500; }
+  .wk-card h4 .helper-link { background:#f2f2f7; color:#3a3a3c; border-radius:100px; padding:5px 10px; font-size:11.5px; }
+  .wk-card .helper-link { color:#3a3a3c; }
+  .wk-card .wk-del, .wk-card:not(.easy) .wk-del { color:#8e8e93; font-weight:600; }
+  .wk-card h4 .arr { background:none; color:#8e8e93; width:26px; font-size:15px; font-weight:600; }
+  .unit-tog { border:1px solid #e5e5ea; }
+  .unit-tog button.on { background:#ececf0; color:#111; }
+  .wk-how, .wk-help summary { color:#3a3a3c; }
+  .wk-pr { color:#7a5a00; background:#fff1bf; font-weight:800; }
+  #rouBody .rou-row .helper-link { color:#8e8e93; }
+  .cloud-line b { color:#111; }
+  html.dark .cloud-line b { color:#f2f2f7; }
+  html.dark .rou-order-btn, html.dark .wk-card h4 .helper-link { background:#2c2c2e; color:#e5e5ea; }
+  html.dark .wk-banner, html.dark .wk-banner.book-card { background:#1c1c1e; color:#e5e5ea; }
+  html.dark .wk-card .helper-link, html.dark .wk-how, html.dark .wk-help summary { color:#d1d1d6; }
+  html.dark .wk-card h4 .arr { background:none; color:#8e8e93; }
+  html.dark .unit-tog button.on { background:#3a3a3c; color:#f2f2f7; }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -1342,6 +1363,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>운동 화면 정리</b> — 버튼 색과 모양을 한 가지로 맞췄고, "오늘 할 루틴" 옆에 <b>순서 바꾸기</b>를 넣어 한 화면에서 종목 순서를 바꿀 수 있어요</li>
           <li><b>처음 화면을 단순하게</b> — 처음 온 분은 화면마다 큰 버튼 하나만 보여요. 설문 결과 버튼이 화면 아래에 가려지던 것도 고쳤어요</li>
           <li><b>종목마다 부위 표시</b> — 운동 카드 위에 엉덩이·허벅지 뒤·어깨 옆처럼 어디를 쓰는 운동인지 작게 떠요</li>
           <li><b>새 동작 설명 3개</b> — 스쿼트(바벨·고블릿), 페이스 풀, 데드버그 사용법이 생겼어요. 그동안 스쿼트는 핵스쿼트, 페이스 풀은 리어 델트 설명이 떴어요</li>
@@ -2268,7 +2290,7 @@ const UNIT_G = {
     FOODS[n]=[k,p,c,f]; UNITS[n]='개'; UNIT_G[n]=g;
   });
 })();
-const ICO = {"food": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>", "chart": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"m19 9-5 5-4-4-3 3\"/>", "moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/>", "auto": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3a9 9 0 0 1 0 18Z\" fill=\"currentColor\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>", "book": "<path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/>", "cloud": "<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\"/>", "sliders": "<path d=\"M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4\"/>", "timer": "<path d=\"M10 2h4M12 14l3-3\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>", "pin": "<path d=\"M12 17v5\"/><path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\"/>", "plus": "<path d=\"M5 12h14M12 5v14\"/>", "share": "<path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/><path d=\"m16 6-4-4-4 4M12 2v13\"/>", "dumbbell": "<path d=\"M14.4 14.4 9.6 9.6\"/><path d=\"M18.66 21.49a2 2 0 1 1-2.83-2.83l-1.77 1.77a2 2 0 1 1-2.83-2.83l6.37-6.37a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z\"/><path d=\"m21.5 21.5-1.4-1.4M3.9 3.9 2.5 2.5\"/><path d=\"M6.4 12.77a2 2 0 1 1-2.83-2.83l1.77-1.77a2 2 0 1 1-2.83-2.83l2.83-2.83a2 2 0 1 1 2.83 2.83l1.77-1.77a2 2 0 1 1 2.83 2.83z\"/>"};
+const ICO = {"sort": "<path d=\"M7 4v16\"/><path d=\"M3 8l4-4 4 4\"/><path d=\"M17 20V4\"/><path d=\"M13 16l4 4 4-4\"/>", "food": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>", "chart": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"m19 9-5 5-4-4-3 3\"/>", "moon": "<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/>", "auto": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3a9 9 0 0 1 0 18Z\" fill=\"currentColor\"/>", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>", "book": "<path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/>", "cloud": "<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\"/>", "sliders": "<path d=\"M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4\"/>", "timer": "<path d=\"M10 2h4M12 14l3-3\"/><circle cx=\"12\" cy=\"14\" r=\"8\"/>", "pin": "<path d=\"M12 17v5\"/><path d=\"M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z\"/>", "plus": "<path d=\"M5 12h14M12 5v14\"/>", "share": "<path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/><path d=\"m16 6-4-4-4 4M12 2v13\"/>", "dumbbell": "<path d=\"M14.4 14.4 9.6 9.6\"/><path d=\"M18.66 21.49a2 2 0 1 1-2.83-2.83l-1.77 1.77a2 2 0 1 1-2.83-2.83l6.37-6.37a2 2 0 1 1 2.83 2.83l-1.77 1.77a2 2 0 1 1 2.83 2.83z\"/><path d=\"m21.5 21.5-1.4-1.4M3.9 3.9 2.5 2.5\"/><path d=\"M6.4 12.77a2 2 0 1 1-2.83-2.83l1.77-1.77a2 2 0 1 1-2.83-2.83l2.83-2.83a2 2 0 1 1 2.83 2.83l1.77-1.77a2 2 0 1 1 2.83 2.83z\"/>"};
 function ico(n, sz, sw){ return `<svg class="i" width="${sz||16}" height="${sz||16}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[n]||''}</svg>`; }
 function hap(ms){ try{ navigator.vibrate && navigator.vibrate(ms||10); }catch(_){} }
 /* 숫자가 굴러가며 바뀐다 */
@@ -7457,7 +7479,7 @@ function renderWork(){
     html += `<div class="wk-banner">쉬어가는 주간 ${dl.day}일차 · ${dl.left}일 남음 — 탑세트 목표가 −10%로 나와요. RIR 3~4에서 끝내세요.</div>`;
   } else if(stagnant.length>=2){
     const names = stagnant.slice(0,3).map(id=>{ const e=exercises.find(x=>x.id===id); return e?e.name:id; }).join(', ') + (stagnant.length>3 ? ` 외 ${stagnant.length-3}개` : '');
-    html += `<div class="wk-banner">⚠ 기록이 2주째 제자리 (${names}) — <b>7일 쉬어가는 주간</b>(무게 −10%)을 권해요.${(function(){ const a=recentSleepAvg(); return (a!=null && a<6) ? '<br>최근 수면 평균 '+a.toFixed(1)+'시간. 무게보다 잠을 먼저 보세요.' : ''; })()}
+    html += `<div class="wk-banner">기록이 2주째 제자리 (${names}) — <b>7일 쉬어가는 주간</b>(무게 −10%)을 권해요.${(function(){ const a=recentSleepAvg(); return (a!=null && a<6) ? '<br>최근 수면 평균 '+a.toFixed(1)+'시간. 무게보다 잠을 먼저 보세요.' : ''; })()}
       <div class="frow" style="margin-top:8px;margin-bottom:0;">
         <button type="button" class="mini-btn" onclick="startDeload()">쉬어가는 주간 시작</button>
         <button type="button" class="mini-btn" style="background:#f2f2f7;color:#111;" onclick="this.closest('.wk-banner').remove()">나중에</button>
@@ -7472,7 +7494,7 @@ function renderWork(){
   const mine = menu.shown;
   const curName = rou ? (String(rou.name||'루틴').replace(/[<>]/g,'')+(rou.light?' · 저강도':'')) : '루틴 없이 오늘만 적기';
   if(everWorkedOut()) html += recoveryCardHtml(rou, typeof todayPickHtml==='function' ? todayPickHtml(routines, day, rou) : '');
-  html += `<div class="flabel" style="margin:0">오늘 할 루틴</div>
+  html += `<div class="rou-head"><div class="flabel" style="margin:0">오늘 할 루틴</div>${rou && (rou.exerciseIds||[]).length>1 ? `<button type="button" class="rou-order-btn" onclick="openOrderSheet()">${ico('sort',14)} 순서 바꾸기</button>` : ''}</div>
     <button type="button" class="rp" id="wkRouToggle" style="margin-top:8px;" aria-expanded="${window._rouOpen?'true':'false'}" onclick="window._rouOpen=!window._rouOpen; renderWork()">${curName}<span style="float:right;font-weight:800;">${window._rouOpen?'▴':'▾'}</span></button>
     ${window._rouOpen ? `<div class="rou-pick" id="wkRouList">
       <button type="button" class="rp ${day.routineId?'':'on'}" onclick="pickRoutine('')">루틴 없이 오늘만 적기</button>
@@ -7609,7 +7631,7 @@ function workCardHtml(exId, day, light){
   const unit = exUnitOf(ex, ent);
   const ul = uLabel(unit);
   const cmp = boCompareHtml(exId, ent, day);
-  const stag = (isStagnantEx(exId) ? `<span class="wk-badge">2세션 정체</span>` : '') + (ent.pr && !ent.carried ? `<span class="wk-pr">🏆 PR</span>` : '');
+  const stag = (isStagnantEx(exId) ? `<span class="wk-badge">2세션 정체</span>` : '') + (ent.pr && !ent.carried ? `<span class="wk-pr">PR</span>` : '');
   const sid = ex.id.replace(/['"]/g,'');
   const showTop = !light && !ent.noTop;
   const showBo = !ent.noBo;
@@ -7759,8 +7781,10 @@ function renameRoutine(){
   toast('루틴 이름 저장');
   renderWork();
 }
+function openOrderSheet(){ const id = todayLog().routineId; if(!id) return; window._rouOrderOnly = true; openRouSheet(id); }
 function openRouSheet(id){
   if(!id){ startBare(); return; }
+  if(window._rouOrderOnly !== true) window._rouOrderOnly = false; else window._rouOrderOnly = 1;
   window._rouEditId = id;
   renderRouBody();
   document.getElementById('overlay').classList.add('show');
@@ -7776,7 +7800,9 @@ function renderRouBody(){
   const exs = loadStore(WK.ex, []);
   const ids = r.exerciseIds || [];
   const unused = exs.filter(e=>!ids.includes(e.id));
-  let html = `<div class="flabel"><label for="rouNameIn">이름</label></div>
+  const orderOnly = !!window._rouOrderOnly;
+  { const tt=document.getElementById('rouTitle'); if(tt) tt.textContent = orderOnly ? '순서 바꾸기' : '루틴 편집'; }
+  let html = orderOnly ? `<div class="flabel">오늘 종목 순서 — 위아래로 바꿔요</div>` : `<div class="flabel"><label for="rouNameIn">이름</label></div>
     <input class="txt-input" id="rouNameIn" value="${(r.name||'').replace(/"/g,'')}" onchange="saveRouName(this.value)" aria-label="루틴 이름">
     <label style="display:flex;align-items:center;gap:8px;margin:12px 0;font-size:14px;font-weight:700;">
       <input type="checkbox" ${r.light?'checked':''} onchange="toggleRouLight(this.checked)"> 저강도 날 (탑세트 칸을 숨깁니다)
@@ -7789,10 +7815,11 @@ function renderRouBody(){
     html += `<div class="rou-row">
       <button type="button" class="arr" onclick="moveExInRou(${i},-1)" aria-label="위로">↑</button>
       <button type="button" class="arr" onclick="moveExInRou(${i},1)" aria-label="아래로">↓</button>
-      <div class="n">${n}<div style="font-size:11px;color:#8e8e93;font-weight:600;">${ex?ex.muscle:''}</div></div>
+      <div class="n">${n}<div style="font-size:11px;color:#8e8e93;font-weight:600;">${ex?((typeof exTagLabel==='function'&&exTagLabel(ex))||ex.muscle):''}</div></div>
       <button type="button" class="helper-link" onclick="removeExFromRou('${eid}')">빼기</button>
     </div>`;
   });
+  if(orderOnly){ box.innerHTML = html + `<button type="button" class="mini-btn" style="width:100%;margin-top:14px;background:#111;color:#fff;" onclick="closeSheet()">다 했어요</button>`; return; }
   html += `<div class="flabel" style="margin-top:12px;">이미 있는 종목 넣기</div>`;
   if(unused.length){
     html += `<select class="txt-input" id="rouAddSel" aria-label="종목 선택">
@@ -7853,6 +7880,7 @@ function moveExInRou(i, dir){
   const t = ids[i]; ids[i]=ids[j]; ids[j]=t;
   r.exerciseIds = ids;
   saveStore(WK.rou, rus);
+  try{ const day = todayLog(); if(day.routineId===r.id && day.entries && day.entries.length){ const order={}; ids.forEach((id,idx)=>{ order[id]=idx; }); day.entries.sort((a,b)=>(order[a.exerciseId]!=null?order[a.exerciseId]:99)-(order[b.exerciseId]!=null?order[b.exerciseId]:99)); putTodayLog(day); } }catch(_){}
   renderRouBody();
   renderWork();
 }
@@ -8031,7 +8059,7 @@ function prCheck(exId){
   const ex = loadStore(WK.ex, []).find(x=>x.id===exId);
   toast(`🏆 신기록! ${ex?ex.name:''}\n추정 1RM ${Math.round(cur)}kg · 지난 최고보다 +${Math.round((cur-prev.v)*10)/10}kg`);
   prBurst(exId); hap([18,60,18,60,30]);
-  const card = document.getElementById('wkc_'+String(exId).replace(/['"]/g,'')); if(card && !card.querySelector('.wk-pr')){ const h = card.querySelector('h4 .nm'); if(h) h.insertAdjacentHTML('beforeend', '<span class="wk-pr">🏆 PR</span>'); }
+  const card = document.getElementById('wkc_'+String(exId).replace(/['"]/g,'')); if(card && !card.querySelector('.wk-pr')){ const h = card.querySelector('h4 .nm'); if(h) h.insertAdjacentHTML('beforeend', '<span class="wk-pr">PR</span>'); }
 }
 function prBurst(exId){
   const card = document.getElementById('wkc_'+String(exId).replace(/['"]/g,'')); if(!card) return;
