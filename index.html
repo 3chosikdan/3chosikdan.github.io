@@ -1155,6 +1155,24 @@
   html.dark .wk-card .helper-link, html.dark .wk-how, html.dark .wk-help summary { color:#d1d1d6; }
   html.dark .wk-card h4 .arr { background:none; color:#8e8e93; }
   html.dark .unit-tog button.on { background:#3a3a3c; color:#f2f2f7; }
+
+  .wk-target { background:#f5f6f7; color:#3a3a3c; }
+  .tp-card { background:#f5f6f7; }
+  html.dark .wk-target, html.dark .tp-card { background:#1c1c1e; color:#e5e5ea; }
+  /* ── v159 디자인 통일 2: 식단·추이·더보기 ── */
+  .prot-why { color:#3a3a3c; }
+  .fill-pair { background:#f5f6f7; color:#3a3a3c; font-weight:600; }
+  .fi-g { color:#3a3a3c; }
+  .evi { background:#f2f2f7; color:#6e6e73; }
+  .maker { background:#f5f6f7; }
+  .maker-sub, .maker-h { color:#3a3a3c; }
+  #viewTrend .photo-btn { background:#f2f2f7; color:#111; display:flex; align-items:center; justify-content:center; gap:6px; }
+  html.dark .prot-why { color:#d1d1d6; }
+  html.dark .fill-pair { background:#1c1c1e; color:#d1d1d6; } html.dark .fill-pair b { color:#f2f2f7; }
+  html.dark .fi-g { color:#d1d1d6; }
+  html.dark .evi { background:#2c2c2e; color:#aeaeb2; }
+  html.dark .maker { background:#1c1c1e; } html.dark .maker-sub, html.dark .maker-h { color:#d1d1d6; }
+  html.dark #viewTrend .photo-btn { background:#2c2c2e; color:#f2f2f7; }
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -1311,7 +1329,7 @@
       <div id="wkWeekNote" class="sub" style="margin-top:8px;"></div>
       <div id="wkExList"></div>
     </div>
-    <button class="photo-btn" style="margin-bottom:12px;" onclick="shareCard()">📤 주간 리포트 카드 만들기</button>
+    <button class="photo-btn" style="margin-bottom:12px;" onclick="shareCard()"><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg> 주간 리포트 카드 만들기</button>
   </section>
   <footer class="site-foot">
     <a href="food.html">음식 칼로리 사전</a>
@@ -1363,6 +1381,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>화면 색 통일</b> — 식단·추이·더보기도 운동 화면처럼 연회색 카드와 회색 버튼으로 맞췄어요. 칼로리 그래프의 목표 글씨가 오늘 숫자와 겹치던 것도 고쳤어요</li>
           <li><b>운동 화면 정리</b> — 버튼 색과 모양을 한 가지로 맞췄고, "오늘 할 루틴" 옆에 <b>순서 바꾸기</b>를 넣어 한 화면에서 종목 순서를 바꿀 수 있어요</li>
           <li><b>처음 화면을 단순하게</b> — 처음 온 분은 화면마다 큰 버튼 하나만 보여요. 설문 결과 버튼이 화면 아래에 가려지던 것도 고쳤어요</li>
           <li><b>종목마다 부위 표시</b> — 운동 카드 위에 엉덩이·허벅지 뒤·어깨 옆처럼 어디를 쓰는 운동인지 작게 떠요</li>
@@ -1760,7 +1779,7 @@
   </div>
   <div class="set-grp" data-grp="share">
   <div class="flabel" style="margin-top:20px;">💚 3초식단이 도움이 됐다면</div>
-  <button class="mini-btn" style="background:#eafaf0;color:#111;" onclick="shareApp()">📤 친구에게 알리기 — 링크로 바로 시작</button>
+  <button class="mini-btn" style="background:#f2f2f7;color:#111;" onclick="shareApp()">친구에게 알리기 — 링크로 바로 시작</button>
   <div style="margin-top:18px;padding-top:14px;border-top:1px solid #f2f2f7;">
     <a href="privacy.html" style="font-size:12px;font-weight:700;color:#8e8e93;text-decoration:none;">개인정보처리방침 — 로그인하지 않으면 이 기기에만 저장됩니다</a>
     <div style="font-size:11px;color:#c7c7cc;margin-top:6px;">음식 영양 출처: 식품의약품안전처 식품영양성분 DB</div>
@@ -4318,7 +4337,7 @@ function renderFill(isToday, s){
   let html = '';
   if(pair && !already){
     const short = foodBase(last.name);
-    html += `<button class="fill-pair" onclick="quickFirstLog('${pair.add}')">${emojiFor(pair.add)} ${short}에 <b>${pair.add}</b> 더하면 ${pair.why} · 탭해서 기록</button>`;
+    html += `<button class="fill-pair" onclick="quickFirstLog('${pair.add}')">${short}에 <b>${pair.add}</b> 더하면 ${pair.why} · 탭해서 기록</button>`;
   }
   if(t && pLeft >= 15){
     const logged = new Set(meals.map(m=>foodBase(m.name)));
@@ -4573,7 +4592,7 @@ function render(){
     const score = Math.round((kcalScore*0.5 + pScore*0.5)*100);
     const msg = score>=80 ? '완벽에 가까운 하루였습니다' : score>=60 ? '충분히 잘한 하루입니다' : '기록한 것 자체가 이긴 겁니다';
     wrapEl.classList.remove('hidden');
-    wrapEl.innerHTML = `🌙 오늘 마감 — <b style="color:#30d158;">${score}점</b> · 단백질 ${Math.round(pScore*100)}% · 🔥 ${streak()}일째<br><span style="color:#98989f;">${msg}. 내일 아침 몸무게로 이어가요.</span>${pScore<0.8?`<br><b style="color:#30d158;cursor:pointer;" onclick="quickFirstLog('훈제닭가슴살')">단백질이 부족했어요 — 훈제닭가슴살 바로 기록 →</b>`:''}${score>=80?`<br><b style="color:#0a8f3c;cursor:pointer;" onclick="shareCard()">📤 이런 날은 자랑해도 됩니다 — 리포트 카드</b>`:''}`;
+    wrapEl.innerHTML = `오늘 마감 — <b style="color:#30d158;">${score}점</b> · 단백질 ${Math.round(pScore*100)}% · 🔥 ${streak()}일째<br><span style="color:#98989f;">${msg}. 내일 아침 몸무게로 이어가요.</span>${pScore<0.8?`<br><b style="color:#30d158;cursor:pointer;" onclick="quickFirstLog('훈제닭가슴살')">단백질이 부족했어요 — 훈제닭가슴살 바로 기록 →</b>`:''}${score>=80?`<br><b style="color:#0a8f3c;cursor:pointer;" onclick="shareCard()">📤 이런 날은 자랑해도 됩니다 — 리포트 카드</b>`:''}`;
   } else wrapEl.classList.add('hidden');
 
   // 홈 화면 설치 유도 — 재방문(2일째 기록)부터 / 일요일엔 리포트 카드 배너
@@ -4593,8 +4612,8 @@ function render(){
     </div>`;
   } else if(isSunday && totalMeals >= 3 && S.shareWk !== weekKeyOf()){
     tip.classList.remove('hidden');
-    tip.innerHTML = `<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#eafaf0;font-size:12.5px;line-height:1.5;color:#3a3a3c;">
-      <span style="flex:1;">📤 일요일이에요 — <b>이번 주 리포트 카드</b> 만들어서 자랑할 시간</span>
+    tip.innerHTML = `<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#f5f6f7;font-size:12.5px;line-height:1.5;color:#3a3a3c;">
+      <span style="flex:1;">일요일이에요 — <b>이번 주 리포트 카드</b> 만들어서 자랑할 시간</span>
       <button style="border:none;background:#111;color:#fff;font-size:12px;font-weight:700;padding:8px 12px;border-radius:10px;cursor:pointer;" onclick="S.shareWk=weekKeyOf();save();showView('trend');shareCard();">만들기</button>
       <button style="border:none;background:none;color:#c7c7cc;font-size:14px;cursor:pointer;" onclick="dismissShareBanner()">✕</button>
     </div>`;
@@ -4976,7 +4995,7 @@ function renderTrend(){
     const dd = new Date(); dd.setDate(dd.getDate()-(6-i));
     b+=`<text x="${(bx+bwid/2).toFixed(1)}" y="${HH-6}" font-size="10" text-anchor="middle" font-weight="${today?800:500}" fill="${today?barCol:sub2}">${today?'오늘':wdn[dd.getDay()]}</text>`;
   });
-  b+=`<line x1="${P}" y1="${gy2.toFixed(1)}" x2="${W-P}" y2="${gy2.toFixed(1)}" stroke="#30d158" stroke-width="1.4" stroke-dasharray="4 4"/><text x="${W-P}" y="${(gy2-5).toFixed(1)}" font-size="9.5" font-weight="700" text-anchor="end" fill="#30d158">목표 ${goal2.toLocaleString()}</text></svg>`;
+  b+=`<line x1="${P}" y1="${gy2.toFixed(1)}" x2="${W-P}" y2="${gy2.toFixed(1)}" stroke="#30d158" stroke-width="1.4" stroke-dasharray="4 4"/><text x="${P}" y="${(gy2-5).toFixed(1)}" font-size="9.5" font-weight="700" text-anchor="start" fill="#30d158">목표 ${goal2.toLocaleString()}</text></svg>`;
   document.getElementById('kcalChart').innerHTML=b;
   const bsc = document.getElementById('bodySci'); if(bsc){ try{ bsc.innerHTML = bodySciHtml(); }catch(e){ console.warn(e); } }
   if(typeof setHomeMode==='function') setHomeMode(homeMode);
@@ -5161,7 +5180,7 @@ const GUIDE_MAIN = `
     </div>
   </div>
 
-  <div class="g-sec" style="background:#eafaf0;">
+  <div class="g-sec" style="background:#f5f6f7;">
     <div class="g-title">🥔 감자의 재발견</div>
     <div class="g-body">
       GI는 높지만 <b>포만감 지수 전 음식 1위</b> (흰빵의 3배), 100g에 80kcal로 밥의 절반. 삶거나 에어프라이어로 조리하면 다이어트 최고 무기. 편의점 구운감자도 OK.
