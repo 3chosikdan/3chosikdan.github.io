@@ -1393,6 +1393,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>주간 리포트 정리</b> — 하루 빠지면 0이 되던 연속 기록 칸을 빼고, 이번 주 운동 세트 수를 넣었어요</li>
           <li><b>기록 창 정리</b> — 끼니 버튼을 한 줄로 모으고, 사진 버튼은 검색창 안 카메라로 옮겨 창이 짧아졌어요</li>
           <li><b>식단 화면 순서 정리</b> — 오늘 먹은 목록을 위로 올리고, 컨디션은 몸무게 옆으로 옮겼어요. 같은 말을 두 번 하던 추천은 하나로 줄였어요</li>
           <li><b>연속 기록 표시 뺌</b> — 화면 위 불꽃 숫자를 없애 더 깔끔하게 했어요</li>
@@ -5687,7 +5688,7 @@ function shareCard(){
   const pPct = (days && pT) ? Math.min(Math.round((pSum/days)/pT*100),999) : null;
   const stats = [
     ['체중 추세', tr ? `${tr.perWeek>0?'+':''}${tr.perWeek}` : (wNow!=null?String(wNow):'기록 중'), tr ? 'kg/주' : (wNow!=null?'kg':''), tr && tr.perWeek<0 ? '#30d158' : '#111'],
-    ['연속 기록', String(streak()), '일', '#111'],
+    ['운동 세트', String(setN), '세트', '#111'],
     ['단백질', pAvg!=null ? String(pAvg) : '–', pAvg!=null ? 'g' : '', '#111'],
     ['단백질 달성', pPct!=null ? String(pPct) : '–', pPct!=null ? '%' : '', '#111'],
     ['탄수', cAvg!=null ? String(cAvg) : '–', cAvg!=null ? 'g' : '', '#111'],
@@ -5706,7 +5707,7 @@ function shareCard(){
     if(unit){ x.fillStyle='#98989f'; x.font='700 34px '+F; x.fillText(unit, cx0+36+vw+12, cy0+158); }
   });
 
-  const bits = [`식단 ${days}/7일`, `세트 ${setN}`];
+  const bits = [`식단 ${days}/7일`];
   if(sleepN) bits.push('수면 '+(Math.round(sleepSum/sleepN*10)/10)+'시간');
   if(bf!=null) bits.push('체지방 '+bf+'%');
   if(wNow!=null) bits.push('최근 체중 '+wNow+'kg');
