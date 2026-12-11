@@ -1393,7 +1393,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
-          <li><b>계란 칼로리 오류 고침</b> — '단백질 부족 · 탭하면 바로 기록'에서 계란흰자·계란 3개처럼 양이 붙은 음식을 누르면 500kcal로 잘못 들어가던 것을 고쳤어요. 이미 잘못 들어간 기록도 자동으로 바로잡아요</li>
+          <li><b>계란 칼로리 오류 고침</b> — '단백질 부족 · 탭하면 바로 기록'에서 계란흰자·계란 3개처럼 양이 붙은 음식을 누르면 500kcal로 잘못 들어가던 것을 고쳤어요. 이미 잘못 들어간 기록과 세트, '자주 먹는' 목록도 자동으로 바로잡아요</li>
           <li><b>주간 리포트 정리</b> — 하루 빠지면 0이 되던 연속 기록 칸을 빼고, 이번 주 운동 세트 수를 넣었어요</li>
           <li><b>기록 창 정리</b> — 끼니 버튼을 한 줄로 모으고, 사진 버튼은 검색창 안 카메라로 옮겨 창이 짧아졌어요</li>
           <li><b>식단 화면 순서 정리</b> — 오늘 먹은 목록을 위로 올리고, 컨디션은 몸무게 옆으로 옮겼어요. 같은 말을 두 번 하던 추천은 하나로 줄였어요</li>
@@ -2408,18 +2408,30 @@ S.train = S.train || {};         // { date: true } 운동한 날
 S.theme = S.theme || 'system';
 /* v164 복구: '단백질 부족 · 탭하면 바로 기록'으로 넣은 "계란흰자 100g" 같은 줄이 500kcal 임시값으로 저장되던 버그 */
 try{
+  let fixedN = 0;
   if(!S.fix164){
     const fixRow = m => {
-      if(!m || !(m.kcal===500 && (m.p||0)===15 && (m.c||0)===50 && (m.f||0)===15) || FOODS[m.name]) return false;
+      if(!FALLBACK_SIG(m) || FOODS[m.name]) return false;
       const v = resolveFood(m.name); if(!v) return false;
       m.kcal=v[0]; m.p=v[1]; m.c=v[2]; m.f=v[3]; return true;
     };
-    let n = 0;
-    Object.values(S.meals||{}).forEach(day => (day||[]).forEach(m => { if(fixRow(m)) n++; }));
-    Object.values(S.sets||{}).forEach(items => (items||[]).forEach(m => { if(fixRow(m)) n++; }));
-    S.fix164 = n || 1;
-    if(n) setTimeout(()=>{ try{ save(); render(); toast(`잘못 들어간 칼로리 ${n}개를 바로잡았어요`); }catch(_){} }, 800);
+    Object.values(S.meals||{}).forEach(day => (day||[]).forEach(m => { if(fixRow(m)) fixedN++; }));
+    Object.values(S.sets||{}).forEach(items => (items||[]).forEach(m => { if(fixRow(m)) fixedN++; }));
+    S.fix164 = fixedN || 1;
   }
+  if(!S.fix165){   // v165: 자주 먹는 음식 기록(foodstats)에 남은 500kcal 값도 고친다 — 안 고치면 '자주 먹는' 칩이 다시 500을 넣는다
+    const st = loadStore('3cho:foodstats', {}); let n2 = 0;
+    Object.keys(st).forEach(id=>{
+      const e = st[id];
+      if(!(e && e.lastKcal===500 && e.lastP===15 && e.lastC===50 && e.lastF===15)) return;
+      const v = resolveFood(e.lastName || id); if(!v) return;
+      e.lastKcal=v[0]; e.lastP=v[1]; e.lastC=v[2]; e.lastF=v[3]; n2++;
+    });
+    if(n2) saveStore('3cho:foodstats', st);
+    fixedN += n2;
+    S.fix165 = 1;
+  }
+  if(fixedN) setTimeout(()=>{ try{ save(); render(); toast(`잘못 들어간 칼로리 ${fixedN}개를 바로잡았어요`); }catch(_){} }, 800);
 }catch(_){}
 /* ============ 데이터 보존 3중 장치 ============
    ① storage.persist() — 브라우저에 "이 데이터 지우지 마" 요청
