@@ -1393,6 +1393,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>계란 칼로리 오류 고침</b> — '단백질 부족 · 탭하면 바로 기록'에서 계란흰자·계란 3개처럼 양이 붙은 음식을 누르면 500kcal로 잘못 들어가던 것을 고쳤어요. 이미 잘못 들어간 기록도 자동으로 바로잡아요</li>
           <li><b>주간 리포트 정리</b> — 하루 빠지면 0이 되던 연속 기록 칸을 빼고, 이번 주 운동 세트 수를 넣었어요</li>
           <li><b>기록 창 정리</b> — 끼니 버튼을 한 줄로 모으고, 사진 버튼은 검색창 안 카메라로 옮겨 창이 짧아졌어요</li>
           <li><b>식단 화면 순서 정리</b> — 오늘 먹은 목록을 위로 올리고, 컨디션은 몸무게 옆으로 옮겼어요. 같은 말을 두 번 하던 추천은 하나로 줄였어요</li>
@@ -2405,6 +2406,21 @@ S.carbG = S.carbG || {};         // 예전 오늘 탄수. dayMacro로 이전
 S.dayMacro = S.dayMacro || {};   // { date: {p,c,f} } 오늘 탄단지 g
 S.train = S.train || {};         // { date: true } 운동한 날
 S.theme = S.theme || 'system';
+/* v164 복구: '단백질 부족 · 탭하면 바로 기록'으로 넣은 "계란흰자 100g" 같은 줄이 500kcal 임시값으로 저장되던 버그 */
+try{
+  if(!S.fix164){
+    const fixRow = m => {
+      if(!m || !(m.kcal===500 && (m.p||0)===15 && (m.c||0)===50 && (m.f||0)===15) || FOODS[m.name]) return false;
+      const v = resolveFood(m.name); if(!v) return false;
+      m.kcal=v[0]; m.p=v[1]; m.c=v[2]; m.f=v[3]; return true;
+    };
+    let n = 0;
+    Object.values(S.meals||{}).forEach(day => (day||[]).forEach(m => { if(fixRow(m)) n++; }));
+    Object.values(S.sets||{}).forEach(items => (items||[]).forEach(m => { if(fixRow(m)) n++; }));
+    S.fix164 = n || 1;
+    if(n) setTimeout(()=>{ try{ save(); render(); toast(`잘못 들어간 칼로리 ${n}개를 바로잡았어요`); }catch(_){} }, 800);
+  }
+}catch(_){}
 /* ============ 데이터 보존 3중 장치 ============
    ① storage.persist() — 브라우저에 "이 데이터 지우지 마" 요청
    ② IndexedDB 미러 — 식단+운동 전체 스냅샷. localStorage가 비면 복구
@@ -2573,6 +2589,7 @@ function mergeMeals(local, incoming){
     if(!a.length){ out[day]=b; return; }
     const seen = new Set(a.map(m=>String(m.name)+'|'+Math.round(m.kcal||0)));
     b.forEach(m=>{
+      try{ if(FALLBACK_SIG(m) && !FOODS[m.name]){ const v = resolveFood(m.name); if(v){ m.kcal=v[0]; m.p=v[1]; m.c=v[2]; m.f=v[3]; } } }catch(_){}   // v164: 클라우드의 500kcal 줄도 고쳐서 합침
       const id = String(m.name)+'|'+Math.round(m.kcal||0);
       if(!seen.has(id)){ seen.add(id); a.push(m); }
     });
@@ -3317,8 +3334,34 @@ function quickProtein(g){
 }
 function dismissShareBanner(){ S.shareWk = weekKeyOf(); save(); render(); }
 function weekKeyOf(){ const d=new Date(); return keyOffset(-((d.getDay()+6)%7)); } // 이번 주 월요일
+/* v164: 이름으로 영양값 찾기. 못 찾으면 null — 예전엔 500kcal 임시값이 조용히 들어갔다 */
+function FALLBACK_SIG(m){ return !!m && m.kcal===500 && (m.p||0)===15 && (m.c||0)===50 && (m.f||0)===15; }
+function resolveFood(name){
+  if(FOODS[name]) return normFood(FOODS[name]);
+  if(S.custom && S.custom[name]) return normFood(S.custom[name]);
+  const base = foodBase(name);
+  if(base !== name && FOODS[base]){                    // "계란흰자 100g", "계란 3개"
+    const [k,p,c,f] = normFood(FOODS[base]);
+    const a = parseMealAmt(name), sg = SERVING_G[base];
+    let sc = null;
+    if(a.unit==='g' && typeof sg==='number' && sg>0) sc = a.amount/sg;
+    else if(a.unit==='개' || a.unit==='x') sc = a.amount;
+    if(sc && sc>0 && sc<50) return [Math.round(k*sc), +(p*sc).toFixed(1), +(c*sc).toFixed(1), +(f*sc).toFixed(1)];
+  }
+  const past = Object.values(S.meals||{}).flat().filter(m => m.name===name && !FALLBACK_SIG(m));   // 예전에 제대로 기록된 값
+  if(past.length){ const m = past[past.length-1]; return [m.kcal||0, m.p||0, m.c||0, m.f||0]; }
+  return null;
+}
+function openSearchWith(q){
+  openSheet();
+  const el = document.getElementById('searchInput');
+  if(!el) return;
+  el.value = q; renderMatches(); el.focus();
+}
 function quickFirstLog(name){ // 첫 방문 아하 모먼트: 원탭 기록 (담기 없이 바로 확정)
-  const [k,p,c,f] = normFood(FOODS[name] || [500,15,50,15]);
+  const v = resolveFood(name);
+  if(!v){ openSearchWith(name); return; }
+  const [k,p,c,f] = v;
   curSlot = autoSlot();
   cart = [{ name, kcal:k, p, c, f, photo:null, skipLearn:false, est:false }];
   cartCommit();
@@ -3563,6 +3606,7 @@ function editMeal(id, ev){
 function frequentFoods(){
   const count = {};
   Object.values(S.meals).flat().forEach(m=>{
+    if(FALLBACK_SIG(m) && !FOODS[m.name]) return;   // v164: 500kcal 임시값으로 잘못 들어간 줄은 추천에 안 씀
     if(!count[m.name]) count[m.name]={n:0};
     const e = count[m.name];
     e.n++; e.kcal=m.kcal; e.p=m.p||0; e.c=m.c||0; e.f=m.f||0;
@@ -4453,9 +4497,11 @@ function replayYesterday(slot){
 function quickFirstCombo(names){
   curSlot = autoSlot();
   cart = names.map(name=>{
-    const [k,p,c,f] = normFood(FOODS[name] || [500,15,50,15]);
+    const v = resolveFood(name); if(!v) return null;
+    const [k,p,c,f] = v;
     return { name, kcal:k, p, c, f, photo:null, skipLearn:false, est:false };
-  });
+  }).filter(Boolean);
+  if(!cart.length) return;
   cartCommit();
 }
 let _deferredPrompt = null;
