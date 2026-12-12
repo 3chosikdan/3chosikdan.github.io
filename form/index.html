@@ -162,6 +162,39 @@ button{cursor:pointer}
 .tip b{display:block;font-size:15px;margin-top:6px}
 .tip p{margin:4px 0 0;color:var(--mute);font-size:13px;line-height:1.5}
 .note{font-size:12px;color:var(--mute);margin:20px 4px 0;line-height:1.6}
+
+/* 실시간 모드 */
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--fill);border-radius:12px;padding:3px;margin-bottom:12px}
+.mode button{height:38px;border:0;border-radius:9px;background:transparent;color:var(--mute);font-weight:700;font-size:15px}
+.mode button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+@media (prefers-color-scheme:dark){.mode button[aria-pressed=true]{background:var(--fill2)}}
+.mode b{font-size:10px;font-weight:800;color:#fff;background:var(--g);border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px}
+#livePanel{display:none}
+.lstage{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:3/4;max-height:70vh;margin:0 auto}
+.lstage video,.lstage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.lstage.mir video,.lstage.mir canvas{transform:scaleX(-1)}
+.hud{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.hud .cnt{background:rgba(0,0,0,.55);color:#fff;border-radius:16px;padding:8px 14px;text-align:center;min-width:76px}
+.hud .cnt b{display:block;font-size:40px;font-weight:800;line-height:1}
+.hud .cnt span{font-size:12px;font-weight:600;opacity:.8}
+.hud .sc{background:rgba(0,0,0,.55);color:#fff;border-radius:16px;padding:8px 14px;text-align:right}
+.hud .sc b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.hud .sc span{font-size:12px;font-weight:600;opacity:.8}
+.lcue{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(255,59,48,.88);color:#fff;font-weight:700;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.4;display:none}
+.lcue.on{display:block}
+.lstate{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:20px;font-weight:600;background:rgba(0,0,0,.35)}
+.lstate:empty{display:none}
+.lbtns{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:12px}
+.lbtns button{height:50px;border:0;border-radius:14px;font-weight:700;font-size:15px;background:var(--fill)}
+.lbtns .main{background:var(--g);color:#fff;font-size:17px}
+.lbtns .main.stop{background:var(--red)}
+.lnote{font-size:13px;color:var(--mute);margin:10px 2px 0}
+.lsum{margin-top:12px}.lsum:empty{display:none}
+.lsum .card{padding:16px}
+.lsum h3{margin:0 0 8px;font-size:16px}
+.lrow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.lrow b{font-weight:800}
+.lrow span{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -197,12 +230,26 @@ button{cursor:pointer}
    <p class="acc-note">'최고'는 처음 한 번 모델을 내려받아요. 머신에 팔다리가 가려질 때 더 잘 잡아요.</p>
   </div>
   <div class="card">
-   <p class="step"><i>3</i>영상 올리기</p>
+   <p class="step"><i>3</i>측정하기</p>
+   <div class="mode" id="mode" role="group" aria-label="측정 방식"><button type="button" data-m="up" aria-pressed="true">영상 올리기</button><button type="button" data-m="live" aria-pressed="false">실시간<b>베타</b></button></div>
+   <div id="upPanel">
    <label class="drop" id="drop" for="file"><div><div class="ic" aria-hidden="true">🎬</div><b>눌러서 영상 고르기</b><small id="fname">MP4·MOV·WebM · 60초 이하 · 한 사람만</small></div></label>
    <input id="file" type="file" accept="video/*" hidden>
    <button class="go" id="go" disabled>자세 분석 시작</button>
    <div class="prog" id="prog"><div class="bar"><i id="barI"></i></div><p id="progT">준비 중…</p></div>
    <p class="err" id="err" role="alert"></p>
+   </div>
+   <div id="livePanel">
+    <div class="lstage" id="lstage"><video id="lv" playsinline muted></video><canvas id="lcv"></canvas>
+     <div class="hud"><div class="cnt"><b id="lCount">0</b><span>반복</span></div><div class="sc"><b id="lScore">–</b><span>방금 반복</span></div></div>
+     <div class="lcue" id="lCue"></div>
+     <div class="lstate" id="lState">폰을 세워 두고 시작을 누르세요</div>
+    </div>
+    <div class="lbtns"><button class="main" id="lStart">시작</button><button id="lFlip">카메라 전환</button><button id="lVoice" aria-pressed="true">소리 켬</button></div>
+    <p class="lnote">폰을 바닥이나 머신에 세워 두고, 운동별 방향(위 초록 안내)대로 몸 전체가 나오게 맞춰 주세요. 영상은 저장되지 않고 이 폰 안에서만 분석돼요.</p>
+    <p class="err" id="lErr" role="alert"></p>
+    <div class="lsum" id="lSum"></div>
+   </div>
   </div>
  </div>
 </section>
@@ -338,6 +385,15 @@ function grade(E,r,B,mine){
 }
 const rirText=vl=>vl<.2?'3개 이상':vl<.4?'2~3개':vl<.6?'1~2개':'0~1개';
 
+let viewWarn='';
+/* 정확도: 찍은 방향이 운동에 맞는지 3D 어깨선으로 확인 (옆: 어깨선이 앞뒤로, 정면: 좌우로) */
+function checkView(E){
+ const rs=frames.filter(Boolean).map(f=>{const a=f.w[11],b=f.w[12],dx=Math.abs(a.x-b.x),dz=Math.abs(a.z-b.z);return dx/((dx+dz)||1)}).sort((a,b)=>a-b);
+ if(rs.length<5)return'';const m=rs[rs.length>>1],want=E.view==='front'?'front':E.view==='diag'?'diag':'side';
+ if(want==='side'&&m>.65)return'정면에 가깝게 찍혀서 각도가 덜 정확해요. 옆에서 찍으면 더 정확해요.';
+ if(want==='front'&&m<.45)return'옆에 가깝게 찍혀서 각도가 덜 정확해요. 정면에서 찍으면 더 정확해요.';
+ return'';
+}
 let mine=false,base=null,setInfo=null,ex='squat',file=null,frames=[],fps=15,reps=[],showSk=true,marker=null,markerAcc=-1,fileset=null,running=false;
 const MODEL=['lite','full','heavy'];
 const store={get(k,d){try{return localStorage.getItem('fc-'+k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem('fc-'+k,v)}catch(e){}}};
@@ -376,7 +432,7 @@ $('go').addEventListener('click',async()=>{
   vid.pause();
   if(vid.duration>61)throw new Error('영상이 60초보다 길어요. 잘라서 올려 주세요.');
   W=vid.videoWidth;H=vid.videoHeight;
-  const acc=+$('acc').value;fps=[10,15,20][acc];
+  const acc=+$('acc').value;fps=[10,20,30][acc];
   prog(0,acc===2?'정밀 모델 내려받는 중 (처음 한 번, 약 30MB)…':'모델 준비 중 (처음 한 번)…');
   if(!fileset)fileset=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
   if(markerAcc!==acc){marker&&marker.close();marker=null;
@@ -408,7 +464,10 @@ function smooth(){ /* 앞뒤 프레임을 함께 보는 무지연 가우시안 �
 function score(){
  const E=EX[ex];let l=0,r=0;for(const f of frames)if(f){l+=f.lm[11].v+f.lm[23].v+f.lm[25].v+f.lm[13].v+f.lm[15].v+f.lm[27].v;r+=f.lm[12].v+f.lm[24].v+f.lm[26].v+f.lm[14].v+f.lm[16].v+f.lm[28].v}
  side=r>l?1:0;
- let s=frames.map(f=>f?(E.flip?180-raw(E,f):raw(E,f)):NaN);
+ // 정확도: 관절이 가려진(보임 40% 미만) 프레임은 각도에 쓰지 않고 앞뒤로 메운다
+ let s=frames.map(f=>f&&vis(E,f)>=.4?(E.flip?180-raw(E,f):raw(E,f)):NaN);
+ if(s.filter(v=>!isNaN(v)).length<frames.filter(Boolean).length*.5)s=frames.map(f=>f?(E.flip?180-raw(E,f):raw(E,f)):NaN);
+ viewWarn=checkView(E);
  for(let i=0;i<s.length;i++)if(isNaN(s[i])){let a=i-1,b=i+1;while(b<s.length&&isNaN(s[b]))b++;s[i]=a>=0&&b<s.length?s[a]+(s[b]-s[a])*(i-a)/(b-a):(a>=0?s[a]:s[b])}
  const k=Math.max(1,Math.round(fps*.1));s=s.map((_,i)=>{let t=0,c=0;for(let j=i-k;j<=i+k;j++)if(s[j]!=null&&!isNaN(s[j])){t+=s[j];c++}return t/c});
  const so=[...s].filter(v=>!isNaN(v)).sort((a,b)=>a-b),hiV=so[Math.floor(so.length*.95)],loV=so[Math.floor(so.length*.05)],rg=hiV-loV;
@@ -440,7 +499,7 @@ function render(){
  $('avg').innerHTML=`${n?avg:'–'}<small>/ 100</small>`;$('avg').style.color=n?col(avg):'';
  $('verdict').textContent=!n?'반복을 찾지 못했어요. 운동 종류가 맞는지, 움직이는 관절이 잘 보이는지 확인해 주세요.':avg>=85?'깔끔해요. 이 자세 그대로 탑세트 무게를 올려도 좋아요.':avg>=65?'괜찮지만 몇 군데가 반복마다 흔들려요.':'무게를 낮추고 아래 항목부터 고쳐 보세요.';
  $('sReps').textContent=n;
- const low=reps.filter(r=>r.conf<.6).length;if(low)$('verdict').textContent+=` 단, ${low}회는 관절이 가려 추적이 불안정했어요. 각도를 바꿔 다시 찍으면 더 정확해요.`;
+ const low=reps.filter(r=>r.conf<.6).length;if(low)$('verdict').textContent+=` 단, ${low}회는 관절이 가려 추적이 불안정했어요. 각도를 바꿔 다시 찍으면 더 정확해요.`;if(viewWarn)$('verdict').textContent+=' '+viewWarn;
  $('sVel').textContent=n?Math.round(reps.reduce((a,r)=>a+r.stay,0)/n*100)+'%':'–';
  $('sDown').textContent=setInfo?rirText(setInfo.vl):'–';
  const miss={};for(const r of reps)for(const c of r.checks)if(c.ded>0||c.warn){const m=miss[c.label]=miss[c.label]||{c,k:0,d:0};m.k++;m.d+=c.ded+(c.warn?1:0)}
@@ -483,6 +542,106 @@ function draw(){
 const loop=()=>{if(!vid.paused)draw();requestAnimationFrame(loop)};requestAnimationFrame(loop);
 vid.addEventListener('seeked',()=>{if(!running)draw()});
 const ro=new ResizeObserver(()=>draw());ro.observe($('stage'));
+
+/* ===== 실시간 모드 (베타) ===== */
+const L={on:false,stream:null,facing:'environment',voice:true,fr:[],sig:[],ema:null,st:0,rs:0,rb:0,hit:false,reps:[],raf:0,t0:0,last:0,lvis:0,rvis:0,ex:null};
+const lv=$('lv'),lcv=$('lcv'),lctx=lcv.getContext('2d');
+const SHORT={'늘어난 구간까지 가기':'더 깊게','몸 고정 (반동 없음)':'반동 줄이고','수축 끝까지 가기':'끝까지'};
+function speak(t){if(!L.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.1;speechSynthesis.speak(u)}catch(e){}}
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const live=b.dataset.m==='live';
+ $('mode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ $('upPanel').style.display=live?'none':'';$('livePanel').style.display=live?'block':'none';if(!live)liveStop(false)});
+$('lVoice').addEventListener('click',e=>{L.voice=!L.voice;e.target.textContent=L.voice?'소리 켬':'소리 끔';e.target.setAttribute('aria-pressed',String(L.voice));if(L.voice)speak('소리 켰어요')});
+$('lFlip').addEventListener('click',async()=>{L.facing=L.facing==='environment'?'user':'environment';if(L.on){liveStop(false);await liveStart()}});
+$('lStart').addEventListener('click',()=>L.on?liveStop(true):liveStart());
+function liveReset(){L.fr=[];L.sig=[];L.ema=null;L.st=0;L.hit=false;L.reps=[];L.lvis=0;L.rvis=0;L.ex=ex;$('lCount').textContent='0';$('lScore').textContent='–';$('lScore').style.color='';$('lCue').classList.remove('on')}
+async function liveStart(){
+ if(running)return;$('lErr').textContent='';$('lSum').innerHTML='';$('lStart').disabled=true;$('lState').textContent='준비 중…';
+ try{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('이 브라우저는 카메라를 쓸 수 없어요. Safari나 Chrome에서 열어 주세요.');
+  const acc=Math.min(1,+$('acc').value); // 실시간은 가벼운 모델(빠르게·기본)만
+  if(!fileset)fileset=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  if(markerAcc!==acc){marker&&marker.close();marker=null;
+   const mk=d=>PoseLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:`https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${MODEL[acc]}/float16/latest/pose_landmarker_${MODEL[acc]}.task`,delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+   try{marker=await mk('GPU')}catch(e){marker=await mk('CPU')}markerAcc=acc}
+  L.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:L.facing,width:{ideal:720},height:{ideal:960}},audio:false});
+  lv.srcObject=L.stream;await lv.play();
+  $('lstage').classList.toggle('mir',L.facing==='user');
+  liveReset();L.t0=performance.now();L.last=0;L.on=true;
+  $('lState').textContent='';$('lstage').scrollIntoView({behavior:'smooth',block:'center'});$('lStart').textContent='끝내기';$('lStart').classList.add('stop');speak('시작해요');
+  try{if('wakeLock' in navigator)L.wake=await navigator.wakeLock.request('screen')}catch(e){}
+  L.raf=requestAnimationFrame(liveTick);
+ }catch(e){$('lErr').textContent=e&&e.name==='NotAllowedError'?'카메라 권한이 필요해요. 브라우저 설정에서 카메라를 허용해 주세요.':(e.message||String(e));$('lState').textContent='폰을 세워 두고 시작을 누르세요';liveStop(false)}
+ $('lStart').disabled=false;
+}
+function liveStop(summary){
+ const was=L.on;L.on=false;cancelAnimationFrame(L.raf);
+ if(L.stream){L.stream.getTracks().forEach(t=>t.stop());L.stream=null}lv.srcObject=null;
+ try{L.wake&&L.wake.release();L.wake=null}catch(e){}
+ $('lStart').textContent='시작';$('lStart').classList.remove('stop');
+ if(was){$('lState').textContent='폰을 세워 두고 시작을 누르세요';lctx.clearRect(0,0,lcv.width,lcv.height)}
+ if(summary&&was)liveSummary();
+}
+function liveTick(){
+ if(!L.on)return;
+ const now=performance.now();
+ if(lv.readyState>=2&&now-L.last>=1000/24){
+  L.last=now;W=lv.videoWidth;H=lv.videoHeight;
+  let f=null;try{const r=marker.detectForVideo(lv,now),lm=r.landmarks&&r.landmarks[0],w=r.worldLandmarks&&r.worldLandmarks[0];
+   if(lm&&w)f={t:(now-L.t0)/1000,lm:lm.map(p=>({x:p.x*W,y:p.y*H,v:p.visibility??1})),w:w.map(p=>({x:p.x,y:p.y,z:p.z}))}}catch(e){}
+  if(L.ex!==ex)liveReset();
+  L.fr.push(f);liveStep(f);liveDraw(f);
+ }
+ L.raf=requestAnimationFrame(liveTick);
+}
+function liveStep(f){
+ const E=EX[ex],i=L.fr.length-1;
+ if(f){L.lvis=L.lvis*.9+(f.lm[11].v+f.lm[13].v+f.lm[23].v+f.lm[25].v);L.rvis=L.rvis*.9+(f.lm[12].v+f.lm[14].v+f.lm[24].v+f.lm[26].v);side=L.rvis>L.lvis?1:0}
+ if(f&&vis(E,f)>=.4){const v=E.flip?180-raw(E,f):raw(E,f);L.ema=L.ema==null?v:L.ema*.55+v*.45}
+ L.sig.push(L.ema);
+ if(L.ema==null)return;
+ // 최근 8초 안의 움직임 폭으로 기준을 잡는다
+ const t=f?f.t:(L.fr[i-1]&&L.fr[i-1].t)||0,win=[];
+ for(let j=i;j>=0;j--){const g=L.fr[j];if(g&&t-g.t>8)break;if(L.sig[j]!=null)win.push(L.sig[j])}
+ if(win.length<12)return;
+ const hiV=Math.max(...win),loV=Math.min(...win),rg=hiV-loV;if(rg<20)return;
+ const hi=hiV-.3*rg,lo=loV+.5*rg,s=L.ema;
+ if(L.st===0){if(s<hi){let st=i-1;while(st>0&&L.sig[st-1]!=null&&L.sig[st-1]>L.sig[st]+.3&&i-st<72)st--;L.rs=Math.max(0,st);L.rb=i;L.hit=false;L.st=1}}
+ else{
+  if(f&&s<=L.sig[L.rb])L.rb=i;
+  if(s<lo)L.hit=true;
+  const tooLong=L.fr[L.rs]&&f&&f.t-L.fr[L.rs].t>12;
+  if(s>hi||tooLong){if(L.hit&&!tooLong)liveRep(L.rs,L.rb,i);L.st=0}
+ }
+}
+function liveRep(a,b,e){
+ const E=EX[ex];let bb=b;while(bb<e&&!L.fr[bb])bb++;if(!L.fr[bb])return;
+ const T=k=>{for(let j=k;j>=0;j--)if(L.fr[j])return L.fr[j].t;return 0};
+ const r={s:a,b:bb,e};const d1=T(bb)-T(a),d2=T(e)-T(bb);r.ecc=E.conFirst?d2:d1;r.con=E.conFirst?d1:d2;
+ judge(E,L.fr,r);
+ const saved=getBase(ex),B=saved||{st:E.str,co:E.con};
+ r.checks=grade(E,r,B,!!saved);r.pts=Math.max(0,100-r.checks.reduce((x,c)=>x+c.ded,0));
+ L.reps.push(r);const n=L.reps.length;
+ $('lCount').textContent=n;$('lScore').textContent=r.pts;$('lScore').style.color=r.pts>=85?'#30d158':r.pts>=65?'#ffcc00':'#ff6b60';
+ const worst=r.checks.filter(c=>c.ded>0).sort((x,y)=>y.ded-x.ded)[0];
+ if(worst&&worst.ded>=10){$('lCue').textContent=worst.cue;$('lCue').classList.add('on');speak(`${n}, ${SHORT[worst.label]||''}`)}
+ else{$('lCue').classList.remove('on');speak(String(n))}
+}
+function liveDraw(f){
+ const box=lcv.getBoundingClientRect(),dpr=devicePixelRatio||1;
+ if(lcv.width!==Math.round(box.width*dpr)){lcv.width=box.width*dpr;lcv.height=box.height*dpr}
+ lctx.setTransform(dpr,0,0,dpr,0,0);lctx.clearRect(0,0,box.width,box.height);
+ if(!f||!W)return;
+ const sc=Math.min(box.width/W,box.height/H),ox=(box.width-W*sc)/2,oy=(box.height-H*sc)/2,X=p=>ox+p.x*sc,Y=p=>oy+p.y*sc;
+ const mineJ=new Set([11,13,15,23,25,27,29,31].map(v=>v+side));lctx.lineCap='round';
+ for(const[a,b]of BONES){const on=mineJ.has(a)&&mineJ.has(b);lctx.strokeStyle=on?'#30d158':'rgba(255,255,255,.45)';lctx.lineWidth=on?5:2;lctx.beginPath();lctx.moveTo(X(f.lm[a]),Y(f.lm[a]));lctx.lineTo(X(f.lm[b]),Y(f.lm[b]));lctx.stroke()}
+ for(const v of mineJ){lctx.fillStyle='#0a8f3c';lctx.beginPath();lctx.arc(X(f.lm[v]),Y(f.lm[v]),6,0,7);lctx.fill();lctx.strokeStyle='#fff';lctx.lineWidth=2;lctx.stroke()}
+}
+function liveSummary(){
+ const n=L.reps.length;if(!n){$('lSum').innerHTML='<div class="card"><h3>반복을 찾지 못했어요</h3><p style="margin:0;color:var(--mute);font-size:14px">운동 종류가 맞는지, 움직이는 관절이 화면에 다 나오는지 확인해 주세요.</p></div>';return}
+ const avg=Math.round(L.reps.reduce((a,r)=>a+r.pts,0)/n);
+ $('lSum').innerHTML=`<div class="card"><h3>${esc(EX[ex].name)} ${n}회 · 평균 <span style="color:${col(avg)}">${avg}점</span></h3>${L.reps.map((r,i)=>{const w=r.checks.filter(c=>c.ded>=5).sort((x,y)=>y.ded-x.ded)[0];return`<div class="lrow"><b style="color:${col(r.pts)}">${i+1}회 ${r.pts}점</b><span>${w?esc(SHORT[w.label]||w.label):'통과'}</span></div>`}).join('')}<p class="lnote">자세히 보려면 같은 세트를 찍어서 '영상 올리기'로 분석하면 반복마다 근거와 함께 볼 수 있어요.</p></div>`;
+}
 }
 </script>
 </body>
