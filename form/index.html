@@ -376,8 +376,12 @@ const clamp=v=>Math.max(0,Math.min(1,v));
 const EV={s:'근거 강함',m:'근거 보통',w:'근거 약함',i:'참고'};
 function grade(E,r,B,mine){
  const pos=a=>(a-B.co)/(B.st-B.co),rS=pos(r.st),rC=1-pos(r.co);
- const tS=mine?.9:1,tC=mine?.8:1;
- const dS=Math.round(60*clamp((tS-rS)/(tS-.6))),dC=Math.round(15*clamp((tC-rC)/(tC-.4))),dB=Math.round(25*clamp((r.sway-E.lean)/E.lean));
+ // v2 보정: 카메라 한 대 측정 오차(10~15°)와 정상 개인차를 감안해 '거의 다 간' 반복은 만점.
+ //   일반 각도 기준: 기준 범위의 85% 이상이면 만점, 50%에서 0점까지 비례 감점 (예전엔 100%를 못 채우면 바로 감점)
+ //   내 기준선: 내 최대의 85%(스트레치)·75%(수축) 이상이면 만점
+ //   몸 고정: 허용 흔들림의 1.5배까지는 감점 없음, 3배에서 최대 감점
+ const tS=.85,tC=mine?.75:.85,zS=.5,zC=.35;
+ const dS=Math.round(60*clamp((tS-rS)/(tS-zS))),dC=Math.round(15*clamp((tC-rC)/(tC-zC))),dB=Math.round(25*clamp((r.sway-1.5*E.lean)/(1.5*E.lean)));
  r.reach=rS;r.stay=r.ang.length?r.ang.filter(a=>pos(a)>=.75).length/r.ang.length:0;
  return[{label:'늘어난 구간까지 가기',ev:'s',ded:dS,w:60,val:mine?`내 최대의 ${Math.round(rS*100)}%`:`${Math.round(r.st)}°`,cue:E.cs},
   {label:'몸 고정 (반동 없음)',ev:'m',ded:dB,w:25,val:`${Math.round(r.sway)}° 흔들림`,cue:E.cb},
