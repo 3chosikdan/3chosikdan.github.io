@@ -1393,6 +1393,7 @@
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>제품 칼로리 오류 막음</b> — 식약처 자료에 '1회분량'이 제품 한 통 무게로 적힌 것(참기름 350g, 포테토칩 390g 등)은 한 번에 수천 kcal가 들어가지 않게 100g(기름은 10g) 기준으로 시작해요. 100g에 900kcal가 넘는 잘못된 자료는 검색에서 뺐어요</li>
           <li><b>계란 칼로리 오류 고침</b> — '단백질 부족 · 탭하면 바로 기록'에서 계란흰자·계란 3개처럼 양이 붙은 음식을 누르면 500kcal로 잘못 들어가던 것을 고쳤어요. 이미 잘못 들어간 기록과 세트, '자주 먹는' 목록도 자동으로 바로잡아요</li>
           <li><b>주간 리포트 정리</b> — 하루 빠지면 0이 되던 연속 기록 칸을 빼고, 이번 주 운동 세트 수를 넣었어요</li>
           <li><b>기록 창 정리</b> — 끼니 버튼을 한 줄로 모으고, 사진 버튼은 검색창 안 카메라로 옮겨 창이 짧아졌어요</li>
@@ -3352,13 +3353,21 @@ function resolveFood(name){
   if(FOODS[name]) return normFood(FOODS[name]);
   if(S.custom && S.custom[name]) return normFood(S.custom[name]);
   const base = foodBase(name);
-  if(base !== name && FOODS[base]){                    // "계란흰자 100g", "계란 3개"
+  if(base !== name && FOODS[base]){                    // "계란흰자 100g", "계란 3개", "프로틴쉐이크 2스쿱", "피자 x1.5"
     const [k,p,c,f] = normFood(FOODS[base]);
-    const a = parseMealAmt(name), sg = SERVING_G[base];
-    let sc = null;
-    if(a.unit==='g' && typeof sg==='number' && sg>0) sc = a.amount/sg;
-    else if(a.unit==='개' || a.unit==='x') sc = a.amount;
-    if(sc && sc>0 && sc<50) return [Math.round(k*sc), +(p*sc).toFixed(1), +(c*sc).toFixed(1), +(f*sc).toFixed(1)];
+    const rest = String(name).slice(base.length).trim();
+    const unit = UNITS[base] || null;
+    const unitG = unit ? (UNIT_G[base] || null) : null;
+    let sc = null, mm;
+    if((mm = rest.match(/^(\d+(?:\.\d+)?)\s*(g|ml)$/i))){            // 무게 입력: 확인 화면과 같은 기준 무게로 나눈다
+      const bg = unit ? unitG : SERVING_G[base];
+      if(typeof bg==='number' && bg>0) sc = +mm[1]/bg;
+    } else if((mm = rest.match(/^(\d+(?:\.\d+)?)\s*(\S+)$/)) && unit && (mm[2]===unit || mm[2]==='개')){
+      sc = +mm[1];                                      // 개수 입력 (개·스쿱·조각)
+    } else if((mm = rest.match(/^x(\d+(?:\.\d+)?)$/i))){
+      sc = +mm[1];                                      // 1인분 배수
+    }
+    if(sc && sc>0 && sc<300) return [Math.round(k*sc), Math.round(p*sc), Math.round(c*sc), Math.round(f*sc)];
   }
   const past = Object.values(S.meals||{}).flat().filter(m => m.name===name && !FALLBACK_SIG(m));   // 예전에 제대로 기록된 값
   if(past.length){ const m = past[past.length-1]; return [m.kcal||0, m.p||0, m.c||0, m.f||0]; }
@@ -3691,7 +3700,12 @@ function extItem(i){
   const k=+a[1], p=+a[2], c=+a[3], f=+a[4];
   // 식약처 DB는 측정 안 한 칸을 0으로 둔다 → 열량이 설명 안 되면 '모름'으로 표시 (0이라고 속이지 않기)
   const left = k - 4*p - 4*c - 9*f;
-  return { n:a[0], k, p, c, f, g:(+a[5]||100), t:+a[6], u:(a[7]==='m'?'ml':'g'), mc: c===0 && left>30, mf: f===0 && left>30 };
+  // v166: 식약처 '1회분량' 칸에 제품 전체 용량이 들어간 경우가 있다 (참기름 350g, 포테토칩 390g, 마요네즈 300g)
+  //       → 한 번에 수천 kcal가 들어가지 않게, 기름류는 10g, 나머지는 100g 기준으로 시작하고 분량은 직접 고르게 한다
+  let g = +a[5] || 100, gFix = false;
+  if(k >= 700 && g > 30){ g = 10; gFix = true; }
+  else if(+a[6] === 2 && k*g/100 > 800){ g = 100; gFix = true; }
+  return { n:a[0], k, p, c, f, g, gFix, t:+a[6], u:(a[7]==='m'?'ml':'g'), mc: c===0 && left>30, mf: f===0 && left>30 };
 }
 /* 확장 DB 항목은 전부 100g(ml) 기준 → 1회분량으로 환산해서 담는다 */
 function quickPickExt(i, qty){
@@ -3965,9 +3979,10 @@ function renderMatches(fallbackQ){
       if(src===2) extB.push(row); else extC.push(row);
       if(extB.length+extC.length > 120) break;
     }
-    const pack = (arr)=> arr.sort((a,b)=> (b[1]-a[1]) || (a[2]-b[2]) || (EXT_N[a[0]].length - EXT_N[b[0]].length)).slice(0,20).map(([i])=>{
+    const pack = (arr)=> arr.filter(([i])=> extItem(i).k <= 900)   // v166: 100g에 900kcal 넘는 줄은 원본 오류(순수 지방도 900) → 안 보여 줌
+      .sort((a,b)=> (b[1]-a[1]) || (a[2]-b[2]) || (EXT_N[a[0]].length - EXT_N[b[0]].length)).slice(0,20).map(([i])=>{
       const e = extItem(i);
-      const isProduct = e.t === 2;
+      const isProduct = e.t === 2 && !e.gFix;
       return rowHtml({ name:e.n, emoji:emojiFor(e.n), tag: isProduct?'<span class="mtag">제품</span>':(SOUP_RE.test(e.n.replace(/\s/g,''))?'<span class="mtag">집밥 기준</span>':''),
         k:e.k, p:e.p, c:e.c, f:e.f, mc:e.mc, mf:e.mf,
         per:100, unitG:e.g, unit: isProduct ? '개' : null, uLabel:e.u,
