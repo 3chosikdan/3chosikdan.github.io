@@ -320,21 +320,21 @@ const ORDER=['squat','legpress','hack','legext','chest','incline','fly','pulldow
 const NEG='내릴 때(네거티브) 1.5~2초 버티면서 천천히';
 /* lo: 늘어난 지점이 작은 각도인지. str/con: 이완·수축 통과 기준. flip: 시작 자세가 작은 각도. conFirst: 첫 구간이 수축(밀기·당기기) */
 const EX={
- legpress:{part:'하체',name:'레그프레스',j:KNEE,flip:false,conFirst:false,strAtB:true,lo:true,str:90,con:150,lean:10,
+ legpress:{part:'하체',name:'레그프레스',j:KNEE,lock:172,flip:false,conFirst:false,strAtB:true,lo:true,str:90,con:150,lean:10,
   cs:'엉덩이가 패드에서 뜨지 않는 선까지 무릎을 가슴 쪽으로 더 깊게',cc:'끝까지 밀되 무릎은 잠그지 않게',cb:'엉덩이와 허리를 패드에 붙인 채 고정'},
- hack:{part:'하체',name:'핵스쿼트',j:KNEE,flip:false,conFirst:false,strAtB:true,lo:true,str:80,con:150,lean:12,
+ hack:{part:'하체',name:'핵스쿼트',j:KNEE,lock:172,flip:false,conFirst:false,strAtB:true,lo:true,str:80,con:150,lean:12,
   cs:'무릎을 더 굽혀 깊게 앉으세요',cc:'올라와서 무릎을 거의 다 펴세요 (잠그지는 않게)',cb:'등을 패드에 붙이고 엉덩이가 들리지 않게'},
  legext:{part:'하체',name:'레그 익스텐션',j:KNEE,flip:true,conFirst:true,strAtB:false,lo:true,str:95,con:160,lean:12,
   cs:'내릴 때 무릎을 90° 가까이 굽혀 대퇴사두를 늘려주세요',cc:'위에서 무릎을 끝까지 펴고 잠깐 쥐어짜세요',cb:'손잡이를 잡고 엉덩이가 시트에서 뜨지 않게'},
- chest:{part:'가슴',name:'체스트 프레스',j:ELB,flip:true,conFirst:true,strAtB:false,lo:true,str:80,con:150,lean:12,
+ chest:{part:'가슴',name:'체스트 프레스',j:ELB,lock:176,flip:true,conFirst:true,strAtB:false,lo:true,str:80,con:150,lean:12,
   cs:'손잡이를 가슴 옆까지 충분히 당겨 가슴을 늘려주세요',cc:'팔을 거의 다 펴서 끝까지 밀어주세요',cb:'등을 패드에 붙이고 반동 없이'},
- shoulder:{part:'어깨',name:'숄더 프레스',j:ELB,flip:true,conFirst:true,strAtB:false,lo:true,str:75,con:150,lean:12,
+ shoulder:{part:'어깨',name:'숄더 프레스',j:ELB,lock:176,flip:true,conFirst:true,strAtB:false,lo:true,str:75,con:150,lean:12,
   cs:'손잡이를 귀 높이 아래까지 내려주세요',cc:'팔을 거의 다 펴서 끝까지 밀어 올리세요',cb:'등을 패드에 붙이고 허리를 젖히지 않게'},
- pulldown:{part:'등',name:'랫풀다운',j:ELB,flip:false,conFirst:true,strAtB:false,lo:false,str:150,con:75,lean:15,
+ pulldown:{part:'등',name:'랫풀다운',j:ELB,leanMax:30,flip:false,conFirst:true,strAtB:false,lo:false,str:150,con:75,lean:15,
   cs:'올라갈 때 팔을 끝까지 펴서 광배를 늘려주세요',cc:'바를 쇄골 높이까지 당겨 팔꿈치를 끝까지 내리세요',cb:'상체를 흔들지 말고 팔꿈치로만 당기세요'},
  squat:{part:'하체',name:'스쿼트',j:KNEE,flip:false,conFirst:false,strAtB:true,lo:true,str:90,con:160,lean:35,view:'side',
   cs:'허벅지가 바닥과 평행해질 때까지 더 깊게 앉으세요',cc:'올라와서 무릎과 엉덩이를 끝까지 펴세요',cb:'가슴을 세우고 상체가 과하게 숙여지지 않게'},
- incline:{part:'가슴',name:'인클라인 프레스',j:ELB,flip:true,conFirst:true,strAtB:false,lo:true,str:80,con:150,lean:12,view:'side',
+ incline:{part:'가슴',name:'인클라인 프레스',j:ELB,lock:176,flip:true,conFirst:true,strAtB:false,lo:true,str:80,con:150,lean:12,view:'side',
   cs:'손이 윗가슴 옆까지 오게 충분히 내려 가슴을 늘려주세요',cc:'팔을 거의 다 펴서 끝까지 밀어주세요',cb:'등과 엉덩이를 벤치에 붙이고 허리를 띄우지 마세요'},
  fly:{part:'가슴',name:'플라이',j:['el','sh','wr'],fn:span,flip:false,conFirst:true,strAtB:false,lo:false,str:150,con:95,lean:10,view:'diag',
   cs:'팔을 벌릴 때 어깨 라인까지 충분히 열어 가슴을 늘려주세요',cc:'팔꿈치가 몸 앞에서 모일 때까지 끝까지 모으세요',cb:'상체를 앞뒤로 흔들지 말고 등을 패드에 붙이세요'},
@@ -367,6 +367,7 @@ function judge(E,fr,r){
  if(E.strAtB){st=raw(E,fr[r.b]);co=E.lo?Math.min(mx(near(r.s,r.s+2)),mx(near(r.e-2,r.e))):Math.max(mn(near(r.s,r.s+2)),mn(near(r.e-2,r.e)))}
  else{co=raw(E,fr[r.b]);const a=near(r.s,r.s+2),b=near(r.e-2,r.e);st=E.lo?Math.max(mn(a),mn(b)):Math.min(mx(a),mx(b))}
  const L=range(fr,r.s,r.e,lean);r.st=st;r.co=co;r.sway=mx(L)-mn(L);r.ang=near(r.s,r.e);
+ r.maxRaw=mx(r.ang);const Ls=[...L].sort((a,b)=>a-b);r.leanMed=Ls.length?Ls[Ls.length>>1]:0;
 }
 /* 내 기준선: 운동별로 저장한 최대 가동범위. 없으면 일반 각도 기준 */
 const getBase=k=>{try{return JSON.parse(localStorage.getItem('fc-base-'+k))}catch(e){return null}};
@@ -381,7 +382,9 @@ function grade(E,r,B,mine){
  return[{label:'늘어난 구간까지 가기',ev:'s',ded:dS,w:60,val:mine?`내 최대의 ${Math.round(rS*100)}%`:`${Math.round(r.st)}°`,cue:E.cs},
   {label:'몸 고정 (반동 없음)',ev:'m',ded:dB,w:25,val:`${Math.round(r.sway)}° 흔들림`,cue:E.cb},
   {label:'수축 끝까지 가기',ev:'w',ded:dC,w:15,val:mine?`내 최대의 ${Math.round(rC*100)}%`:`${Math.round(r.co)}°`,cue:E.cc},
-  {label:'네거티브 속도',ev:'i',ded:0,w:0,warn:r.ecc<.5,val:`${r.ecc.toFixed(1)}초`,cue:'떨어뜨리듯 내리지 마세요 (0.5~8초 사이면 효과는 비슷해요)'}];
+  {label:'네거티브 속도',ev:'i',ded:0,w:0,warn:r.ecc<.5,val:`${r.ecc.toFixed(1)}초`,cue:'떨어뜨리듯 내리지 마세요 (0.5~8초 사이면 효과는 비슷해요)'}]
+  .concat(E.lock?[{label:E.j.includes('knee')?'무릎 잠그지 않기':'팔꿈치 잠그지 않기',ev:'i',ded:0,w:0,warn:r.maxRaw>=E.lock,val:`최대 ${Math.round(r.maxRaw)}°`,cue:E.j.includes('knee')?'끝에서 무릎을 일자로 잠그지 말고 살짝 굽힌 채 멈추세요':'끝에서 팔꿈치를 일자로 잠그지 말고 살짝 굽힌 채 멈추세요'}]:[])
+  .concat(E.leanMax?[{label:'상체 각도',ev:'i',ded:0,w:0,warn:r.leanMed>E.leanMax,val:`뒤로 ${Math.round(r.leanMed)}°`,cue:'상체를 뒤로 많이 눕히지 말고 살짝만 젖힌 채 당기세요'}]:[]);
 }
 const rirText=vl=>vl<.2?'3개 이상':vl<.4?'2~3개':vl<.6?'1~2개':'0~1개';
 
@@ -544,7 +547,7 @@ vid.addEventListener('seeked',()=>{if(!running)draw()});
 const ro=new ResizeObserver(()=>draw());ro.observe($('stage'));
 
 /* ===== 실시간 모드 (베타) ===== */
-const L={on:false,stream:null,facing:'environment',voice:true,fr:[],sig:[],ema:null,st:0,rs:0,rb:0,hit:false,reps:[],raf:0,t0:0,last:0,lvis:0,rvis:0,ex:null};
+const L={warnAt:{},lockRun:0,leanRun:0,rmin:null,on:false,stream:null,facing:'environment',voice:true,fr:[],sig:[],ema:null,st:0,rs:0,rb:0,hit:false,reps:[],raf:0,t0:0,last:0,lvis:0,rvis:0,ex:null};
 const lv=$('lv'),lcv=$('lcv'),lctx=lcv.getContext('2d');
 const SHORT={'늘어난 구간까지 가기':'더 깊게','몸 고정 (반동 없음)':'반동 줄이고','수축 끝까지 가기':'끝까지'};
 function speak(t){if(!L.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.1;speechSynthesis.speak(u)}catch(e){}}
@@ -554,7 +557,7 @@ $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('lVoice').addEventListener('click',e=>{L.voice=!L.voice;e.target.textContent=L.voice?'소리 켬':'소리 끔';e.target.setAttribute('aria-pressed',String(L.voice));if(L.voice)speak('소리 켰어요')});
 $('lFlip').addEventListener('click',async()=>{L.facing=L.facing==='environment'?'user':'environment';if(L.on){liveStop(false);await liveStart()}});
 $('lStart').addEventListener('click',()=>L.on?liveStop(true):liveStart());
-function liveReset(){L.fr=[];L.sig=[];L.ema=null;L.st=0;L.hit=false;L.reps=[];L.lvis=0;L.rvis=0;L.ex=ex;$('lCount').textContent='0';$('lScore').textContent='–';$('lScore').style.color='';$('lCue').classList.remove('on')}
+function liveReset(){L.warnAt={};L.lockRun=0;L.leanRun=0;L.rmin=null;L.fr=[];L.sig=[];L.ema=null;L.st=0;L.hit=false;L.reps=[];L.lvis=0;L.rvis=0;L.ex=ex;$('lCount').textContent='0';$('lScore').textContent='–';$('lScore').style.color='';$('lCue').classList.remove('on')}
 async function liveStart(){
  if(running)return;$('lErr').textContent='';$('lSum').innerHTML='';$('lStart').disabled=true;$('lState').textContent='준비 중…';
  try{
@@ -597,7 +600,11 @@ function liveTick(){
 function liveStep(f){
  const E=EX[ex],i=L.fr.length-1;
  if(f){L.lvis=L.lvis*.9+(f.lm[11].v+f.lm[13].v+f.lm[23].v+f.lm[25].v);L.rvis=L.rvis*.9+(f.lm[12].v+f.lm[14].v+f.lm[24].v+f.lm[26].v);side=L.rvis>L.lvis?1:0}
- if(f&&vis(E,f)>=.4){const v=E.flip?180-raw(E,f):raw(E,f);L.ema=L.ema==null?v:L.ema*.55+v*.45}
+ if(f&&vis(E,f)>=.4){const v=E.flip?180-raw(E,f):raw(E,f);L.ema=L.ema==null?v:L.ema*.55+v*.45;
+  // 실시간 경고: 관절 잠금, 랫풀다운 상체 과후경 (같은 경고는 3초에 한 번)
+  if(E.lock){L.lockRun=raw(E,f)>=E.lock?L.lockRun+1:0;if(L.lockRun===3)liveWarn('lock',E.j.includes('knee')?'무릎 잠그지 마세요':'팔꿈치 잠그지 마세요',E.j.includes('knee')?'끝에서 무릎을 일자로 잠그지 말고 살짝 굽힌 채 멈추세요':'끝에서 팔꿈치를 일자로 잠그지 말고 살짝 굽힌 채 멈추세요')}
+  if(E.leanMax){L.leanRun=lean(f)>E.leanMax+5?L.leanRun+1:0;if(L.leanRun===6)liveWarn('lean','상체 세우세요','상체를 뒤로 많이 눕히지 말고 살짝만 젖힌 채 당기세요')}
+ }
  L.sig.push(L.ema);
  if(L.ema==null)return;
  // 최근 8초 안의 움직임 폭으로 기준을 잡는다
@@ -606,13 +613,21 @@ function liveStep(f){
  if(win.length<12)return;
  const hiV=Math.max(...win),loV=Math.min(...win),rg=hiV-loV;if(rg<20)return;
  const hi=hiV-.3*rg,lo=loV+.5*rg,s=L.ema;
- if(L.st===0){if(s<hi){let st=i-1;while(st>0&&L.sig[st-1]!=null&&L.sig[st-1]>L.sig[st]+.3&&i-st<72)st--;L.rs=Math.max(0,st);L.rb=i;L.hit=false;L.st=1}}
+ if(L.st===0){if(s<hi){L.rmin=s;let st=i-1;while(st>0&&L.sig[st-1]!=null&&L.sig[st-1]>L.sig[st]+.3&&i-st<72)st--;L.rs=Math.max(0,st);L.rb=i;L.hit=false;L.st=1}}
  else{
   if(f&&s<=L.sig[L.rb])L.rb=i;
+  L.rmin=Math.min(L.rmin==null?s:L.rmin,s);
   if(s<lo)L.hit=true;
   const tooLong=L.fr[L.rs]&&f&&f.t-L.fr[L.rs].t>12;
-  if(s>hi||tooLong){if(L.hit&&!tooLong)liveRep(L.rs,L.rb,i);L.st=0}
+  if(s>hi||tooLong){
+   if(L.hit&&!tooLong)liveRep(L.rs,L.rb,i);
+   else if(!tooLong&&L.reps.length&&hiV-L.rmin>=15)liveWarn('half','더 깊게, 반만 했어요',EX[ex].cs+' (이번 반복은 세지 않았어요)');   // 반만 한 반복: 세지 않고 알려 준다
+   L.st=0}
  }
+}
+function liveWarn(key,say,text){
+ const now=performance.now();if(L.warnAt[key]&&now-L.warnAt[key]<3000)return;L.warnAt[key]=now;
+ $('lCue').textContent=text;$('lCue').classList.add('on');speak(say);
 }
 function liveRep(a,b,e){
  const E=EX[ex];let bb=b;while(bb<e&&!L.fr[bb])bb++;if(!L.fr[bb])return;
