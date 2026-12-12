@@ -109,6 +109,10 @@ button{cursor:pointer}
 .score #exName{margin:0;font-size:14px;font-weight:600;color:var(--mute)}
 .score .big{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1.05;margin-top:4px}
 .score .big small{font-size:20px;font-weight:600;color:var(--mute);margin-left:4px;letter-spacing:0}
+.score .kind{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--mute)}
+.score .trust{margin:6px 0 0;font-size:14px;font-weight:700}.score .trust.t2{color:var(--ok)}.score .trust.t1{color:var(--mid)}.score .trust.t0{color:var(--red)}
+.score.dim .big{opacity:.45}
+.rc.um{opacity:.6}
 .score #verdict{margin:6px 0 0;font-size:15px;color:var(--sub);font-weight:500}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
 .stats div{background:var(--fill);border-radius:14px;padding:12px 10px}
@@ -262,9 +266,11 @@ button{cursor:pointer}
  <div class="stack">
   <div class="score" aria-live="polite">
    <p id="exName">스쿼트</p>
+   <p class="kind">동작 점수</p>
    <div class="big" id="avg">0<small>/ 100</small></div>
+   <p class="trust" id="trust"></p>
    <p id="verdict"></p>
-   <div class="stats"><div><b id="sReps">0</b><span>반복</span></div><div><b id="sVel">–</b><span>늘어난 구간 체류</span></div><div><b id="sDown">–</b><span>실패까지 (추정)</span></div></div>
+   <div class="stats"><div><b id="sReps">0</b><span>반복</span></div><div><b id="sVel">–</b><span>늘어난 구간 체류</span></div><div><b id="sDown">–</b><span>초반 대비 속도</span></div></div>
   </div>
   <div class="fix" id="fix"></div>
   <p class="setnote" id="setNote"></p>
@@ -284,12 +290,13 @@ button{cursor:pointer}
  <div class="tip"><div class="e" aria-hidden="true">🔁</div><b>세트 전체를 한 번에</b><p>첫 반복 전부터 마지막까지. 뒤로 갈수록 짧아지는 가동범위가 보여요.</p></div>
 </div>
 <details class="raw ev-sec"><summary>채점 근거 보기</summary><ul>
-<li><b>늘어난 구간까지 가기 (60점, 근거 강함):</b> 근육이 길어진 구간에서 하는 훈련이 짧은 구간보다 근비대가 컸다는 메타분석이 있어요. <a href="https://pure.ulster.ac.uk/en/publications/muscle-hypertrophy-from-partial-repetition-at-long-vs-short-muscl/">논문</a></li>
-<li><b>몸 고정 (25점, 근거 보통):</b> 직접 비교한 연구는 없어요. 반동을 쓰면 목표 근육의 부하가 빠진다는 역학적 논리예요.</li>
+<li><b>이 점수가 뜻하는 것:</b> 관절 각도로 본 <b>동작 수행 점수</b>예요. 근육 자극이나 근비대 효과를 잰 점수가 아니고, 60·25·15 배점도 연구에서 나온 숫자가 아니라 이 도구의 설계값이에요.</li>
+<li><b>늘어난 구간까지 가기 (60점, 근거 보통):</b> 근육이 길어진 구간 훈련이 짧은 구간보다 근비대가 컸다는 메타분석이 있어요. 다만 운동·근육마다 결과가 다르고, 풀 레인지와 비슷했다는 연구도 있어요. <a href="https://pure.ulster.ac.uk/en/publications/muscle-hypertrophy-from-partial-repetition-at-long-vs-short-muscl/">논문</a></li>
+<li><b>몸 고정 (25점, 근거 약함):</b> 직접 비교한 연구는 없어요. 반동을 쓰면 목표 근육의 부하가 빠진다는 역학적 논리예요.</li>
 <li><b>수축 끝까지 가기 (15점, 근거 약함):</b> 늘어난 구간만 하는 부분 반복도 풀 레인지와 비슷한 효과를 냈다는 연구가 있어서 비중을 낮췄어요. <a href="https://peerj.com/articles/18904">논문</a></li>
 <li><b>네거티브 속도 (감점 없음):</b> 반복 시간 0.5~8초 사이는 근비대 효과가 비슷했어요. 너무 빨리 떨어뜨릴 때만 표시해요. <a href="https://pubmed.ncbi.nlm.nih.gov/25601394/">논문</a></li>
-<li><b>실패까지 추정 (감점 없음):</b> 수축 속도가 느려지는 정도로 남은 반복을 대략 추정해요. 머신 벤치에선 평균 1~2회 오차였지만 프리웨이트에선 덜 정확해요. <a href="https://link.springer.com/article/10.1186/s13102-025-01098-2">논문</a></li>
-<li><b>측정 오차:</b> 단일 카메라 포즈 인식은 관절 각도가 10~15° 정도 틀릴 수 있어요. 그래서 고정 각도보다 "내 최대 대비 %"를 권해요. <a href="https://preprints.jmir.org/preprint/102399">논문</a></li>
+<li><b>초반 대비 속도 (감점 없음):</b> 처음 세 번보다 마지막 반복이 얼마나 느려졌는지 보여줘요. 느려질수록 피로 신호예요. 연구에선 실제 중량 속도로 남은 반복을 추정하지만, 여기선 관절 속도라 남은 반복 수로는 바꾸지 않아요. <a href="https://link.springer.com/article/10.1186/s13102-025-01098-2">논문</a></li>
+<li><b>측정 오차:</b> 단일 카메라 포즈 인식은 관절 각도가 10~15° 정도 틀릴 수 있어요. 그래서 관절이 0.15초 넘게 가려진 반복은 "측정 불가"로 빼고, 화면에 측정 신뢰도를 함께 보여줘요. <a href="https://preprints.jmir.org/preprint/102399">논문</a></li>
 </ul></details>
 <p class="note">채점은 영상의 관절 각도로 계산한 참고용 추정치예요. 의학적 조언이 아니며, 통증이 있으면 바로 멈추세요. 분석에는 Google MediaPipe Pose Landmarker를 이 페이지 안에서 실행해요.</p>
 </div>
@@ -330,7 +337,7 @@ const EX={
   cs:'손잡이를 가슴 옆까지 충분히 당겨 가슴을 늘려주세요',cc:'팔을 거의 다 펴서 끝까지 밀어주세요',cb:'등을 패드에 붙이고 반동 없이'},
  shoulder:{part:'어깨',name:'숄더 프레스',j:ELB,lock:176,flip:true,conFirst:true,strAtB:false,lo:true,str:75,con:150,lean:12,
   cs:'손잡이를 귀 높이 아래까지 내려주세요',cc:'팔을 거의 다 펴서 끝까지 밀어 올리세요',cb:'등을 패드에 붙이고 허리를 젖히지 않게'},
- pulldown:{part:'등',name:'랫풀다운',j:ELB,leanMax:30,flip:false,conFirst:true,strAtB:false,lo:false,str:150,con:75,lean:15,
+ pulldown:{part:'등',name:'랫풀다운',j:ELB,leanMax:20,flip:false,conFirst:true,strAtB:false,lo:false,str:150,con:75,lean:15,
   cs:'올라갈 때 팔을 끝까지 펴서 광배를 늘려주세요',cc:'바를 쇄골 높이까지 당겨 팔꿈치를 끝까지 내리세요',cb:'상체를 흔들지 말고 팔꿈치로만 당기세요'},
  squat:{part:'하체',name:'스쿼트',j:KNEE,flip:false,conFirst:false,strAtB:true,lo:true,str:90,con:160,lean:35,view:'side',
   cs:'허벅지가 바닥과 평행해질 때까지 더 깊게 앉으세요',cc:'올라와서 무릎과 엉덩이를 끝까지 펴세요',cb:'가슴을 세우고 상체가 과하게 숙여지지 않게'},
@@ -368,6 +375,7 @@ function judge(E,fr,r){
  else{co=raw(E,fr[r.b]);const a=near(r.s,r.s+2),b=near(r.e-2,r.e);st=E.lo?Math.max(mn(a),mn(b)):Math.min(mx(a),mx(b))}
  const L=range(fr,r.s,r.e,lean);r.st=st;r.co=co;r.sway=mx(L)-mn(L);r.ang=near(r.s,r.e);
  r.maxRaw=mx(r.ang);const Ls=[...L].sort((a,b)=>a-b);r.leanMed=Ls.length?Ls[Ls.length>>1]:0;
+ const L0=range(fr,r.s,r.s+2,lean);r.leanDelta=L0.length?Math.max(0,r.leanMed-mn(L0)):0;
 }
 /* 내 기준선: 운동별로 저장한 최대 가동범위. 없으면 일반 각도 기준 */
 const getBase=k=>{try{return JSON.parse(localStorage.getItem('fc-base-'+k))}catch(e){return null}};
@@ -383,16 +391,15 @@ function grade(E,r,B,mine){
  const tS=.85,tC=mine?.75:.85,zS=.5,zC=.35;
  const dS=Math.round(60*clamp((tS-rS)/(tS-zS))),dC=Math.round(15*clamp((tC-rC)/(tC-zC))),dB=Math.round(25*clamp((r.sway-1.5*E.lean)/(1.5*E.lean)));
  r.reach=rS;r.stay=r.ang.length?r.ang.filter(a=>pos(a)>=.75).length/r.ang.length:0;
- return[{label:'늘어난 구간까지 가기',ev:'s',ded:dS,w:60,val:mine?`내 최대의 ${Math.round(rS*100)}%`:`${Math.round(r.st)}°`,cue:E.cs},
-  {label:'몸 고정 (반동 없음)',ev:'m',ded:dB,w:25,val:`${Math.round(r.sway)}° 흔들림`,cue:E.cb},
+ return[{label:'늘어난 구간까지 가기',ev:'m',ded:dS,w:60,val:mine?`내 최대의 ${Math.round(rS*100)}%`:`${Math.round(r.st)}°`,cue:E.cs},
+  {label:'몸 고정 (반동 없음)',ev:'w',ded:dB,w:25,val:`${Math.round(r.sway)}° 흔들림`,cue:E.cb},
   {label:'수축 끝까지 가기',ev:'w',ded:dC,w:15,val:mine?`내 최대의 ${Math.round(rC*100)}%`:`${Math.round(r.co)}°`,cue:E.cc},
   {label:'네거티브 속도',ev:'i',ded:0,w:0,warn:r.ecc<.5,val:`${r.ecc.toFixed(1)}초`,cue:'떨어뜨리듯 내리지 마세요 (0.5~8초 사이면 효과는 비슷해요)'}]
-  .concat(E.lock?[{label:E.j.includes('knee')?'무릎 잠그지 않기':'팔꿈치 잠그지 않기',ev:'i',ded:0,w:0,warn:r.maxRaw>=E.lock,val:`최대 ${Math.round(r.maxRaw)}°`,cue:E.j.includes('knee')?'끝에서 무릎을 일자로 잠그지 말고 살짝 굽힌 채 멈추세요':'끝에서 팔꿈치를 일자로 잠그지 말고 살짝 굽힌 채 멈추세요'}]:[])
-  .concat(E.leanMax?[{label:'상체 각도',ev:'i',ded:0,w:0,warn:r.leanMed>E.leanMax,val:`뒤로 ${Math.round(r.leanMed)}°`,cue:'상체를 뒤로 많이 눕히지 말고 살짝만 젖힌 채 당기세요'}]:[]);
+  .concat(E.lock?[{label:E.j.includes('knee')?'무릎 다 펴짐':'팔꿈치 다 펴짐',ev:'i',ded:0,w:0,warn:r.maxRaw>=E.lock,val:`최대 ${Math.round(r.maxRaw)}°`,cue:E.j.includes('knee')?'끝에서 무릎이 거의 일자로 펴졌어요. 살짝 굽힌 채 멈추면 부하가 계속 걸려요':'끝에서 팔꿈치가 거의 일자로 펴졌어요. 살짝 굽힌 채 멈추면 부하가 계속 걸려요'}]:[])
+  .concat(E.leanMax?[{label:'상체 젖힘',ev:'i',ded:0,w:0,warn:r.leanDelta>E.leanMax,val:`시작보다 ${Math.round(r.leanDelta)}° 더`,cue:'시작 자세보다 상체를 많이 젖히고 있어요. 살짝만 젖힌 채 당기세요'}]:[]);
 }
-const rirText=vl=>vl<.2?'3개 이상':vl<.4?'2~3개':vl<.6?'1~2개':'0~1개';
 
-let viewWarn='';
+let viewWarn='',longGap=[],jump=[],unm=0,trust=0;
 /* 정확도: 찍은 방향이 운동에 맞는지 3D 어깨선으로 확인 (옆: 어깨선이 앞뒤로, 정면: 좌우로) */
 function checkView(E){
  const rs=frames.filter(Boolean).map(f=>{const a=f.w[11],b=f.w[12],dx=Math.abs(a.x-b.x),dz=Math.abs(a.z-b.z);return dx/((dx+dz)||1)}).sort((a,b)=>a-b);
@@ -474,6 +481,10 @@ function score(){
  // 정확도: 관절이 가려진(보임 40% 미만) 프레임은 각도에 쓰지 않고 앞뒤로 메운다
  let s=frames.map(f=>f&&vis(E,f)>=.4?(E.flip?180-raw(E,f):raw(E,f)):NaN);
  if(s.filter(v=>!isNaN(v)).length<frames.filter(Boolean).length*.5)s=frames.map(f=>f?(E.flip?180-raw(E,f):raw(E,f)):NaN);
+ // 신뢰도: 0.15초 넘게 비는 구간(longGap)과 한 프레임 사이 25° 넘는 순간 점프를 표시해 둔다
+ const gapMax=Math.max(1,Math.round(fps*.15));longGap=s.map(()=>false);jump=s.map(()=>false);
+ for(let i=0;i<s.length;){if(isNaN(s[i])){let j=i;while(j<s.length&&isNaN(s[j]))j++;if(j-i>gapMax)for(let k=i;k<j;k++)longGap[k]=true;i=j}else i++}
+ for(let i=1;i<s.length;i++)if(!isNaN(s[i])&&!isNaN(s[i-1])&&Math.abs(s[i]-s[i-1])>25)jump[i]=jump[i-1]=true;
  viewWarn=checkView(E);
  for(let i=0;i<s.length;i++)if(isNaN(s[i])){let a=i-1,b=i+1;while(b<s.length&&isNaN(s[b]))b++;s[i]=a>=0&&b<s.length?s[a]+(s[b]-s[a])*(i-a)/(b-a):(a>=0?s[a]:s[b])}
  const k=Math.max(1,Math.round(fps*.1));s=s.map((_,i)=>{let t=0,c=0;for(let j=i-k;j<=i+k;j++)if(s[j]!=null&&!isNaN(s[j])){t+=s[j];c++}return t/c});
@@ -489,12 +500,18 @@ function score(){
     else if(hit&&pk>0&&s[pk]-s[b]>.4*rg&&s[pk]-s[i]>.25*rg){close(pk);start=pk;b=i;pk=-1;hit=false}}}
   if(st===1&&hit&&pk>0&&s[pk]-s[b]>.4*rg)close(pk)}
  for(const r of reps){const a=(r.b-r.s)/fps,c=(r.e-r.b)/fps;r.ecc=E.conFirst?c:a;r.con=E.conFirst?a:c;r.ok=!!frames[r.b];if(r.ok)judge(E,frames,r);
-  const vv=range(frames,r.s,r.e,f=>vis(E,f)),miss=(r.e-r.s+1)-vv.length;r.conf=vv.length?vv.reduce((a,b)=>a+b,0)/vv.length*(1-miss/(r.e-r.s+1)):0}
- reps=reps.filter(r=>r.ok);
+  const vv=range(frames,r.s,r.e,f=>vis(E,f)),n=r.e-r.s+1,miss=n-vv.length;let lg=0,jp=0;for(let i=r.s;i<=r.e;i++){if(longGap[i])lg++;if(jump[i])jp++}
+  r.conf=vv.length?vv.reduce((a,b)=>a+b,0)/vv.length*(1-miss/n)*(1-lg/n)*(1-Math.min(.5,jp/n*2)):0;
+  // 반복의 끝점(전환점·시작·끝) 근처가 길게 가려졌으면 없는 최저점을 지어낼 수 있어서 측정 불가로 뺀다
+  const near=(c)=>{for(let i=Math.max(0,c-gapMax);i<=Math.min(s.length-1,c+gapMax);i++)if(longGap[i])return true;return false};
+  r.um=near(r.b)||lg/n>.25||r.conf<.4}
+ reps=reps.filter(r=>r.ok);unm=reps.filter(r=>r.um).length;reps=reps.filter(r=>!r.um);
  const saved=getBase(ex);mine=!!saved;base=saved||{st:E.str,co:E.con};
  for(const r of reps){r.checks=grade(E,r,base,mine);r.pts=Math.max(0,100-r.checks.reduce((a,c)=>a+c.ded,0));r.v=Math.abs(r.st-r.co)/Math.max(r.con,1/fps)}
  setInfo=null;
  if(reps.length>=3){const vmax=mx(reps.slice(0,3).map(r=>r.v)),lr=reps[reps.length-1];setInfo={vl:clamp(1-lr.v/vmax),rom:clamp(1-Math.abs(lr.st-lr.co)/mx(reps.map(r=>Math.abs(r.st-r.co))))}}
+ const allN=reps.length+unm,cAvg=reps.length?reps.reduce((a,r)=>a+r.conf,0)/reps.length:0;
+ trust=allN?Math.round(100*cAvg*(reps.length/allN)*(viewWarn?.75:1)):0;
  render();
 }
 
@@ -506,20 +523,24 @@ function render(){
  $('avg').innerHTML=`${n?avg:'–'}<small>/ 100</small>`;$('avg').style.color=n?col(avg):'';
  $('verdict').textContent=!n?'반복을 찾지 못했어요. 운동 종류가 맞는지, 움직이는 관절이 잘 보이는지 확인해 주세요.':avg>=85?'깔끔해요. 이 자세 그대로 탑세트 무게를 올려도 좋아요.':avg>=65?'괜찮지만 몇 군데가 반복마다 흔들려요.':'무게를 낮추고 아래 항목부터 고쳐 보세요.';
  $('sReps').textContent=n;
+ const tl=trust>=75?2:trust>=50?1:0,tt=$('trust');tt.className='trust t'+tl;tt.textContent=(n||unm)?`측정 신뢰도 ${trust}점 · ${['다시 찍기 권장','참고용','믿을 만해요'][tl]}`:'';
+ document.querySelector('.score').classList.toggle('dim',!!n&&tl===0);
+ if(n&&tl===0)$('verdict').textContent='관절이 자주 가리거나 촬영 방향이 맞지 않아서, 이 점수는 믿기 어려워요. 운동별 안내대로 다시 찍어 주세요.';
+ if(unm)$('verdict').textContent+=` ${unm}회는 관절이 오래 가려져 측정하지 못해서 점수에서 뺐어요.`;
  const low=reps.filter(r=>r.conf<.6).length;if(low)$('verdict').textContent+=` 단, ${low}회는 관절이 가려 추적이 불안정했어요. 각도를 바꿔 다시 찍으면 더 정확해요.`;if(viewWarn)$('verdict').textContent+=' '+viewWarn;
  $('sVel').textContent=n?Math.round(reps.reduce((a,r)=>a+r.stay,0)/n*100)+'%':'–';
- $('sDown').textContent=setInfo?rirText(setInfo.vl):'–';
+ $('sDown').textContent=setInfo?(setInfo.vl<.03?'비슷':`−${Math.round(setInfo.vl*100)}%`):'–';
  const miss={};for(const r of reps)for(const c of r.checks)if(c.ded>0||c.warn){const m=miss[c.label]=miss[c.label]||{c,k:0,d:0};m.k++;m.d+=c.ded+(c.warn?1:0)}
  const top=Object.values(miss).sort((a,b)=>b.d-a.d).slice(0,3);
  $('baseInfo').innerHTML=mine?`<b>기준: 내 최대 가동범위</b> (${esc(getBase(ex).d)} 저장). 같은 카메라 위치에서 찍을수록 정확해요.`:'<b>기준: 일반 각도</b>. 오늘 세트에서 가동범위를 제일 크게 쓴 반복을 내 기준으로 저장하면, 다음부터는 "내 최대 대비 %"로 채점해요. 측정 오차가 상당 부분 상쇄돼서 더 정확해져요.';
  $('saveBase').hidden=!n;$('clearBase').hidden=!mine;
- $('setNote').textContent=setInfo?`마지막 반복은 처음보다 수축 속도가 ${Math.round(setInfo.vl*100)}% 느려졌어요. 실패까지 대략 ${rirText(setInfo.vl)} 남았던 것으로 보여요${setInfo.rom>.1?` (가동범위도 ${Math.round(setInfo.rom*100)}% 줄었어요. 근비대엔 실패 근접 신호라 감점하지 않아요)`:''}. 속도 추정은 머신에서 더 믿을 만하고, 대략적인 값이에요.`:'';
+ $('setNote').textContent=setInfo?`마지막 반복은 처음 세 번보다 움직이는 속도가 ${Math.round(setInfo.vl*100)}% 느려졌어요${setInfo.vl>=.2?'. 피로 신호가 보여요':''}${setInfo.rom>.1?` (가동범위도 ${Math.round(setInfo.rom*100)}% 줄었어요)`:''}. 관절 속도로 본 값이라 남은 반복 수로 바꾸지는 않아요.`:'';
  $('fix').innerHTML=top.length?`<h3>가장 먼저 고칠 것</h3><ol>${top.map(m=>`<li>${esc(m.c.cue)} <small>(${m.k}/${n}회)</small></li>`).join('')}</ol>`:`<h3>${n?'감점 없이 통과했어요':'다시 찍어 볼까요?'}</h3>`;
  $('cards').innerHTML=reps.map((r,i)=>`<button class="rc" data-i="${i}"><header><span class="n">${i+1}회</span><span class="pt" style="color:${col(r.pts)}">${r.pts}</span></header>
  <p class="meta">늘어난 구간 체류 ${Math.round(r.stay*100)}% · 네거티브 ${r.ecc.toFixed(1)}초 · 수축 ${r.con.toFixed(1)}초 · ${(frames[r.s]?.t??0).toFixed(1)}초부터 · 추적 <span class="cf c${r.conf>=.8?2:r.conf>=.6?1:0}">${r.conf>=.8?'정확':r.conf>=.6?'보통':'불안정, 참고만'}</span></p>
  <ul>${r.checks.map(c=>{const bad=c.ded>0||c.warn;return`<li class="${bad?'no':'ok'}"><b>${c.warn?'!':bad?'✗':'✓'}</b><span>${esc(c.label)}${c.val?' · '+esc(c.val):''} <i class="ev ev-${c.ev}">${EV[c.ev]}</i>${bad?`<em>${esc(c.cue)}${c.ded?` (−${c.ded})`:''}</em>`:''}</span></li>`}).join('')}</ul></button>`).join('')||'<p>채점할 반복이 없어요.</p>';
  const rnd=v=>Math.round(v*10)/10;
- $('rawT').value=JSON.stringify({machine:ex,fps,side:side?'right':'left',reps:reps.map(r=>({startSec:rnd(r.s/fps),turnSec:rnd(r.b/fps),endSec:rnd(r.e/fps),score:r.pts,eccentricSec:rnd(r.ecc),concentricSec:rnd(r.con),stretchStay:rnd(r.stay),checks:r.checks.map(c=>({label:c.label,deduction:c.ded,evidence:EV[c.ev],value:c.val}))})),frames:frames.map(f=>f&&{t:rnd(f.t),lm:f.lm.map(p=>[Math.round(p.x),Math.round(p.y),rnd(p.v)])})});
+ $('rawT').value=JSON.stringify({machine:ex,fps,trust,unmeasuredReps:unm,side:side?'right':'left',reps:reps.map(r=>({startSec:rnd(r.s/fps),turnSec:rnd(r.b/fps),endSec:rnd(r.e/fps),score:r.pts,eccentricSec:rnd(r.ecc),concentricSec:rnd(r.con),stretchStay:rnd(r.stay),checks:r.checks.map(c=>({label:c.label,deduction:c.ded,evidence:EV[c.ev],value:c.val}))})),frames:frames.map(f=>f&&{t:rnd(f.t),lm:f.lm.map(p=>[Math.round(p.x),Math.round(p.y),rnd(p.v)])})});
  draw();
 }
 $('saveBase').addEventListener('click',()=>{if(!reps.length)return;const E=EX[ex];const st=E.lo?mn(reps.map(r=>r.st)):mx(reps.map(r=>r.st)),co=E.lo?mx(reps.map(r=>r.co)):mn(reps.map(r=>r.co));
@@ -561,7 +582,7 @@ $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('lVoice').addEventListener('click',e=>{L.voice=!L.voice;e.target.textContent=L.voice?'소리 켬':'소리 끔';e.target.setAttribute('aria-pressed',String(L.voice));if(L.voice)speak('소리 켰어요')});
 $('lFlip').addEventListener('click',async()=>{L.facing=L.facing==='environment'?'user':'environment';if(L.on){liveStop(false);await liveStart()}});
 $('lStart').addEventListener('click',()=>L.on?liveStop(true):liveStart());
-function liveReset(){L.warnAt={};L.lockRun=0;L.leanRun=0;L.rmin=null;L.fr=[];L.sig=[];L.ema=null;L.st=0;L.hit=false;L.reps=[];L.lvis=0;L.rvis=0;L.ex=ex;$('lCount').textContent='0';$('lScore').textContent='–';$('lScore').style.color='';$('lCue').classList.remove('on')}
+function liveReset(){L.warnAt={};L.lockRun=0;L.leanRun=0;L.rmin=null;L.lean0=null;L.fr=[];L.sig=[];L.ema=null;L.st=0;L.hit=false;L.reps=[];L.lvis=0;L.rvis=0;L.ex=ex;$('lCount').textContent='0';$('lScore').textContent='–';$('lScore').style.color='';$('lCue').classList.remove('on')}
 async function liveStart(){
  if(running)return;$('lErr').textContent='';$('lSum').innerHTML='';$('lStart').disabled=true;$('lState').textContent='준비 중…';
  try{
@@ -603,11 +624,11 @@ function liveTick(){
 }
 function liveStep(f){
  const E=EX[ex],i=L.fr.length-1;
- if(f){L.lvis=L.lvis*.9+(f.lm[11].v+f.lm[13].v+f.lm[23].v+f.lm[25].v);L.rvis=L.rvis*.9+(f.lm[12].v+f.lm[14].v+f.lm[24].v+f.lm[26].v);side=L.rvis>L.lvis?1:0}
+ if(f&&L.fr.length<=48){L.lvis=L.lvis*.9+(f.lm[11].v+f.lm[13].v+f.lm[23].v+f.lm[25].v);L.rvis=L.rvis*.9+(f.lm[12].v+f.lm[14].v+f.lm[24].v+f.lm[26].v);side=L.rvis>L.lvis?1:0}
  if(f&&vis(E,f)>=.4){const v=E.flip?180-raw(E,f):raw(E,f);L.ema=L.ema==null?v:L.ema*.55+v*.45;
   // 실시간 경고: 관절 잠금, 랫풀다운 상체 과후경 (같은 경고는 3초에 한 번)
-  if(E.lock){L.lockRun=raw(E,f)>=E.lock?L.lockRun+1:0;if(L.lockRun===3)liveWarn('lock',E.j.includes('knee')?'무릎 잠그지 마세요':'팔꿈치 잠그지 마세요',E.j.includes('knee')?'끝에서 무릎을 일자로 잠그지 말고 살짝 굽힌 채 멈추세요':'끝에서 팔꿈치를 일자로 잠그지 말고 살짝 굽힌 채 멈추세요')}
-  if(E.leanMax){L.leanRun=lean(f)>E.leanMax+5?L.leanRun+1:0;if(L.leanRun===6)liveWarn('lean','상체 세우세요','상체를 뒤로 많이 눕히지 말고 살짝만 젖힌 채 당기세요')}
+  if(E.lock){L.lockRun=raw(E,f)>=E.lock?L.lockRun+1:0;if(L.lockRun===3)liveWarn('lock',E.j.includes('knee')?'무릎 살짝 굽히세요':'팔꿈치 살짝 굽히세요',E.j.includes('knee')?'무릎이 거의 일자로 펴졌어요. 살짝 굽힌 채 멈추세요':'팔꿈치가 거의 일자로 펴졌어요. 살짝 굽힌 채 멈추세요')}
+  if(E.leanMax){L.leanRun=L.st===1&&L.lean0!=null&&lean(f)-L.lean0>E.leanMax+5?L.leanRun+1:0;if(L.leanRun===6)liveWarn('lean','상체 세우세요','시작 자세보다 상체를 많이 젖히고 있어요. 살짝만 젖힌 채 당기세요')}
  }
  L.sig.push(L.ema);
  if(L.ema==null)return;
@@ -617,7 +638,7 @@ function liveStep(f){
  if(win.length<12)return;
  const hiV=Math.max(...win),loV=Math.min(...win),rg=hiV-loV;if(rg<20)return;
  const hi=hiV-.3*rg,lo=loV+.5*rg,s=L.ema;
- if(L.st===0){if(s<hi){L.rmin=s;let st=i-1;while(st>0&&L.sig[st-1]!=null&&L.sig[st-1]>L.sig[st]+.3&&i-st<72)st--;L.rs=Math.max(0,st);L.rb=i;L.hit=false;L.st=1}}
+ if(L.st===0){if(f)L.lean0=lean(f);if(s<hi){L.rmin=s;let st=i-1;while(st>0&&L.sig[st-1]!=null&&L.sig[st-1]>L.sig[st]+.3&&i-st<72)st--;L.rs=Math.max(0,st);L.rb=i;L.hit=false;L.st=1}}
  else{
   if(f&&s<=L.sig[L.rb])L.rb=i;
   L.rmin=Math.min(L.rmin==null?s:L.rmin,s);
