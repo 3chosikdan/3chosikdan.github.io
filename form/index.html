@@ -629,7 +629,7 @@ function liveStep(f){
  if(f&&L.fr.length<=48){L.lvis=L.lvis*.9+(f.lm[11].v+f.lm[13].v+f.lm[23].v+f.lm[25].v);L.rvis=L.rvis*.9+(f.lm[12].v+f.lm[14].v+f.lm[24].v+f.lm[26].v);side=L.rvis>L.lvis?1:0}
  if(f&&vis(E,f)>=.4){const v=E.flip?180-raw(E,f):raw(E,f);L.ema=L.ema==null?v:L.ema*.55+v*.45;
   // 실시간 경고: 관절 잠금, 랫풀다운 상체 과후경 (같은 경고는 3초에 한 번)
-  if(E.lock){L.lockRun=raw(E,f)>=E.lock?L.lockRun+1:0;if(L.lockRun===3)liveWarn('lock',E.j.includes('knee')?'무릎 살짝 굽히세요':'팔꿈치 살짝 굽히세요',E.j.includes('knee')?'무릎이 거의 일자로 펴졌어요. 살짝 굽힌 채 멈추세요':'팔꿈치가 거의 일자로 펴졌어요. 살짝 굽힌 채 멈추세요')}
+  if(E.lock){L.lockRun=raw(E,f)>=E.lock?L.lockRun+1:0;if(L.lockRun===8)liveWarn('lock',E.j.includes('knee')?'무릎 살짝 굽히세요':'팔꿈치 살짝 굽히세요',E.j.includes('knee')?'무릎이 거의 일자로 펴졌어요. 살짝 굽힌 채 멈추세요':'팔꿈치가 거의 일자로 펴졌어요. 살짝 굽힌 채 멈추세요')}
   if(E.leanMax){L.leanRun=L.st===1&&L.lean0!=null&&lean(f)-L.lean0>E.leanMax+5?L.leanRun+1:0;if(L.leanRun===6)liveWarn('lean','상체 세우세요','시작 자세보다 상체를 많이 젖히고 있어요. 살짝만 젖힌 채 당기세요')}
  }
  L.sig.push(L.ema);
