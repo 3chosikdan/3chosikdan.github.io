@@ -296,7 +296,7 @@ button{cursor:pointer}
 <li><b>수축 끝까지 가기 (15점, 근거 약함):</b> 늘어난 구간만 하는 부분 반복도 풀 레인지와 비슷한 효과를 냈다는 연구가 있어서 비중을 낮췄어요. <a href="https://peerj.com/articles/18904">논문</a></li>
 <li><b>네거티브 속도 (감점 없음):</b> 반복 시간 0.5~8초 사이는 근비대 효과가 비슷했어요. 너무 빨리 떨어뜨릴 때만 표시해요. <a href="https://pubmed.ncbi.nlm.nih.gov/25601394/">논문</a></li>
 <li><b>초반 대비 속도 (감점 없음):</b> 처음 세 번보다 마지막 반복이 얼마나 느려졌는지 보여줘요. 느려질수록 피로 신호예요. 연구에선 실제 중량 속도로 남은 반복을 추정하지만, 여기선 관절 속도라 남은 반복 수로는 바꾸지 않아요. <a href="https://link.springer.com/article/10.1186/s13102-025-01098-2">논문</a></li>
-<li><b>측정 오차:</b> 단일 카메라 포즈 인식은 관절 각도가 10~15° 정도 틀릴 수 있어요. 그래서 관절이 0.15초 넘게 가려진 반복은 "측정 불가"로 빼고, 화면에 측정 신뢰도를 함께 보여줘요. <a href="https://preprints.jmir.org/preprint/102399">논문</a></li>
+<li><b>측정 오차:</b> 옆에서 찍은 스쿼트도 무릎 각도가 평균 9~11° 정도 틀릴 수 있고, 고관절은 더 커요. 그래서 운동 방향대로 찍었으면 화면 2D 각도로 재고(연구에서 3D 추정보다 안정적), 방향이 틀어졌을 때만 3D 추정을 써요. 그래서 관절이 0.15초 넘게 가려진 반복은 "측정 불가"로 빼고, 화면에 측정 신뢰도를 함께 보여줘요. <a href="https://preprints.jmir.org/preprint/102399">논문</a></li>
 </ul></details>
 <p class="note">채점은 영상의 관절 각도로 계산한 참고용 추정치예요. 의학적 조언이 아니며, 통증이 있으면 바로 멈추세요. 분석에는 Google MediaPipe Pose Landmarker를 이 페이지 안에서 실행해요.</p>
 </div>
@@ -318,7 +318,7 @@ let side=0,W=1,H=1;
 const P=(f,k)=>f.lm[IDX[k]+(k==='nose'?0:side)];
 const PW=(f,k)=>f.w[IDX[k]+(k==='nose'?0:side)];
 const ang=(a,b,c)=>{const v1=[a.x-b.x,a.y-b.y,(a.z||0)-(b.z||0)],v2=[c.x-b.x,c.y-b.y,(c.z||0)-(b.z||0)];const d=Math.hypot(...v1)*Math.hypot(...v2)||1;return Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1]+v1[2]*v2[2])/d)))*180/Math.PI};
-const lean=f=>{const s=PW(f,'sh'),h=PW(f,'hip');return Math.acos(Math.max(-1,Math.min(1,(h.y-s.y)/(Math.hypot(s.x-h.x,s.y-h.y,s.z-h.z)||1))))*180/Math.PI};
+const lean=f=>{const s=use2D?P(f,'sh'):PW(f,'sh'),h=use2D?P(f,'hip'):PW(f,'hip');return Math.acos(Math.max(-1,Math.min(1,(h.y-s.y)/(Math.hypot(s.x-h.x,s.y-h.y,(s.z||0)-(h.z||0))||1))))*180/Math.PI};
 const range=(fr,s,e,fn)=>{const o=[];for(let i=Math.max(0,s);i<=Math.min(fr.length-1,e);i++)if(fr[i])o.push(fn(fr[i]));return o};
 const mx=a=>a.length?Math.max(...a):NaN, mn=a=>a.length?Math.min(...a):NaN;
 const KNEE=['hip','knee','ank'],ELB=['sh','el','wr'];
@@ -366,7 +366,9 @@ const EX={
  row:{part:'등',name:'시티드 로우',j:ELB,flip:false,conFirst:true,strAtB:false,lo:false,str:150,con:80,lean:15,
   cs:'앞으로 보낼 때 팔을 끝까지 펴서 등을 늘려주세요',cc:'손잡이를 배꼽까지 당기고 견갑을 모으세요',cb:'상체를 앞뒤로 흔들지 말고 고정하세요'}
 };
-const raw=(E,f)=>E.fn?E.fn(f):ang(PW(f,E.j[0]),PW(f,E.j[1]),PW(f,E.j[2]));
+/* 각도: 운동 방향대로 찍었으면 화면 2D 픽셀 좌표(검증 연구에서 더 안정적), 방향이 틀어졌을 때만 3D 추정 좌표 */
+let use2D=true;
+const raw=(E,f)=>E.fn?E.fn(f):use2D?ang(P(f,E.j[0]),P(f,E.j[1]),P(f,E.j[2])):ang(PW(f,E.j[0]),PW(f,E.j[1]),PW(f,E.j[2]));
 const vis=(E,f)=>Math.min(...E.j.map(k=>P(f,k).v));
 function judge(E,fr,r){
  const near=(a,b)=>range(fr,a,b,f=>raw(E,f));
@@ -478,6 +480,7 @@ function smooth(){ /* 앞뒤 프레임을 함께 보는 무지연 가우시안 �
 function score(){
  const E=EX[ex];let l=0,r=0;for(const f of frames)if(f){l+=f.lm[11].v+f.lm[23].v+f.lm[25].v+f.lm[13].v+f.lm[15].v+f.lm[27].v;r+=f.lm[12].v+f.lm[24].v+f.lm[26].v+f.lm[14].v+f.lm[16].v+f.lm[28].v}
  side=r>l?1:0;
+ viewWarn=checkView(E);use2D=!viewWarn;
  // 정확도: 관절이 가려진(보임 40% 미만) 프레임은 각도에 쓰지 않고 앞뒤로 메운다
  let s=frames.map(f=>f&&vis(E,f)>=.4?(E.flip?180-raw(E,f):raw(E,f)):NaN);
  if(s.filter(v=>!isNaN(v)).length<frames.filter(Boolean).length*.5)s=frames.map(f=>f?(E.flip?180-raw(E,f):raw(E,f)):NaN);
@@ -485,7 +488,6 @@ function score(){
  const gapMax=Math.max(1,Math.round(fps*.15));longGap=s.map(()=>false);jump=s.map(()=>false);
  for(let i=0;i<s.length;){if(isNaN(s[i])){let j=i;while(j<s.length&&isNaN(s[j]))j++;if(j-i>gapMax)for(let k=i;k<j;k++)longGap[k]=true;i=j}else i++}
  for(let i=1;i<s.length;i++)if(!isNaN(s[i])&&!isNaN(s[i-1])&&Math.abs(s[i]-s[i-1])>25)jump[i]=jump[i-1]=true;
- viewWarn=checkView(E);
  for(let i=0;i<s.length;i++)if(isNaN(s[i])){let a=i-1,b=i+1;while(b<s.length&&isNaN(s[b]))b++;s[i]=a>=0&&b<s.length?s[a]+(s[b]-s[a])*(i-a)/(b-a):(a>=0?s[a]:s[b])}
  const k=Math.max(1,Math.round(fps*.1));s=s.map((_,i)=>{let t=0,c=0;for(let j=i-k;j<=i+k;j++)if(s[j]!=null&&!isNaN(s[j])){t+=s[j];c++}return t/c});
  const so=[...s].filter(v=>!isNaN(v)).sort((a,b)=>a-b),hiV=so[Math.floor(so.length*.95)],loV=so[Math.floor(so.length*.05)],rg=hiV-loV;
@@ -540,7 +542,7 @@ function render(){
  <p class="meta">늘어난 구간 체류 ${Math.round(r.stay*100)}% · 네거티브 ${r.ecc.toFixed(1)}초 · 수축 ${r.con.toFixed(1)}초 · ${(frames[r.s]?.t??0).toFixed(1)}초부터 · 추적 <span class="cf c${r.conf>=.8?2:r.conf>=.6?1:0}">${r.conf>=.8?'정확':r.conf>=.6?'보통':'불안정, 참고만'}</span></p>
  <ul>${r.checks.map(c=>{const bad=c.ded>0||c.warn;return`<li class="${bad?'no':'ok'}"><b>${c.warn?'!':bad?'✗':'✓'}</b><span>${esc(c.label)}${c.val?' · '+esc(c.val):''} <i class="ev ev-${c.ev}">${EV[c.ev]}</i>${bad?`<em>${esc(c.cue)}${c.ded?` (−${c.ded})`:''}</em>`:''}</span></li>`}).join('')}</ul></button>`).join('')||'<p>채점할 반복이 없어요.</p>';
  const rnd=v=>Math.round(v*10)/10;
- $('rawT').value=JSON.stringify({machine:ex,fps,trust,unmeasuredReps:unm,side:side?'right':'left',reps:reps.map(r=>({startSec:rnd(r.s/fps),turnSec:rnd(r.b/fps),endSec:rnd(r.e/fps),score:r.pts,eccentricSec:rnd(r.ecc),concentricSec:rnd(r.con),stretchStay:rnd(r.stay),checks:r.checks.map(c=>({label:c.label,deduction:c.ded,evidence:EV[c.ev],value:c.val}))})),frames:frames.map(f=>f&&{t:rnd(f.t),lm:f.lm.map(p=>[Math.round(p.x),Math.round(p.y),rnd(p.v)])})});
+ $('rawT').value=JSON.stringify({machine:ex,fps,angle:use2D?'2d':'3d',trust,unmeasuredReps:unm,side:side?'right':'left',reps:reps.map(r=>({startSec:rnd(r.s/fps),turnSec:rnd(r.b/fps),endSec:rnd(r.e/fps),score:r.pts,eccentricSec:rnd(r.ecc),concentricSec:rnd(r.con),stretchStay:rnd(r.stay),checks:r.checks.map(c=>({label:c.label,deduction:c.ded,evidence:EV[c.ev],value:c.val}))})),frames:frames.map(f=>f&&{t:rnd(f.t),lm:f.lm.map(p=>[Math.round(p.x),Math.round(p.y),rnd(p.v)])})});
  draw();
 }
 $('saveBase').addEventListener('click',()=>{if(!reps.length)return;const E=EX[ex];const st=E.lo?mn(reps.map(r=>r.st)):mx(reps.map(r=>r.st)),co=E.lo?mx(reps.map(r=>r.co)):mn(reps.map(r=>r.co));
@@ -582,7 +584,7 @@ $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('lVoice').addEventListener('click',e=>{L.voice=!L.voice;e.target.textContent=L.voice?'소리 켬':'소리 끔';e.target.setAttribute('aria-pressed',String(L.voice));if(L.voice)speak('소리 켰어요')});
 $('lFlip').addEventListener('click',async()=>{L.facing=L.facing==='environment'?'user':'environment';if(L.on){liveStop(false);await liveStart()}});
 $('lStart').addEventListener('click',()=>L.on?liveStop(true):liveStart());
-function liveReset(){L.warnAt={};L.lockRun=0;L.leanRun=0;L.rmin=null;L.lean0=null;L.fr=[];L.sig=[];L.ema=null;L.st=0;L.hit=false;L.reps=[];L.lvis=0;L.rvis=0;L.ex=ex;$('lCount').textContent='0';$('lScore').textContent='–';$('lScore').style.color='';$('lCue').classList.remove('on')}
+function liveReset(){use2D=true;L.warnAt={};L.lockRun=0;L.leanRun=0;L.rmin=null;L.lean0=null;L.fr=[];L.sig=[];L.ema=null;L.st=0;L.hit=false;L.reps=[];L.lvis=0;L.rvis=0;L.ex=ex;$('lCount').textContent='0';$('lScore').textContent='–';$('lScore').style.color='';$('lCue').classList.remove('on')}
 async function liveStart(){
  if(running)return;$('lErr').textContent='';$('lSum').innerHTML='';$('lStart').disabled=true;$('lState').textContent='준비 중…';
  try{
