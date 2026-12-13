@@ -1402,6 +1402,7 @@ document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="view
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+<li><b>지난 기록은 같은 기구끼리</b> — 지난주 덤벨, 이번주 머신처럼 기구가 바뀌면 지난 세션 비교·다음 목표·"똑같이 했어요"가 같은 머신으로 했던 날(몇 주 전이라도) 기록으로 이어져요. kg↔lb가 바뀐 기록은 다른 기구로 봐요</li>
 <li><b>복제 방지</b> — 3초식단을 다른 주소로 통째로 베껴 올리면 "원본은 3cho.kr" 안내만 뜨고 작동하지 않게 했어요</li>
 
 <li><b>음식 칼로리 3차 점검</b> — 기본 음식 705개를 식약처 DB·외식 영양성분 자료집(2012~2017)과 하나씩 대조해 고쳤어요. 식당 값이 있는 국·탕·찌개는 "밥 별도"로 표시해요. 프랜차이즈 18곳(맥도날드·버거킹·롯데리아·KFC·맘스터치·도미노·피자헛·스타벅스·메가커피·이디야·빽다방·투썸·컴포즈·파리바게뜨·교촌·BBQ·BHC·굽네) 메뉴를 공식 영양정보로 추가했어요</li>
@@ -6844,18 +6845,24 @@ function putTodayLog(day){
   saveStore(WK.log, log);
 }
 function boCompareHtml(exId, ent, day){
-  const prev = lastBackoff(exId);
-  if(!prev) return '지난 세션 백오프: 아직 없음';
   const ex = loadStore(WK.ex, []).find(x=>x.id===exId);
   const unit = (ent && ent.unit) || (ex && ex.unit) || 'kg';
+  const prev = lastBackoff(exId, unit);
+  if(!prev) return '지난 세션 백오프: 아직 없음';
+  const ago = (typeof agoLabel==='function') ? agoLabel(prev.date) : '';
+  const when = `${(+prev.date.slice(5,7))}/${(+prev.date.slice(8,10))}${ago?' · '+ago:''}`;
+  if(prev.other){
+    const what = prev.unit!==unit ? '다른 기구' : (prev.name ? String(prev.name).replace(/[<>"]/g,'') : '다른 머신');
+    return `이 기구로 한 백오프 기록은 아직 없어요<br><span style="color:#8e8e93">지난번(${when})은 ${what}: ${prev.w}${uLabel(prev.unit||'kg')} × ${prev.r}회 · 기구가 달라 비교하지 않아요</span>`;
+  }
   const cur = {
     idx: dayExIndex(day, exId),
     setup: String((ent&&ent.setupUsed)||'').trim(),
-    name: String((ent&&ent.name)||(ex&&ex.name)||'').trim(),
+    name: '',
     vol: (ent && ent.backoff && ent.backoff.weight && ent.backoff.reps) ? toKg(ent.backoff.weight, unit)*ent.backoff.reps : null
   };
-  const base = `지난 세션 백오프: ${prev.w}${uLabel(prev.unit||'kg')} × ${prev.r}회`;
-  const why = condMismatch(cur, prev);
+  const base = `같은 기구 지난 백오프(${when}): ${prev.w}${uLabel(prev.unit||'kg')} × ${prev.r}회`;
+  const why = condMismatch(cur, Object.assign({}, prev, { name:'' }));
   if(why) return `${base}<br><span style="color:#8e8e93">${why}</span>`;
   if(cur.vol==null) return base;
   const dVol = cur.vol - prev.vol;
@@ -7084,16 +7091,21 @@ function lastRec(exId){
   const ex = exs.find(x=>x.id===exId); const nm = _mnn(ex && ex.name);
   const keys = Object.keys(log).sort().filter(d=>d<viewDate);
   const nameOf = e => _mnn(e.name || ((exs.find(x=>x.id===e.exerciseId)||{}).name));
-  let anySame = null, other = null;
+  let anySame = null, other = null, unitOther = null;
+  const curU = ex && (ex.unit==='kg'||ex.unit==='lb') ? ex.unit : null;   // v169 kg↔lb가 다르면 다른 기구(덤벨 등)로 본다
   for(let i=keys.length-1;i>=0;i--){
     const es = (log[keys[i]].entries||[]).filter(x=>_hasNum(x) && !x.carried);
     const mine = es.find(x=>x.exerciseId===exId);
-    if(mine && (!mine.name || !nm || nameOf(mine)===nm)) return { e:mine, d:keys[i], other:false };
+    if(mine && (!mine.name || !nm || nameOf(mine)===nm)){
+      if(curU && (mine.unit||'kg')!==curU){ if(!unitOther) unitOther = { e:mine, d:keys[i], other:true, diffUnit:true }; }
+      else return { e:mine, d:keys[i], other:false };
+      continue;
+    }
     if(mine && !other) other = { e:mine, d:keys[i], other:true };
     if(!anySame && nm){ const o = es.find(x=>x.exerciseId!==exId && nameOf(x)===nm); if(o) anySame = { e:o, d:keys[i], other:false }; }
     if(anySame) return anySame;
   }
-  return anySame || other;
+  return anySame || unitOther || other;
 }
 function lastSetKey(exId){ const r = lastRec(exId); return r ? r.d : null; }
 function recentWorkHtml(){
@@ -7196,10 +7208,9 @@ function exRecoveryPct(ex){ // 오늘 0시 기준(오늘 한 세트는 빼고) �
   }catch(_){ return null; }
 }
 function topTarget(exId, ex, unit, ent){
-  const h = topHist(exId).filter(x=>x.date < viewDate && +x.r>0);
+  const h = topHist(exId).filter(x=>x.date < viewDate && +x.r>0 && (x.unit||'kg')===unit);   // v169 같은 기구(같은 단위) 기록만
   if(!h.length) return null;
   const last = h[h.length-1];
-  if((last.unit||'kg') !== unit) return null;
   const { lo, hi } = repRange(ex);
   const w = +last.w, r = +last.r;
   const step = loadStep(ex, unit, w);
@@ -7377,21 +7388,33 @@ function condMismatch(a, b){
   if(a.idx>=0 && b.idx>=0 && a.idx!==b.idx) return '순서가 달라 무게가 낮아도 줄었다고 보지 않습니다.';
   return '';
 }
+// v169 같은 기구끼리만: 이름(머신)이 같은 기록만 이어 본다. 다른 종목 칸이라도 같은 머신이면 넣는다 (topHist와 같은 규칙)
 function backoffHist(exId){
   const log = loadStore(WK.log, {});
+  const exs = loadStore(WK.ex, []); const ex = exs.find(x=>x.id===exId); const nm = _mnn(ex && ex.name);
+  const nameOf = e => _mnn(e.name || ((exs.find(y=>y.id===e.exerciseId)||{}).name));
   return Object.keys(log).sort().map(d=>{
-    const day = log[d];
-    const e = (day.entries||[]).find(x=>x.exerciseId===exId);
+    const day = log[d]; const es = (day && day.entries) || [];
+    let e = es.find(x=>x.exerciseId===exId);
+    if(e && e.name && nm && _mnn(e.name)!==nm) e = null;
+    if(!e && nm) e = es.find(x=>x.exerciseId!==exId && nameOf(x)===nm && x.backoff && x.backoff.weight>0);
     if(!e || !e.backoff || !(e.backoff.weight>0)) return null;
     return { date:d, w:e.backoff.weight, r:e.backoff.reps, unit:e.unit||'kg',
       vol: toKg(e.backoff.weight, e.unit||'kg')*e.backoff.reps,
-      idx: dayExIndex(day, exId), setup: String(e.setupUsed||'').trim(),
-      name: String(e.name||'').trim() };
+      idx: dayExIndex(day, e.exerciseId), setup: String(e.setupUsed||'').trim(),
+      name: String(e.name||'').trim(), carried: !!e.carried };
   }).filter(Boolean);
 }
-function lastBackoff(exId){
-  const h = backoffHist(exId).filter(x=>x.date < viewDate);
-  return h.length ? h[h.length-1] : null;
+// 비교용 지난 기록: 같은 머신 + 같은 단위(kg↔lb가 바뀌면 덤벨·다른 기구로 본다). 없으면 가장 최근 기록을 other로 돌려준다
+function lastBackoff(exId, unit){
+  const h = backoffHist(exId).filter(x=>x.date < viewDate && !x.carried);
+  for(let i=h.length-1;i>=0;i--){ if(!unit || (h[i].unit||'kg')===unit) return h[i]; }
+  // 이름이 다른(다른 머신) 같은 칸 기록
+  const log = loadStore(WK.log, {}); const keys = Object.keys(log).filter(d=>d<viewDate).sort();
+  for(let i=keys.length-1;i>=0;i--){ const e = (log[keys[i]].entries||[]).find(x=>x.exerciseId===exId && x.backoff && x.backoff.weight>0 && !x.carried);
+    if(e) return { date:keys[i], w:e.backoff.weight, r:e.backoff.reps, unit:e.unit||'kg', name:String(e.name||'').trim(), other:true }; }
+  for(let i=h.length-1;i>=0;i--) return Object.assign({}, h[i], { other:true });
+  return null;
 }
 function isStagnantEx(exId){
   const h = backoffHist(exId);
@@ -7716,7 +7739,7 @@ function quickRowHtml(exId, ex, unit, ent, sid, light){
   const tgDiff = tg && !(+tg.w===+prev.top.weight && +tg.r===+prev.top.reps);
   const ul = uLabel(unit);
   return `<div class="wk-quick">
-    <div class="q-last">지난번${(()=>{ const a = agoLabel(lastSetKey(exId)||viewDate); return a ? '('+a+')' : ''; })()} · ${bits.join(' · ')}${pu}${tg&&tg.setupDiff?' · 세팅 달랐음':''}${(()=>{ const r = lastRec(exId); return r && r.other && r.e.name ? ' · <b>다른 머신('+String(r.e.name).replace(/[<>"]/g,'')+')</b> 기록' : ''; })()}</div>
+    <div class="q-last">지난번${(()=>{ const a = agoLabel(lastSetKey(exId)||viewDate); return a ? '('+a+')' : ''; })()} · ${bits.join(' · ')}${pu}${tg&&tg.setupDiff?' · 세팅 달랐음':''}${(()=>{ const r = lastRec(exId); return r && r.diffUnit ? ' · <b>다른 기구('+(r.e.unit||'kg')+')</b> 기록' : r && r.other && r.e.name ? ' · <b>다른 머신('+String(r.e.name).replace(/[<>"]/g,'')+')</b> 기록' : ''; })()}</div>
     <div class="q-btns"><button type="button" class="q-same" onclick="sameAsLast('${sid}')">✓ 똑같이 했어요</button>${tgDiff ? `<button type="button" class="q-up" onclick="hitTarget('${sid}')">🎯 ${tg.w}${ul}×${tg.r} 성공<span>${tg.why}</span></button>` : ''}</div>
   </div>`;
 }
