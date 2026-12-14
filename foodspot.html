@@ -1215,7 +1215,7 @@ html.dark .lg-box{background:#1c1c1e;color:#f2f2f7;}
 html.dark .tip-box{background:#1c1c1e;color:#d1d1d6;}
 .wk-card h4 .unit-tog button{font-size:12px;padding:5px 10px;}
 .wk-card h4 .arr{width:30px;height:34px;font-size:16px;}
-.xh-row.dim{opacity:.5;} .xh-d small{display:block;font-size:10.5px;font-weight:600;color:#aeaeb2;margin-top:2px;}
+.xh-row.dim{opacity:.5;} .xh-stats b.sm{font-size:19px;} .xh-d small{display:block;font-size:10.5px;font-weight:600;color:#aeaeb2;margin-top:2px;}
 </style>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -1421,7 +1421,7 @@ html.dark .tip-box{background:#1c1c1e;color:#d1d1d6;}
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
-<li><b>종목 기록 화면</b> — 최고·최근·처음보다 숫자와 그래프는 가장 최근에 쓴 머신 기록끼리만 계산해요. 다른 머신 기록은 흐리게, 날짜 밑에 그날 몇 번째로 했는지도 보여 줘요</li>
+<li><b>종목 기록 화면</b> — 날짜마다 어떤 머신으로 했는지, 그날 몇 번째로 했는지 보여 줘요. 위 숫자와 그래프는 가장 최근에 쓴 머신 기록끼리만 계산하고, 레이즈 같은 종목은 무게×횟수로 보여 줘요. 일반 세트로 적은 숫자도 "지난번"에 그대로 나와요</li>
 <li><b>화면 다듬기</b> — 말투를 "~요"로 맞추고, 이모지 대신 선 아이콘으로 통일했어요. 음식 검색은 기본 음식을 먼저 보여 주고 비슷한 종류·제품은 "더 보기"로 접었어요. 추이 탭 부위 볼륨은 아직 안 한 부위를 "아직"으로, kg·lb와 ↑↓ 버튼은 조금 키웠어요</li>
 <li><b>종목 카드 더 간단하게</b> — 추정 1RM·피더·설명 줄을 빼고, 목표 횟수는 횟수 칸 안에 흐리게 보여 줘요. 횟수·RIR·쉬는 시간 설명은 "루틴 설정"의 "탑세트·백오프 하는 법"에 있어요. "지난번" 칸은 같은 머신으로 한 기록만 보여 줘요</li>
 <li><b>로그인 버튼</b> — 화면 오른쪽 위에 "로그인"을 넣었어요. 카카오톡·인스타 안에서 열었을 때는 구글 로그인이 막힌다는 안내도 같이 나와요</li>
@@ -7848,7 +7848,7 @@ function quickRowHtml(exId, ex, unit, ent, sid, light){
   const bits = [];
   if(!light && !ent.noTop && prev.top && prev.top.weight>0) bits.push(`탑 ${prev.top.weight}×${prev.top.reps||'?'}`);
   if(!ent.noBo && prev.backoff && prev.backoff.weight>0) bits.push(`백오프 ${prev.backoff.weight}×${prev.backoff.reps||'?'}`);
-  const ps = (prev.sets||[]).filter(x=>x&&x.weight>0); if(ps.length) bits.push(`세트 ${ps.length}개`);
+  const ps = (prev.sets||[]).filter(x=>x&&x.weight>0); if(ps.length) bits.push(ps.slice(0,4).map(x=>`${x.weight}×${x.reps||'?'}`).join(' · ')+(ps.length>4?` 외 ${ps.length-4}`:''));
   if(!bits.length) return '';
   const tg = (!light && !ent.noTop) ? topTarget(exId, ex, unit, ent) : null;
   const tgDiff = tg && !(+tg.w===+prev.top.weight && +tg.r===+prev.top.reps);
@@ -8351,17 +8351,29 @@ function openExHistory(exId){
     const best = same.reduce((a,r)=>r.v>a.v?r:a, same[0]);
     const first = same[0];
     const gain = same.length>=2 ? Math.round((last.v - first.v)*10)/10 : null;
+    const iso = typeof isIsolationEx==='function' && isIsolationEx(ex);
+    if(iso){   // 레이즈·컬처럼 무게가 잘 안 느는 종목: 1RM 대신 '가장 좋은 세트(무게×횟수)'로
+      const topSet = e => { let b=null; [e.noTop?null:e.top, e.noBo?null:e.backoff].concat(e.sets||[]).forEach(x=>{ if(x&&x.weight>0&&x.reps>0){ if(!b || x.weight>b.weight || (x.weight==b.weight && x.reps>b.reps)) b=x; } }); return b; };
+      const bs = same.map(r=>topSet(r.e)).filter(Boolean).reduce((a,x)=>(!a || x.weight>a.weight || (x.weight==a.weight && x.reps>a.reps)) ? x : a, null), ls = topSet(last.e), fs = first ? topSet(first.e) : null; const uu = uLabel(refU);
+      let ch = '–';
+      if(same.length>=2 && fs && ls){ if(+ls.weight===+fs.weight) ch = (ls.reps-fs.reps>=0?'+':'')+(ls.reps-fs.reps)+'회'; else ch = (ls.weight-fs.weight>0?'+':'')+Math.round((ls.weight-fs.weight)*10)/10+uu; }
+      h += `<div class="xh-stats"><div><b class="sm">${bs?bs.weight+uu+'×'+bs.reps:'–'}</b><span>최고 세트</span></div>
+      <div><b class="sm">${ls?ls.weight+uu+'×'+ls.reps:'–'}</b><span>최근</span></div>
+      <div><b class="sm ${ch.charAt(0)==='+'&&ch!=='+0회'?'up':ch.charAt(0)==='-'?'dn':''}">${ch}</b><span>처음보다</span></div></div>
+      <p class="rc-sub" style="margin-top:6px;">레이즈 같은 종목은 무게보다 <b>횟수</b>가 먼저 늘어요. 같은 무게로 횟수가 늘면 잘 가고 있는 거예요.</p>`;
+    } else
     h += `<div class="xh-stats"><div><b>${Math.round(best.v)}<small>kg</small></b><span>최고 추정 1RM</span></div>
       <div><b>${Math.round(last.v)}<small>kg</small></b><span>최근</span></div>
-      <div><b class="${gain>0?'up':gain<0?'dn':''}">${gain==null?'–':(gain>0?'+':'')+gain}<small>${gain==null?'':'kg'}</small></b><span>처음보다</span></div></div>
-      ${same.length>=2 ? '<div id="xhChart" class="xh-chart"></div>' : ''}`;
+      <div><b class="${gain>0?'up':gain<0?'dn':''}">${gain==null?'–':(gain>0?'+':'')+gain}<small>${gain==null?'':'kg'}</small></b><span>처음보다</span></div></div>`;
+    h += `${same.length>=2 ? '<div id="xhChart" class="xh-chart"></div>' : ''}`;
     h += `<div class="xh-list">${rows.slice().reverse().map(r=>{ const e = r.e, u = uLabel(e.unit||'kg');
-      const bits = []; if(!e.noTop && e.top && e.top.weight) bits.push(`탑 <b>${e.top.weight}${u}×${e.top.reps||'?'}</b>`); if(!e.noBo && e.backoff && e.backoff.weight) bits.push(`백오프 ${e.backoff.weight}×${e.backoff.reps||'?'}`); (e.sets||[]).forEach(s=>{ if(s&&s.weight) bits.push(`${s.weight}×${s.reps||'?'}`); });
+      const det = !!wkSettings().detail;
+      const bits = []; if(!e.noTop && e.top && e.top.weight) bits.push(det ? `탑 <b>${e.top.weight}${u}×${e.top.reps||'?'}</b>` : `<b>${e.top.weight}${u}×${e.top.reps||'?'}</b>`); if(!e.noBo && e.backoff && e.backoff.weight) bits.push(det ? `백오프 ${e.backoff.weight}×${e.backoff.reps||'?'}` : `${e.backoff.weight}×${e.backoff.reps||'?'}`); (e.sets||[]).forEach(s=>{ if(s&&s.weight) bits.push(`${s.weight}×${s.reps||'?'}`); });
       if(!(!e.noTop && e.top && e.top.weight) && bits.length) bits[0] = bits[0] + u;
       const sm = isSame(r);
       const idx = dayExIndex(log[r.d], exId);
       const ord = idx===0 ? '첫 종목' : idx>0 ? (idx+1)+'번째' : '';
-      const otherTxt = !sm ? (_nn(nmOf(e))===_nn(ref) ? `다른 기구(${e.unit||'kg'})` : `다른 머신: ${nmOf(e).replace(/[<>]/g,'')}`) : '';
+      const otherTxt = nmOf(e).replace(/[<>]/g,'') + (!sm && _nn(nmOf(e))===_nn(ref) ? ` · 다른 기구(${e.unit||'kg'})` : '');
       return `<div class="xh-row${r===best?' best':''}${sm?'':' dim'}"><div class="xh-d">${(+r.d.slice(5,7))}/${(+r.d.slice(8,10))}${ord?`<small>${ord}</small>`:''}</div><div class="xh-m">${bits.join(' · ')}${e.setupUsed?`<small>${String(e.setupUsed).replace(/[<>]/g,'')}</small>`:''}${otherTxt?`<small>${otherTxt}</small>`:''}</div><div class="xh-v">${Math.round(r.v)}${e.pr?'<i>PR</i>':''}</div></div>`; }).join('')}</div>`;
   }
   h += `<a class="xh-how" href="move.html?n=${encodeURIComponent(ex.name)}">이 머신 사용법 · 세팅 보기 ›</a>`;
