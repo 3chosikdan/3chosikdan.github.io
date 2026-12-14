@@ -1421,6 +1421,7 @@ html.dark .tip-box{background:#1c1c1e;color:#d1d1d6;}
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+<li><b>종목마다 맞춘 횟수</b> — 레이즈·카프처럼 작은 근육은 15~20회, 컬·익스텐션 같은 단일 관절은 12~15회, 프레스·로우 같은 복합은 6~9회(처음이면 8~12회)로 목표를 잡아요. 케이블 레이즈가 복합 종목처럼 계산되던 걸 고쳤어요. 헬스 경험을 "처음·1년 미만"으로 고르면 간단히, "1년 넘게"면 자세히로 시작해요</li>
 <li><b>종목 기록 화면</b> — 날짜마다 어떤 머신으로 했는지, 그날 몇 번째로 했는지 보여 줘요. 위 숫자와 그래프는 가장 최근에 쓴 머신 기록끼리만 계산하고, 레이즈 같은 종목은 무게×횟수로 보여 줘요. 일반 세트로 적은 숫자도 "지난번"에 그대로 나와요</li>
 <li><b>화면 다듬기</b> — 말투를 "~요"로 맞추고, 이모지 대신 선 아이콘으로 통일했어요. 음식 검색은 기본 음식을 먼저 보여 주고 비슷한 종류·제품은 "더 보기"로 접었어요. 추이 탭 부위 볼륨은 아직 안 한 부위를 "아직"으로, kg·lb와 ↑↓ 버튼은 조금 키웠어요</li>
 <li><b>종목 카드 더 간단하게</b> — 추정 1RM·피더·설명 줄을 빼고, 목표 횟수는 횟수 칸 안에 흐리게 보여 줘요. 횟수·RIR·쉬는 시간 설명은 "루틴 설정"의 "탑세트·백오프 하는 법"에 있어요. "지난번" 칸은 같은 머신으로 한 기록만 보여 줘요</li>
@@ -6545,6 +6546,7 @@ function openWhy(){
   if(box) box.innerHTML = `
     <div class="g-sec"><div class="g-title">적는 것 / 안 적는 것</div>
     <div class="g-body">워밍업(8~12회)과 피더(본세트 75~80%로 3~4회)는 관절·궤적 확인이에요. 피로 내면 탑세트가 죽어요. <b>적지 마세요.</b> 적는 것은 탑세트와 백오프뿐이에요.</div></div>
+    <div class="g-sec"><div class="g-title">횟수는 최소선이에요</div><div class="g-body">앱이 보여 주는 횟수·무게는 연구로 정한 <b>출발점</b>이에요. 오늘 몸이 좋아서 더 되면 더 하세요. 적은 그대로 다음 목표에 반영돼요. 다만 자세가 무너지는 반복은 세지 않아요.</div></div>
     <div class="g-sec"><div class="g-title">1 · 가벼운 웜업</div>
     <div class="g-body">가벼운 무게 8~12회. 관절 예열, 궤적 체크.</div></div>
     <div class="g-sec"><div class="g-title">2 · 피더 세트</div>
@@ -7218,6 +7220,7 @@ function dayExIndex(day, exId){
 function isBeginnerLv(){ try{ return !!(S.fit && S.fit.lv==='new'); }catch(_){ return false; } }
 function repRange(ex){
   const iso = isIsolationEx(ex);
+  if(iso && isSmallEx(ex)) return { lo:15, hi:20 };   // 측면·후면 어깨·종아리·복부: 가벼운 무게·높은 횟수로도 실패 근처면 근비대 비슷 (Schoenfeld 2017)
   if(iso) return { lo:12, hi:15 };
   return isBeginnerLv() ? { lo:8, hi:12 } : { lo:6, hi:9 };
 }
@@ -7410,9 +7413,16 @@ function pickExSug(i){
   if(ty) ty.value = o.m[2];
   document.getElementById('exSug').innerHTML = '';
 }
+const ISO_NAME = /레이즈|컬|익스텐션|플라이|킥백|푸시다운|푸쉬다운|크런치|어브덕션|어덕션|펙덱|슈러그|풀오버|페이스\s?풀|버터플라이|트라이셉/;
+const SMALL_NAME = /레터럴|사이드\s?레이즈|리어|페이스\s?풀|카프|크런치|어브덕션|어덕션|손목/;
 function isIsolationEx(ex){
-  return !!(ex && String(ex.type||'').indexOf('isolation')>=0);
+  if(!ex) return false;
+  const t = String(ex.type||''), n = String(ex.name||'');
+  if(t.indexOf('isolation')>=0) return true;
+  if(t.indexOf('compound')>=0) return false;
+  return ISO_NAME.test(n) && !/프레스|로우|풀다운|스쿼트|런지|데드/.test(n);   // 케이블·직접 만든 종목은 이름으로
 }
+function isSmallEx(ex){ return isIsolationEx(ex) && SMALL_NAME.test(String(ex&&ex.name||'')); }
 function condMismatch(a, b){
   if(!a || !b) return '';
   if(a.name && b.name && a.name!==b.name) return '종목이 달라 무게는 비교하지 않아요.';
@@ -7728,7 +7738,7 @@ function renderWork(){
     const li = ids.map(id=>{ const e=exercises.find(x=>x.id===id); if(!e) return ''; const t=(typeof exTagLabel==='function')?exTagLabel(e):''; return `<li>${t?`<span class="wk-tag">${t}</span> `:''}${String(e.name).replace(/[<>]/g,'')}</li>`; }).join('');
     const bookish = S.bookCard===1;
     box.innerHTML = `<div class="wk-go"><div class="wk-go-h"><b>오늘 운동</b><span>${bookish?'책 1단계 · ':''}1일차</span></div>
-      <div class="wk-go-card"><b>${String(rou.name).replace(/[<>]/g,'')}</b><ul>${li}</ul><p>${bookish?'종목마다 2세트 · 10~12번 · 내릴 때 3초':'위에서부터 차례로 해요'}<br>종목마다 <b>사용법</b>을 누르면 자세와 흔한 실수가 나와요</p></div>
+      <div class="wk-go-card"><b>${String(rou.name).replace(/[<>]/g,'')}</b><ul>${li}</ul><p>${bookish?'종목마다 2세트 · 10~12번 · 내릴 때 3초':'위에서부터 차례로 해요'}<br>종목마다 <b>사용법</b>을 누르면 자세와 흔한 실수가 나와요<br><b>규칙 하나:</b> 목표 횟수를 두 세트 다 채우면 다음엔 한 칸 올려요. 더 되면 더 해도 돼요</p></div>
       <button type="button" class="wk-go-btn" onclick="S.wkGo=1;S.bookCard=0;save();statHit('v.app_wk_go');renderWork();">오늘 운동 시작</button>
       <button type="button" class="wk-go-alt" onclick="S.wkGo=1;S.bookCard=0;save();renderWork();setTimeout(()=>{ const r=document.querySelector('#workPanel select, .rou-sel'); if(r) r.focus(); },50);">다른 루틴 고르기</button></div>`;
     return;
@@ -7843,11 +7853,12 @@ function entDone(e){ return !!e && !e.carried && ((e.top&&e.top.weight>0)||(e.ba
 function quickRowHtml(exId, ex, unit, ent, sid, light){
   if(entDone(ent)) return '';
   const _r = lastRec(exId); const prev = (_r && !_r.other) ? _r.e : null;
-  if(!prev){ const R = repRange(ex); return `<div class="wk-first">${_r?'이 머신은 처음 · ':'처음 하는 종목 · '} · <b>${R.hi}번을 여유 있게</b> 할 수 있는 무게로 시작하세요. 다음부터 무게를 계산해 드려요.</div>`; }
+  if(!prev){ const R = repRange(ex); return `<div class="wk-first">${_r?'이 머신은 처음 · ':'처음 하는 종목 · '}${wkSettings().detail ? `<b>${R.hi}번을 여유 있게</b> 할 수 있는 무게로 시작하세요. 다음부터 무게를 계산해 드려요.` : `가장 가벼운 무게로 ${R.hi}번 해 보고, 쉬우면 한 칸씩 올려요. <b>${R.hi}번 하고도 2~3번 더 할 수 있겠다</b> 싶은 무게를 적으면 다음부터 알려 드려요.`}</div>`; }
   const pu = uLabel(exUnitOf(ex, prev));
   const bits = [];
-  if(!light && !ent.noTop && prev.top && prev.top.weight>0) bits.push(`탑 ${prev.top.weight}×${prev.top.reps||'?'}`);
-  if(!ent.noBo && prev.backoff && prev.backoff.weight>0) bits.push(`백오프 ${prev.backoff.weight}×${prev.backoff.reps||'?'}`);
+  const _det = !!wkSettings().detail;
+  if(!light && !ent.noTop && prev.top && prev.top.weight>0) bits.push(`${_det?'탑':'1세트'} ${prev.top.weight}×${prev.top.reps||'?'}`);
+  if(!ent.noBo && prev.backoff && prev.backoff.weight>0) bits.push(`${_det?'백오프':'2세트'} ${prev.backoff.weight}×${prev.backoff.reps||'?'}`);
   const ps = (prev.sets||[]).filter(x=>x&&x.weight>0); if(ps.length) bits.push(ps.slice(0,4).map(x=>`${x.weight}×${x.reps||'?'}`).join(' · ')+(ps.length>4?` 외 ${ps.length-4}`:''));
   if(!bits.length) return '';
   const tg = (!light && !ent.noTop) ? topTarget(exId, ex, unit, ent) : null;
@@ -7855,8 +7866,15 @@ function quickRowHtml(exId, ex, unit, ent, sid, light){
   const ul = uLabel(unit);
   return `<div class="wk-quick">
     <div class="q-last">지난번${(()=>{ const a = agoLabel(lastSetKey(exId)||viewDate); return a ? '('+a+')' : ''; })()} · ${bits.join(' · ')}${pu}${tg&&tg.setupDiff?' · 세팅 달랐음':''}</div>
-    <div class="q-btns"><button type="button" class="q-same" onclick="sameAsLast('${sid}')">✓ 똑같이 했어요</button>${tgDiff ? `<button type="button" class="q-up" onclick="hitTarget('${sid}')">${ico('target',14)} ${tg.w}${ul}×${tg.r} 성공<span>${tg.why}</span></button>` : ''}</div>
+    <div class="q-btns"><button type="button" class="q-same" onclick="sameAsLast('${sid}')">✓ 똑같이 했어요</button>${tgDiff ? `<button type="button" class="q-up" onclick="hitTarget('${sid}')">${ico('target',14)} ${tg.w}${ul}×${tg.r} ${wkSettings().detail?'성공':'했어요'}<span>${wkSettings().detail?tg.why:easyWhy(tg)}</span></button>` : ''}</div>
   </div>`;
+}
+function easyWhy(t){ // 간단히 모드: 초보자 말로 — 목표 횟수를 두 세트 다 채우면 한 칸 올리기
+  const w = String(t.why||'');
+  if(t.up && /채움/.test(w)) return '지난번 다 채웠어요 → 한 칸 올렸어요';
+  if(/1회 더/.test(w)) return '지난번보다 1번 더 · 더 되면 더 해도 돼요';
+  if(/회부터/.test(w)) return w.replace('같은 무게로','같은 무게로');
+  return w;
 }
 function sameAsLast(exId){
   const { day, e } = ensureEnt(exId);
@@ -7885,7 +7903,8 @@ function hitTarget(exId){
   setTimeout(()=>prCheck(exId), 600); restQueue(exId); hap(10);
 }
 function toggleRestOff(){ const s = wkSettings(); s.restOff = !s.restOff; saveStore(WK.settings, s); if(s.restOff) restStop(); renderWork(); toast(s.restOff ? '휴식 타이머를 껐어요' : '횟수를 적으면 휴식 타이머가 자동으로 시작돼요'); }
-function setWkDetail(on){ const s = wkSettings(); s.detail = !!on; saveStore(WK.settings, s); renderWork(); }
+function setWkDetail(on){ const s = wkSettings(); s.detail = !!on; s.detailSet = 1; saveStore(WK.settings, s); renderWork(); }
+function autoWkDetail(lv){ try{ const s = wkSettings(); if(s.detailSet) return; s.detail = (lv==='y3' || lv==='adv'); saveStore(WK.settings, s); }catch(_){} }   // v179 1~3년·3년+ → 자세히, 처음·1년 미만 → 간단히
 function exTagLabel(ex){ // 운동 카드 위 부위 표시 — 쉬운 말로
   const E = { glutes:'엉덩이', glutemed:'엉덩이 옆', hams:'허벅지 뒤', quads:'허벅지 앞', adductors:'허벅지 안쪽', calves:'종아리', chest:'가슴', lats:'등', uppertrap:'등 위쪽', erector:'허리', frontdelt:'어깨 앞', sidedelt:'어깨 옆', reardelt:'어깨 뒤', biceps:'팔 앞', triceps:'팔 뒤', forearm:'팔뚝', abs:'복부', obliques:'옆구리' };
   const G = { '둔근':'엉덩이', '햄스트링':'허벅지 뒤', '대퇴사두':'허벅지 앞', '내전':'허벅지 안쪽', '내전근':'허벅지 안쪽', '종아리':'종아리', '가슴':'가슴', '등':'등', '어깨':'어깨', '이두':'팔 앞', '삼두':'팔 뒤', '복부':'복부' };
@@ -9583,7 +9602,7 @@ function renderFit(){
   } else h += `<div class="fit-note" style="margin-top:14px;">위 세 가지를 고르면 루틴을 하나 추천해 드려요.</div>`;
   w.innerHTML = h + `</div>`;
 }
-function fitSave(){ const a = window._fit||{}; if(a.sex){ S.sex = a.sex; if(S.profile && S.profile.sex!==a.sex) S.profile.sex = a.sex; } S.fit = { lv:a.lv, days:a.days, cond:a.cond }; save(); }
+function fitSave(){ const a = window._fit||{}; if(a.sex){ S.sex = a.sex; if(S.profile && S.profile.sex!==a.sex) S.profile.sex = a.sex; } S.fit = { lv:a.lv, days:a.days, cond:a.cond }; save(); autoWkDetail(a.lv); }
 function fitApply(pid){
   const fresh = !loadStore(WK.rou, []).length;
   fitSave(); S.startHide = true; if(fresh) S.bookCard = 2; save(); closeFit(); statHit('v.app_fit_'+pid);
@@ -9751,7 +9770,7 @@ function onbApply(){
   else if(P.wt) S.bodyW = P.wt;
   S.protOnly = P.protOnly; S.protPer = (P.bf && P.hasBody) ? 0 : P.protPer;
   S.onb = { goals:P.G, nick:a.nick||'', job:a.job, eat:a.eat, sleep:a.sleep, place:a.place, bf:P.bf||0, at:todayKey(), card:onbCardData() };
-  S.fit = { lv:a.lv, days:a.days, cond: a.place==='home'?'home':'' };
+  S.fit = { lv:a.lv, days:a.days, cond: a.place==='home'?'home':'' }; autoWkDetail(a.lv);
   S.onbDone = 'done'; S.startHide = true; save();
   statHit('v.app_onb_done'); P.G.forEach(g=>statHit('v.app_onb_goal_'+g));
   closeOnb();
