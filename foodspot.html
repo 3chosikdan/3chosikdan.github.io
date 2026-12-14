@@ -1402,6 +1402,7 @@ document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="view
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+<li><b>루틴이 같이 자라요</b> — 입문 루틴으로 시작해도 정해진 기간(입문 4주 등)·출석·무게 오른 종목이 다 차면 다음 루틴을 제안해요(예: 머신 입문 → 무분할 주 3회 → 상하체). 바꿀지는 직접 고르고, 같은 종목 기록은 그대로 이어져요</li>
 <li><b>음식 값 추가 검증</b> — 제육볶음·만두·깐풍기·팔보채·진미채·콩자반·마파두부덮밥은 식당 1인분(외식 영양성분 자료집) 값으로, 소불고기는 볶은 소불고기 200g 340kcal로 고쳤어요. 맘스터치 치킨·사이드·음료, 컴포즈 티·에이드·디저트 등 168개를 공식 영양정보로 새로 넣었어요</li>
 <li><b>투썸·컴포즈 커피 용량</b> — 투썸플레이스·컴포즈커피 커피·라떼 77개의 1잔 용량을 실제 컵 크기(R 355·L 473·Max 591ml 등)로 고치고, "아메리키토·에소프레소" 오타를 고쳐 검색되게 했어요</li>
 <li><b>지난 기록은 같은 기구끼리</b> — 지난주 덤벨, 이번주 머신처럼 기구가 바뀌면 지난 세션 비교·다음 목표·"똑같이 했어요"가 같은 머신으로 했던 날(몇 주 전이라도) 기록으로 이어져요. kg↔lb가 바뀐 기록은 다른 기구로 봐요</li>
@@ -6644,6 +6645,7 @@ function applyPreset(pid){
   });
   if(!added){
     const s = wkSettings();
+    if(s.program!==pid){ s.programStarts = s.programStarts||{}; if(!s.programStarts[pid]) s.programStarts[pid] = todayKey(); }
     s.program = pid;
     saveStore(WK.settings, s);
     toast('이 분할만 보여 줍니다');
@@ -6653,6 +6655,7 @@ function applyPreset(pid){
   saveStore(WK.ex, exercises);
   saveStore(WK.rou, sortRoutines(routines));
   const s = wkSettings();
+  if(s.program!==pid){ s.programStarts = s.programStarts||{}; if(!s.programStarts[pid]) s.programStarts[pid] = todayKey(); }
   s.program = pid;
   if(p.backoffPct) s.backoffPct = p.backoffPct;
   saveStore(WK.settings, s);
@@ -6731,6 +6734,7 @@ function activeProgramId(routines, day){
 function setProgram(pid){
   const p = WK_PRESETS.find(x=>x.id===pid); if(!p) return;
   const s = wkSettings();
+  if(s.program!==pid){ s.programStarts = s.programStarts||{}; if(!s.programStarts[pid]) s.programStarts[pid] = todayKey(); }
   s.program = pid;
   if(p.backoffPct) s.backoffPct = p.backoffPct;
   saveStore(WK.settings, s);
@@ -7584,6 +7588,87 @@ function effectiveRir(ex){
   if(dl) return 4;
   return ex.defaultRir != null ? ex.defaultRir : defaultRir(ex.type);
 }
+
+/* v173 루틴이 몸에 맞춰 바뀌기: 기간 + 출석 + 무게 성장이 다 차면 다음 루틴을 제안 (자동으로 바꾸지 않음) */
+const NEXT_PROG = {   // 지금 루틴 → [주 2회, 3회, 4회, 5회+]일 때 다음 루틴 (null = 여기서 유지)
+  machine_start:['busy2','full_3','upper_lower','upper_lower'],
+  f_busy2:[null,'f_glute3','f_glute3','f_glute3'],
+  f_glute3:[null,null,'f_ul4','f_ul4'],
+  f_ul4:[null,null,'f_hourglass','f_hourglass'],
+  full_3:[null,'ulf3','upper_lower','upper_lower'],
+  office3:[null,'ulf3','upper_lower','upper_lower'],
+  home_db3:[null,'full_3','full_3','full_3'],
+  ulf3:[null,'ppl','upper_lower','ppl'],
+  split3:[null,'ppl','upper_lower','ppl'],
+  busy2:[null,'full_3','upper_lower','upper_lower'],
+  upper_lower:[null,null,'phul','ppl']
+};
+const NEXT_WEEKS = { '입문':4, '초·중급':8, '중급':10 };
+function userDays(p){ const d = +(S.fit&&S.fit.days) || parseInt(p&&p.days) || 3; return Math.max(2, Math.min(5, d)); }
+function nextProgOf(pid){
+  const p = WK_PRESETS.find(x=>x.id===pid); const row = NEXT_PROG[pid]; if(!p || !row) return null;
+  const d = userDays(p); const nid = row[d-2]; if(!nid || nid===pid) return null;
+  return WK_PRESETS.find(x=>x.id===nid) || null;
+}
+function progStartDate(pid){
+  const s = wkSettings(); const st = (s.programStarts||{})[pid]; if(st) return st;
+  const p = WK_PRESETS.find(x=>x.id===pid); if(!p) return null;
+  const names = new Set(p.routines.map(r=>normRouName(r.name)));
+  const ids = new Set(loadStore(WK.rou, []).filter(r=>names.has(normRouName(r.name))).map(r=>r.id));
+  const log = loadStore(WK.log, {});
+  return Object.keys(log).sort().find(d=>ids.has(log[d].routineId) && (log[d].entries||[]).some(entDone)) || null;
+}
+function progStats(pid){
+  const p = WK_PRESETS.find(x=>x.id===pid); const start = progStartDate(pid); if(!p || !start) return null;
+  const log = loadStore(WK.log, {}); const exs = loadStore(WK.ex, []);
+  const want = new Set(); p.routines.forEach(r=>(r.items||[]).forEach(it=>want.add(_mnn(it[0]))));
+  const rouNames = new Set(p.routines.map(r=>normRouName(r.name)));
+  const rouIds = new Set(loadStore(WK.rou, []).filter(r=>rouNames.has(normRouName(r.name))).map(r=>r.id));
+  let sessions = 0; const hist = {};
+  Object.keys(log).sort().forEach(d=>{
+    if(d < start || d > todayKey()) return;
+    const day = log[d]; const es = (day.entries||[]).filter(entDone); if(!es.length) return;
+    if(rouIds.has(day.routineId)) sessions++;
+    es.forEach(e=>{
+      const nm = _mnn(e.name || ((exs.find(x=>x.id===e.exerciseId)||{}).name)); if(!want.has(nm) || !(e.top&&e.top.weight>0)) return;
+      (hist[nm] = hist[nm] || []).push({ w:toKg(e.top.weight, e.unit||'kg'), r:+e.top.reps||0 });
+    });
+  });
+  let tracked = 0, grew = 0;
+  Object.values(hist).forEach(h=>{ if(h.length<2) return; tracked++;
+    const a = h[0], b = h[h.length-1];
+    if(b.w > a.w + 0.01 || (Math.abs(b.w-a.w)<0.01 && b.r >= a.r+2)) grew++; });
+  const weeks = Math.floor((new Date(todayKey()+'T12:00:00') - new Date(start+'T12:00:00')) / (7*864e5));
+  const needW = NEXT_WEEKS[p.level] || 8; const d = userDays(p);
+  const needS = Math.max(6, Math.round(needW * Math.min(d, parseInt(p.days)||d) * 0.6));
+  const needG = Math.max(2, Math.ceil(tracked/2));
+  return { start, weeks, sessions, tracked, grew, needW, needS, needG,
+    ready: weeks>=needW && sessions>=needS && tracked>=3 && grew>=needG };
+}
+function nextProgHtml(){
+  try{
+    const s = wkSettings(); const pid = s.program; const nx = pid && nextProgOf(pid); if(!nx) return '';
+    const st = progStats(pid); if(!st || st.sessions < 2) return '';
+    const skip = s.nextSkip; if(skip && skip.pid===pid && skip.until > todayKey()) return '';
+    const cur = WK_PRESETS.find(x=>x.id===pid);
+    if(!st.ready) return '';
+    return `<div class="wk-banner wk-next"><b>${cur?cur.name:'지금 루틴'}에 몸이 적응했어요</b>
+      <div style="margin-top:4px;">${st.weeks}주 동안 ${st.sessions}번 운동했고, 종목 ${st.tracked}개 중 ${st.grew}개가 무게(또는 횟수)가 올랐어요. 같은 자극으로는 성장이 느려지기 시작할 때라 다음 루틴으로 넘어가길 권해요.</div>
+      <div style="margin-top:8px;"><b>${nx.name}</b> · 주 ${nx.days}회<br><span style="color:#6b7280;">${nx.blurb}</span></div>
+      <div style="margin-top:6px;font-size:12.5px;color:#6b7280;">같은 이름 종목은 지금까지 기록·무게가 그대로 이어져요.</div>
+      <div class="frow" style="margin-top:10px;margin-bottom:0;">
+        <button type="button" class="mini-btn" onclick="goNextProg('${nx.id}')">이 루틴으로 넘어가기</button>
+        <button type="button" class="mini-btn" style="background:#f2f2f7;color:#111;" onclick="skipNextProg()">4주 더 하기</button>
+      </div></div>`;
+  }catch(_){ return ''; }
+}
+function goNextProg(nid){
+  const s = wkSettings(); const from = s.program;
+  s.programStarts = s.programStarts || {}; s.programStarts[nid] = todayKey(); delete s.nextSkip; saveStore(WK.settings, s);
+  statHit('v.app_next_prog_'+from+'_'+nid); chooseProgram(nid);
+}
+function skipNextProg(){ const s = wkSettings(); const d = new Date(todayKey()+'T12:00:00'); d.setDate(d.getDate()+28);
+  s.nextSkip = { pid:s.program, until:d.toISOString().slice(0,10) }; saveStore(WK.settings, s); statHit('v.app_next_prog_skip'); toast('4주 뒤에 다시 알려 드릴게요'); renderWork(); }
 function renderWork(){
   const box = document.getElementById('workPanel');
   if(!box || homeMode!=='lift') return;
@@ -7643,6 +7728,7 @@ function renderWork(){
         <button type="button" class="mini-btn" style="background:#f2f2f7;color:#111;" onclick="this.closest('.wk-banner').remove()">나중에</button>
       </div></div>`;
   }
+  if(!dl && stagnant.length<2 && viewDate===todayKey()) html += nextProgHtml();
   const pct = backoffPct();
   const wd = new Date(viewDate+'T12:00:00').getDay();
   const pinned = (wkSettings().weekPlan||{})[String(wd)]===day.routineId;
