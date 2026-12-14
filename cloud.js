@@ -311,15 +311,16 @@ async function afterLogin(user, fresh){
   catch(e){ console.warn('[3cho cloud] pull', e); setBadge('err'); if(fresh) say('서버 연결이 안 됩니다. 잠시 뒤 다시 열어주세요'); return; }
   ready = true;
   await push();
-  if(fresh) say(n ? '구글 계정의 기록을 불러왔습니다' : '이제 기록이 구글 계정에 저장됩니다');
+  if(fresh) say(n ? '계정에 있던 기록을 불러왔어요' : '이제 기록이 계정에 저장돼요');
   if(n){ safeReload(fresh ? 700 : 0); }
 }
 
-async function cloudLogin(){
+async function cloudLogin(kind){
   let f;
   try{ f = await loadFb(); }catch(e){ say('로그인 모듈을 못 불러왔습니다. 인터넷을 확인해주세요'); return; }
-  const p = new f.authM.GoogleAuthProvider();
-  p.setCustomParameters({ prompt:'select_account' });
+  let p;
+  if(kind==='kakao'){ p = new f.authM.OAuthProvider('oidc.kakao'); p.addScope('openid'); }   // Firebase Identity Platform의 OIDC 공급자(카카오)
+  else { p = new f.authM.GoogleAuthProvider(); p.setCustomParameters({ prompt:'select_account' }); }
   try{
     const r = await f.authM.signInWithPopup(f.auth, p);
     await afterLogin(r.user, true);
@@ -366,6 +367,7 @@ function renderCloud(){
   const b = document.getElementById('cloudBtn');
   if(b){
     b.textContent = on ? (badge==='err' ? '⚠︎ 저장' : '☁︎') : '로그인';
+    b.classList.toggle('hide', on && badge!=='err');
     b.setAttribute('aria-label', on ? '구글 계정 저장 상태' : '구글 로그인');
   }
   const box = document.getElementById('cloudBox');
