@@ -8365,7 +8365,8 @@ function openExHistory(exId){
     h += `<div class="xh-stats"><div><b>${Math.round(best.v)}<small>kg</small></b><span>최고 추정 1RM</span></div>
       <div><b>${Math.round(last.v)}<small>kg</small></b><span>최근</span></div>
       <div><b class="${gain>0?'up':gain<0?'dn':''}">${gain==null?'–':(gain>0?'+':'')+gain}<small>${gain==null?'':'kg'}</small></b><span>처음보다</span></div></div>`;
-    h += `${same.length>=2 ? '<div id="xhChart" class="xh-chart"></div>' : ''}`;
+    if(iso) window._xhSame = [];   // 레이즈류는 1RM 그래프가 의미가 적어 숫자·목록만
+    h += `${(!iso && same.length>=2) ? '<div id="xhChart" class="xh-chart"></div>' : ''}`;
     h += `<div class="xh-list">${rows.slice().reverse().map(r=>{ const e = r.e, u = uLabel(e.unit||'kg');
       const det = !!wkSettings().detail;
       const bits = []; if(!e.noTop && e.top && e.top.weight) bits.push(det ? `탑 <b>${e.top.weight}${u}×${e.top.reps||'?'}</b>` : `<b>${e.top.weight}${u}×${e.top.reps||'?'}</b>`); if(!e.noBo && e.backoff && e.backoff.weight) bits.push(det ? `백오프 ${e.backoff.weight}×${e.backoff.reps||'?'}` : `${e.backoff.weight}×${e.backoff.reps||'?'}`); (e.sets||[]).forEach(s=>{ if(s&&s.weight) bits.push(`${s.weight}×${s.reps||'?'}`); });
