@@ -366,7 +366,7 @@ function renderCloud(){
   const email = lsGet(K_EMAIL)||'';
   const b = document.getElementById('cloudBtn');
   if(b){
-    b.textContent = on ? (badge==='err' ? '⚠︎ 저장' : '☁︎') : '로그인';
+    b.innerHTML = on ? (badge==='err' ? '⚠︎ 저장' : '☁︎') : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>로그인';
     b.classList.toggle('hide', on && badge!=='err');
     b.setAttribute('aria-label', on ? '구글 계정 저장 상태' : '구글 로그인');
   }

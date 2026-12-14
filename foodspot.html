@@ -1200,9 +1200,9 @@ document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="view
   html.dark .search-cam { background:#2c2c2e; color:#f2f2f7; }
 .site-foot{display:none;} #viewMore .site-foot{display:block;}
 .wk-set > summary{font-weight:700;}
-.hdr-login{border:none;background:#f2f2f7;color:#111;font-size:13px;font-weight:700;border-radius:100px;padding:7px 13px;cursor:pointer;white-space:nowrap;}
+.hdr-login{display:inline-flex;align-items:center;gap:5px;border:1px solid #d1d1d6;background:#fff;color:#111;font-size:13px;font-weight:700;border-radius:100px;padding:6px 12px;cursor:pointer;white-space:nowrap;}
 .hdr-login.hide{display:none;}
-html.dark .hdr-login{background:#2c2c2e;color:#f2f2f7;}
+html.dark .hdr-login{background:#1c1c1e;border-color:#3a3a3c;color:#f2f2f7;}
 .lg-wrap{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;display:flex;align-items:flex-end;justify-content:center;}
 .lg-box{background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:24px 22px 30px;}
 html.dark .lg-box{background:#1c1c1e;color:#f2f2f7;}
@@ -1230,7 +1230,7 @@ html.dark .lg-box{background:#1c1c1e;color:#f2f2f7;}
   </div>
   <div style="display:flex; align-items:center; gap:8px;">
     <span class="streak" id="streak"></span>
-    <button type="button" class="hdr-login" id="cloudBtn" onclick="openLogin()">로그인</button>
+    <button type="button" class="hdr-login" id="cloudBtn" onclick="openLogin()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>로그인</button>
   </div>
 </header>
 
