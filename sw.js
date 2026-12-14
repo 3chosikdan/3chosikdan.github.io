@@ -1,5 +1,5 @@
 // 3초식단 Service Worker — 오프라인 + 데이터 보존(iOS 설치 PWA)
-const CACHE = 'sikdan-v176';
+const CACHE = 'sikdan-v177';
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -24,17 +24,17 @@ self.addEventListener('fetch', e => {
   // 다른 도메인(구글 로그인·Firestore·통계)은 건드리지 않는다 — 스트리밍 응답을 캐시하면 동기화가 깨짐
   if (new URL(e.request.url).origin !== self.location.origin) return;
 
-  // 음식 DB(2.5MB)는 캐시 우선 — 앱 열 때마다 다시 받지 않게.
-  // 백그라운드로만 갱신해서 다음 실행에 반영한다.
+  // 음식 DB(2.5MB, 전송 0.6MB)는 캐시 우선 — 앱 열 때마다 다시 받지 않게.
   if (e.request.url.indexOf('fooddb.js') >= 0) {
     e.respondWith(
       caches.match(e.request, { ignoreSearch: true }).then(hit => {
-        const net = fetch(e.request).then(res => {
+        // 캐시에 있으면 그대로 쓴다(다시 받지 않음 · 데이터 절약). 음식 DB가 바뀌면 버전(CACHE)이 올라가 새로 받는다.
+        if (hit) return hit;
+        return fetch(e.request).then(res => {
           const clone = res.clone();
           caches.open(CACHE).then(c => c.put(e.request, clone));
           return res;
-        }).catch(() => hit);
-        return hit || net;
+        });
       })
     );
     return;
