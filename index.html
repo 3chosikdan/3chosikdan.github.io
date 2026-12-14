@@ -1386,13 +1386,13 @@ html.dark .lg-box{background:#1c1c1e;color:#f2f2f7;}
 
     <div class="maker">
       <div class="maker-top">
-        <div class="maker-av" aria-hidden="true">승혁</div>
+        <div class="maker-av" aria-hidden="true">3초</div>
         <div>
-          <div class="maker-name">만든 사람 · 운동번역가</div>
-          <div class="maker-sub">혼자 만들고, 혼자 고칩니다</div>
+          <div class="maker-name">헬스장에서 쓰면서 만드는 앱</div>
+          <div class="maker-sub">실제 기록으로 계속 다듬어요</div>
         </div>
       </div>
-      <p class="maker-msg">헬스장에서 일하면서 3초식단을 혼자 만들고 있어요. 저도 이 앱으로 운동을 기록합니다. 보내주시는 의견은 제가 직접 읽고 직접 고칩니다.</p>
+      <p class="maker-msg">헬스장 회원들이 매일 쓰면서 남긴 기록과 의견으로 계속 고쳐 나가고 있어요. 꾸준히 적은 회원들은 무게가 오르고 몸이 바뀌는 게 기록에 그대로 보여요.</p>
 
       <div class="maker-h">믿고 써도 되는 이유</div>
       <ul class="maker-pts">
@@ -1416,6 +1416,7 @@ html.dark .lg-box{background:#1c1c1e;color:#f2f2f7;}
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+<li><b>종목 카드 더 간단하게</b> — 추정 1RM·피더·설명 줄을 빼고, 목표 횟수는 횟수 칸 안에 흐리게 보여 줘요. 횟수·RIR·쉬는 시간 설명은 "루틴 설정"의 "탑세트·백오프 하는 법"에 있어요. "지난번" 칸은 같은 머신으로 한 기록만 보여 줘요</li>
 <li><b>로그인 버튼</b> — 화면 오른쪽 위에 "로그인"을 넣었어요. 카카오톡·인스타 안에서 열었을 때는 구글 로그인이 막힌다는 안내도 같이 나와요</li>
 <li><b>운동·식단 화면 정리</b> — 종목 카드의 겹치는 줄과 설명 문구를 줄이고, 루틴 버튼·링크는 "루틴 설정" 하나로 묶었어요. 사이트 안내 링크와 자주 묻는 질문은 더보기 아래로 옮겼어요</li>
 <li><b>루틴이 같이 자라요</b> — 입문 루틴으로 시작해도 정해진 기간(입문 4주 등)·출석·무게 오른 종목이 다 차면 다음 루틴을 제안해요(예: 머신 입문 → 무분할 주 3회 → 상하체). 바꿀지는 직접 고르고, 같은 종목 기록은 그대로 이어져요</li>
@@ -5002,28 +5003,22 @@ function bodySciHtml(){
     const diff = T.formula ? T.tdee - T.formula : null;
     const lo = T.tdee - T.err, hi = T.tdee + T.err, a = T.tdee - T.err*2.2, z = T.tdee + T.err*2.2;
     const pos = v=>Math.max(0, Math.min(100, (v-a)/(z-a)*100));
-    h += `<div class="chart-card tdee-card"><h4>내 몸의 실제 유지칼로리 ${tagE()} ${evi('hall2011')}</h4>
+    h += `<div class="chart-card tdee-card"><h4>내 몸의 실제 유지칼로리</h4>
       <div class="td-big">${T.tdee.toLocaleString()}<small>kcal</small><em>± ${T.err}</em></div>
       <div class="td-range"><i class="td-ci" style="left:${pos(lo)}%;right:${100-pos(hi)}%"></i><i class="td-pt" style="left:${pos(T.tdee)}%"></i>${T.formula?`<i class="td-f" style="left:${pos(T.formula)}%" title="공식"></i>`:''}</div>
-      <div class="td-row">${T.formula?`공식 계산 ${T.formula.toLocaleString()} ${evi('mifflin1990')} → 내 몸은 <b>${diff>0?'+':''}${diff.toLocaleString()}</b>`:'목표 설정에서 키·나이를 넣으면 공식값과 비교해요'}</div>
+      <div class="td-row">${T.formula?`공식 계산 ${T.formula.toLocaleString()} → 내 몸은 <b>${diff>0?'+':''}${diff.toLocaleString()}</b>`:'목표 설정에서 키·나이를 넣으면 공식값과 비교해요'}</div>
       <div class="td-row">지난 4주 평균 섭취 <b>${T.avg.toLocaleString()}</b> · 체중 <b>${T.slopeWeek>0?'+':''}${T.slopeWeek}kg/주</b></div>
       <div class="td-q">식단 ${T.nDays}일 · 체중 ${T.nW}회 · 신뢰도 <b>${T.conf}</b> — 빠짐없이 적을수록 범위가 좁아져요</div></div>`;
-  } else {
-    const prog = Math.min(100, Math.round((Math.min(T.nDays,10)/10*0.5 + Math.min(T.nW,6)/6*0.3 + Math.min(T.span,14)/14*0.2)*100));
-    h += `<div class="chart-card tdee-card"><h4>내 몸의 실제 유지칼로리 ${evi('hall2011')}</h4><div class="sub">공식이 아니라 내 기록으로 계산해요. 2주 동안 식단과 몸무게를 적으면 열려요.</div>
-      <div class="td-prog"><i style="width:${prog}%"></i></div><div class="td-q">식단 ${T.nDays}/10일 · 체중 ${T.nW}/6회 · 기간 ${T.span}/14일</div></div>`;
   }
   // FFMI
   const F = ffmiCalc();
   if(F.ok){
     const a = F.f?12:15, z = F.f?25:28; const pos = v=>Math.max(0, Math.min(100,(v-a)/(z-a)*100));
     const ticks = F.f ? [15,17,19,21] : [18,20,22,24.5];
-    h += `<div class="chart-card"><h4>FFMI · 제지방량 지수 ${tagE()} ${evi('kouri1995')}</h4>
+    h += `<div class="chart-card"><h4>근육량 지수 (FFMI)</h4>
       <div class="ff-top"><div class="td-big">${F.norm}</div><span class="ff-band">${F.band}</span></div>
       <div class="ff-gauge"><div class="ff-bar"></div>${ticks.map(t=>`<i class="ff-tick" style="left:${pos(t)}%"></i>`).join('')}<i class="ff-cap" style="left:${pos(F.cap)}%"><span>자연 한계 ~${F.cap}</span></i><i class="ff-pt" style="left:${pos(F.norm)}%"></i></div>
       <div class="td-row">제지방량 <b>${F.lbm}kg</b> · 키 보정 전 ${F.ffmi} · 체지방률 측정 오차만큼 흔들려요</div></div>`;
-  } else {
-    h += `<div class="chart-card"><h4>FFMI · 제지방량 지수 ${evi('kouri1995')}</h4><div class="sub">${F.miss}을(를) 기록하면 근육량이 키 대비 어느 수준인지 계산해요.</div></div>`;
   }
   return h;
 }
@@ -7768,7 +7763,9 @@ function renderWork(){
       <button type="button" class="mini-btn ghost" onclick="fillLastNumbers(false)">지난 숫자 채우기</button>
       <button type="button" class="mini-btn ghost" onclick="openRouSheet(todayLog().routineId)">종목·순서</button>
       ${rou ? `<button type="button" class="mini-btn ghost" onclick="shareRoutine()">${ico('share',14)} 루틴 공유</button>` : ''}
+      <button type="button" class="mini-btn ghost" onclick="toggleRestOff()">${ico('timer',14)} 휴식 타이머 ${wkSettings().restOff?'켜기':'끄기'}</button>
     </div>
+    <button type="button" class="helper-link" style="margin-top:8px;" onclick="openWhy()">탑세트·백오프 하는 법 (횟수·RIR·쉬는 시간) ›</button>
     ${rou ? `<details class="wk-help"><summary>루틴 이름 바꾸기</summary><label class="flabel" for="rouNameEdit" style="margin-top:8px;">루틴 이름</label>
       <input class="txt-input" id="rouNameEdit" value="${String(rou.name||'').replace(/"/g,'')}" aria-label="루틴 이름" placeholder="수 어깨">
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
@@ -7798,8 +7795,7 @@ function renderWork(){
   { const det = !!wkSettings().detail;
     if(!fresh) html += `<div class="wk-view seg" role="group" aria-label="기록 칸 보기">
       <button type="button" class="${det?'':'on'}" onclick="setWkDetail(false)">간단히</button>
-      <button type="button" class="${det?'on':''}" onclick="setWkDetail(true)">자세히 (RIR·피더·비교)</button></div>
-      <button type="button" class="rest-tog" onclick="toggleRestOff()">${ico('timer',14)} 휴식 타이머 ${wkSettings().restOff?'꺼짐':'켜짐 · 횟수 적으면 자동'}</button>`; }
+      <button type="button" class="${det?'on':''}" onclick="setWkDetail(true)">자세히 (RIR·피더·비교)</button></div>`; }
   const light = !!(rou && rou.light && day.routineId);
   if(light) html += `<div class="wk-banner" style="margin-top:12px;">저강도 세션 — 탑세트 없이 백오프만. 고강도는 주 4회로 제한합니다.</div>`;
   const ids = ((day.routineId && rou) ? (rou.exerciseIds||[]) : (day.entries||[]).map(e=>e.exerciseId)).map(id=> (day.swaps && day.swaps[id]) || id);
@@ -7832,8 +7828,8 @@ function renderWork(){
 function entDone(e){ return !!e && !e.carried && ((e.top&&e.top.weight>0)||(e.backoff&&e.backoff.weight>0)||(e.sets||[]).some(x=>x&&x.weight>0)); }
 function quickRowHtml(exId, ex, unit, ent, sid, light){
   if(entDone(ent)) return '';
-  const prev = lastSet(exId);
-  if(!prev){ const R = repRange(ex); return `<div class="wk-first">처음 하는 종목 · <b>${R.hi}번을 여유 있게</b> 할 수 있는 가벼운 무게로 시작하세요. 다음부터 무게를 계산해 드려요.</div>`; }
+  const _r = lastRec(exId); const prev = (_r && !_r.other) ? _r.e : null;
+  if(!prev){ const R = repRange(ex); return `<div class="wk-first">${_r?'이 머신은 처음 · ':'처음 하는 종목 · '} · <b>${R.hi}번을 여유 있게</b> 할 수 있는 무게로 시작하세요. 다음부터 무게를 계산해 드려요.</div>`; }
   const pu = uLabel(exUnitOf(ex, prev));
   const bits = [];
   if(!light && !ent.noTop && prev.top && prev.top.weight>0) bits.push(`탑 ${prev.top.weight}×${prev.top.reps||'?'}`);
@@ -7844,13 +7840,13 @@ function quickRowHtml(exId, ex, unit, ent, sid, light){
   const tgDiff = tg && !(+tg.w===+prev.top.weight && +tg.r===+prev.top.reps);
   const ul = uLabel(unit);
   return `<div class="wk-quick">
-    <div class="q-last">지난번${(()=>{ const a = agoLabel(lastSetKey(exId)||viewDate); return a ? '('+a+')' : ''; })()} · ${bits.join(' · ')}${pu}${tg&&tg.setupDiff?' · 세팅 달랐음':''}${(()=>{ const r = lastRec(exId); return r && r.diffUnit ? ' · <b>다른 기구('+(r.e.unit||'kg')+')</b> 기록' : r && r.other && r.e.name ? ' · <b>다른 머신('+String(r.e.name).replace(/[<>"]/g,'')+')</b> 기록' : ''; })()}</div>
+    <div class="q-last">지난번${(()=>{ const a = agoLabel(lastSetKey(exId)||viewDate); return a ? '('+a+')' : ''; })()} · ${bits.join(' · ')}${pu}${tg&&tg.setupDiff?' · 세팅 달랐음':''}</div>
     <div class="q-btns"><button type="button" class="q-same" onclick="sameAsLast('${sid}')">✓ 똑같이 했어요</button>${tgDiff ? `<button type="button" class="q-up" onclick="hitTarget('${sid}')">🎯 ${tg.w}${ul}×${tg.r} 성공<span>${tg.why}</span></button>` : ''}</div>
   </div>`;
 }
 function sameAsLast(exId){
   const { day, e } = ensureEnt(exId);
-  const prev = lastSet(exId); if(!prev) return;
+  const _r = lastRec(exId); const prev = (_r && !_r.other) ? _r.e : null; if(!prev) return;
   const c = copySet(exId, prev);
   ['unit','top','backoff','sets','noTop','noBo'].forEach(k=>{ e[k] = c[k]; });
   if(!String(e.setupUsed||'').trim()) e.setupUsed = c.setupUsed;
@@ -7909,18 +7905,14 @@ function workCardHtml(exId, day, light){
     <div class="wk-links">${(()=>{ const t = exTagLabel(ex); return t ? `<span class="wk-tag">${t}</span>` : ''; })()}<a class="wk-how" href="move.html?n=${encodeURIComponent(ex.name)}">사용법 ›</a>
     <button type="button" class="wk-setup" onclick="editSetup('${sid}')">${String(ent.setupUsed||'').trim() ? ico('sliders',13)+' '+String(ent.setupUsed).trim().replace(/[<>"]/g,'') : ico('sliders',13)+' 세팅 번호'}</button>${(()=>{ const of = (typeof swappedFrom==='function') ? swappedFrom(day, exId) : null; if(of){ const o = exercises.find(x=>x.id===of); return `<button type="button" class="wk-setup" onclick="undoSwap('${String(of).replace(/['"]/g,'')}')">↩ ${(o?o.name:'원래 종목').replace(/[<>"]/g,'')}(으)로</button>`; } return day.done ? '' : `<button type="button" class="wk-setup" onclick="openSwap('${sid}')">기구 사용 중?</button>`; })()}</div>
     ${quickRowHtml(exId, ex, unit, ent, sid, light)}
-    ${(()=>{ if(easy) return ''; const b = bestBefore(exId, viewDate, ex.name, String(ent.setupUsed||'').trim()); if(!(b.v>0)) return ''; const tw = ent.top && +ent.top.weight; const pc = tw>0 ? Math.round(toKg(tw, unit)/b.v*100) : 0; return `<div class="wk-1rm">지난 최고 추정 1RM <b>${Math.round(b.v)}kg</b> · ${b.d.slice(5).replace('-','/')}${pc ? ` · 오늘 탑세트 <b>${pc}%</b> ${zoneOf(pc)} ${evi('nsca')}` : ''}</div>`; })()}
-    ${(()=>{ if(!showTop || easy) return ''; const tg = topTarget(exId, ex, unit, ent); const base = (ent.top&&ent.top.weight>0) ? ent.top.weight : (tg ? tg.w : '');
-      return `<div class="wk-feed" id="feed_${sid}">${feederText(base, unit)}</div>`; })()}
     ${showTop ? `<div>
       <div class="wk-row"><span class="wk-lab">${easy?'1세트':'탑세트'}</span>
         <input class="wk-in" inputmode="decimal" aria-label="${ex.name} 탑세트 중량" value="${ent.top&&ent.top.weight!=null?ent.top.weight:''}" oninput="onTopW('${sid}',this.value)">
         <span class="wk-unit">${ul} ×</span>
-        <input class="wk-in" inputmode="numeric" aria-label="${ex.name} 탑세트 횟수" value="${ent.top&&ent.top.reps!=null?ent.top.reps:''}" oninput="patchEnt('${sid}','top','reps',this.value)">
+        <input class="wk-in" inputmode="numeric" aria-label="${ex.name} 탑세트 횟수" placeholder="${(()=>{ const R=repRange(ex); return R.lo+'~'+R.hi; })()}" value="${ent.top&&ent.top.reps!=null?ent.top.reps:''}" oninput="patchEnt('${sid}','top','reps',this.value)">
         ${rirT(`<input class="wk-in" inputmode="numeric" aria-label="${ex.name} 탑세트 RIR" value="${ent.top&&ent.top.rir!=null?ent.top.rir:effectiveRir(ex)}" oninput="patchEnt('${sid}','top','rir',this.value)">`)}
         <button type="button" class="helper-link wk-del" onclick="setBlock('${sid}','top',true)" aria-label="빼기">${easy?'빼기':'✕'}</button>
       </div>
-      ${easy ? '' : `<div class="wk-hint">${topRepHint(ex)} · RIR 0~1 ${evi('refalo2023')} · 쉬기 2분 30초~3분</div>`}
     </div>` : `<button type="button" class="helper-link" onclick="setBlock('${sid}','top',false)">＋ ${easy?'1세트':'탑세트'}</button>`}
     ${showBo ? `<div class="wk-row"><span class="wk-lab">${easy?'2세트':'백오프'}</span>
       <input class="wk-in" id="boW_${sid}" inputmode="decimal" aria-label="${ex.name} 백오프 중량" value="${ent.backoff&&ent.backoff.weight!=null?ent.backoff.weight:''}" oninput="patchEnt('${sid}','backoff','weight',this.value)">
@@ -7929,7 +7921,7 @@ function workCardHtml(exId, day, light){
       ${rirT(`<input class="wk-in" inputmode="numeric" aria-label="${ex.name} 백오프 RIR" value="${ent.backoff&&ent.backoff.rir!=null?ent.backoff.rir:0}" oninput="patchEnt('${sid}','backoff','rir',this.value)">`)}
       <button type="button" class="helper-link wk-del" onclick="setBlock('${sid}','bo',true)" aria-label="빼기">${easy?'빼기':'✕'}</button>
     </div>
-    <div class="wk-hint${(easy||!ent.carried)?' hidden':''}" id="boHint_${sid}">${ent.carried?'지난 세션 숫자예요. 오늘 바뀐 것만 고치세요.':''}</div>
+    <div class="wk-hint hidden" id="boHint_${sid}"></div>
     <div class="wk-prev${easy?' hidden':''}">${(ent.backoff&&+ent.backoff.weight>0&&+ent.backoff.reps>0)?cmp:''}</div>` : `<button type="button" class="helper-link" onclick="setBlock('${sid}','bo',false)">＋ ${easy?'2세트':'백오프'}</button>`}
     ${(ent.sets||[]).map((s,i)=>`<div class="wk-row"><span class="wk-lab">세트 ${i+1}</span>
         <input class="wk-in" inputmode="decimal" aria-label="${ex.name} 세트 ${i+1} 중량" value="${s.weight!=null?s.weight:''}" oninput="patchPlain('${sid}',${i},'weight',this.value)">
