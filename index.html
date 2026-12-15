@@ -1210,6 +1210,8 @@ html.dark .lg-box{background:#1c1c1e;color:#f2f2f7;}
 .lg-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;border-radius:12px;padding:15px;font-size:15.5px;font-weight:700;cursor:pointer;margin-top:8px;}
 .lg-btn.kakao{background:#FEE500;color:#191600;} .lg-btn.google{background:#fff;color:#111;border:1px solid #dadce0;}
 .lg-note{font-size:12.5px;color:#8e8e93;line-height:1.5;margin-top:12px;}
+.lf-in{width:100%;box-sizing:border-box;border:1px solid #d1d1d6;border-radius:12px;padding:14px;font-size:17px;letter-spacing:1px;text-align:center;font-weight:700;background:transparent;color:inherit;}
+.lg-btn.lf-go{background:#111;color:#fff;} html.dark .lg-btn.lf-go{background:#f2f2f7;color:#111;} html.dark .lf-in{border-color:#48484a;}
 .lg-x{float:right;border:none;background:none;font-size:20px;color:#8e8e93;cursor:pointer;}
 .tip-box{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#f2f2f7;font-size:12.5px;line-height:1.5;color:#3a3a3c;}
 html.dark .tip-box{background:#1c1c1e;color:#d1d1d6;}
@@ -1421,6 +1423,7 @@ html.dark .tip-box{background:#1c1c1e;color:#d1d1d6;}
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+<li><b>평생 이용권 코드</b> — 더보기 → 평생 이용권에서 받은 코드를 넣으면 구글 계정에 등록돼요. 지금 있는 기능은 그대로 무료예요</li>
 <li><b>종목마다 맞춘 횟수</b> — 레이즈·카프처럼 작은 근육은 15~20회, 컬·익스텐션 같은 단일 관절은 12~15회, 프레스·로우 같은 복합은 6~9회(처음이면 8~12회)로 목표를 잡아요. 케이블 레이즈가 복합 종목처럼 계산되던 걸 고쳤어요. 헬스 경험을 "처음·1년 미만"으로 고르면 간단히, "1년 넘게"면 자세히로 시작해요</li>
 <li><b>종목 기록 화면</b> — 날짜마다 어떤 머신으로 했는지, 그날 몇 번째로 했는지 보여 줘요. 위 숫자와 그래프는 가장 최근에 쓴 머신 기록끼리만 계산하고, 레이즈 같은 종목은 무게×횟수로 보여 줘요. 일반 세트로 적은 숫자도 "지난번"에 그대로 나와요</li>
 <li><b>화면 다듬기</b> — 말투를 "~요"로 맞추고, 이모지 대신 선 아이콘으로 통일했어요. 음식 검색은 기본 음식을 먼저 보여 주고 비슷한 종류·제품은 "더 보기"로 접었어요. 추이 탭 부위 볼륨은 아직 안 한 부위를 "아직"으로, kg·lb와 ↑↓ 버튼은 조금 키웠어요</li>
@@ -1511,6 +1514,11 @@ html.dark .tip-box{background:#1c1c1e;color:#d1d1d6;}
       <a class="more-tile" href="calc.html"><b>하루 권장 칼로리</b><span>계산기</span></a>
       <a class="more-tile" href="micro.html"><b>미세영양소</b><span>비타민 · 무기질</span></a>
       <a class="more-tile" href="shop.html"><b>장보기</b><span>단백질 식품</span></a>
+    </div>
+
+    <div class="more-lbl">평생 이용권</div>
+    <div class="more-card">
+      <button type="button" class="more-row" onclick="openLife()"><span>평생 이용권</span><em id="moreLifeSub">코드 등록</em></button>
     </div>
 
     <div class="more-lbl">내 기록 지키기</div>
@@ -5172,6 +5180,7 @@ function renderMore(){
   const pc = document.getElementById('morePlanCard'); if(pc) pc.style.display = (S.onb && S.onb.card) ? '' : 'none';
   const g = document.getElementById('moreGoalSub');
   if(g) g.textContent = !p ? '아직 안 정함' : p.adjust<0 ? ('감량 '+String(p.adjust).replace('-','−')) : p.adjust>0 ? ('증량 +'+p.adjust) : '유지';
+  const lf = document.getElementById('moreLifeSub'); if(lf) lf.textContent = (window.lifetimeOn && window.lifetimeOn()) ? '사용 중' : '코드 등록';
   const tm = S.trackMode || 'both';
   const tr = document.getElementById('moreTrackSub');
   if(tr) tr.textContent = tm==='lift' ? '운동만' : tm==='diet' ? '식단만' : '식단+운동';
@@ -9539,6 +9548,47 @@ function openLogin(){
   statHit('v.app_login_open');
 }
 function closeLogin(){ const w = document.getElementById('lgWrap'); if(w) w.remove(); }
+
+/* ── 평생 이용권: 리틀리에서 산 코드를 구글 계정에 묶어요 ── */
+const LIFETIME_URL = '';   // 리틀리 판매 페이지 주소가 정해지면 넣기
+function openLife(prefill){
+  let w = document.getElementById('lfWrap');
+  if(!w){ w = document.createElement('div'); w.id='lfWrap'; w.className='lg-wrap'; w.addEventListener('click', e=>{ if(e.target===w) closeLife(); }); document.body.appendChild(w); }
+  const on = window.lifetimeOn && window.lifetimeOn();
+  const logged = window.cloudOn && window.cloudOn();
+  const email = (window.cloudEmail && window.cloudEmail()) || '';
+  const esc = s=>String(s).replace(/[<>&"]/g,'');
+  w.innerHTML = on
+    ? `<div class="lg-box"><button type="button" class="lg-x" aria-label="닫기" onclick="closeLife()">✕</button>
+        <h3>평생 이용권 사용 중</h3>
+        <p><b>${esc(email)}</b> 계정에 등록돼 있어요. 폰을 바꿔도 같은 구글로 로그인하면 그대로예요. 앞으로 나오는 유료 기능도 따로 결제 없이 다 쓸 수 있어요.</p>
+        <button type="button" class="lg-btn google" onclick="closeLife()">확인</button></div>`
+    : `<div class="lg-box"><button type="button" class="lg-x" aria-label="닫기" onclick="closeLife()">✕</button>
+        <h3>평생 이용권</h3>
+        <p>한 번 사면 계속 써요. 지금 있는 기능은 그대로 무료이고, 앞으로 나오는 유료 기능을 따로 결제 없이 다 쓸 수 있어요.</p>
+        <input id="lfCode" class="lf-in" placeholder="3CHO-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(prefill||'')}">
+        <button type="button" class="lg-btn lf-go" id="lfGo" onclick="lifeSubmit()">${logged ? '등록하기' : '구글로 로그인하고 등록하기'}</button>
+        <div class="lg-note" id="lfMsg">${logged ? '코드는 지금 로그인한 구글 계정에 묶여요.' : '평생 이용권은 구글 계정에 묶어 둬야 폰을 바꿔도 안 사라져요. 누르면 로그인한 뒤 바로 등록돼요.'}</div>
+        ${LIFETIME_URL ? `<a class="lg-note" style="display:block;color:#0f8a35;font-weight:700;" href="${LIFETIME_URL}" target="_blank" rel="noopener">아직 코드가 없다면 · 구매하러 가기 ›</a>` : ''}</div>`;
+  statHit('v.app_life_open');
+}
+function closeLife(){ const w = document.getElementById('lfWrap'); if(w) w.remove(); }
+async function lifeSubmit(){
+  const inp = document.getElementById('lfCode'), msg = document.getElementById('lfMsg'), btn = document.getElementById('lfGo');
+  const raw = inp ? inp.value : '';
+  if(!window.normCode || !window.normCode(raw)){ if(msg) msg.textContent = '코드 모양이 달라요. 3CHO-XXXX-XXXX처럼 생겼어요'; return; }
+  if(!(window.cloudOn && window.cloudOn())){
+    await window.redeemCode(raw);           // 로그인 전이면 코드를 맡겨 두고
+    closeLife(); cloudLogin(); return;      // 로그인 끝나면 cloud.js가 바로 등록
+  }
+  if(btn){ btn.disabled = true; btn.textContent = '등록하는 중…'; }
+  const r = await window.redeemCode(raw);
+  if(r.ok){ toast('평생 이용권이 등록됐어요'); renderLife(); openLife(); return; }
+  if(btn){ btn.disabled = false; btn.textContent = '등록하기'; }
+  if(msg) msg.textContent = r.msg || '등록이 안 됐어요';
+}
+function renderLife(){ try{ renderMore(); }catch(_){} }
+(function(){ try{ const c = new URLSearchParams(location.search).get('code'); if(c) setTimeout(()=>openLife((window.normCode && window.normCode(c)) || c), 600); }catch(_){} })();
 /* ── 나한테 맞는 루틴 찾기: 가입 없이 질문 네 개 ── */
 const FIT_Q = [
   ['sex', '성별', '', [['f','여성'],['m','남성']]],
@@ -9631,7 +9681,7 @@ const ONB = [
   { k:'eat', t:'외식이나 회식은 얼마나 해요?', o:[['low','거의 안 해요','일주일에 0~1번'],['mid','가끔 해요','일주일에 2~3번'],['high','자주 해요','일주일에 4번 이상']] },
   { k:'sleep', t:'평소에 몇 시간 자요?', sub:'잠이 짧으면 같은 식단에도 결과가 달라져요.', o:[['s','6시간보다 적게',''],['m','6~7시간',''],['l','7시간 이상','']] },
 ];
-const ONB_FROM_LINK = (()=>{ try{ return !!new URLSearchParams(location.search).get('start'); }catch(_){ return false; } })();
+const ONB_FROM_LINK = (()=>{ try{ const q = new URLSearchParams(location.search); return !!(q.get('start') || q.get('code')); }catch(_){ return false; } })();
 function onbShouldOpen(){
   try{ if(ONB_FROM_LINK || S.onbDone || S.startHide || hasLocalRecords()) return false; return true; }catch(_){ return false; }
 }

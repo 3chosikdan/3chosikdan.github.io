@@ -19,7 +19,8 @@ const CFG = {
 };
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const K_UID = '3cho:cloud:uid', K_EMAIL = '3cho:cloud:email', K_HASH = '3cho:cloud:hash',
-      K_PULL = '3cho:cloud:pullT', K_REDIR = '3cho:cloud:redirect', K_LAST = '3cho:cloud:lastPush';
+      K_PULL = '3cho:cloud:pullT', K_REDIR = '3cho:cloud:redirect', K_LAST = '3cho:cloud:lastPush',
+      K_LIFE = '3cho:lifetime', K_PCODE = '3cho:pendingCode';
 
 let fb = null, uid = null, ready = false, busy = false, again = false, timer = null, applying = false;
 
@@ -299,6 +300,45 @@ function schedule(ms){
   timer = setTimeout(push, ms==null ? 1500 : ms);
 }
 
+
+/* ---------- 평생 이용권 (리틀리에서 산 코드 → 구글 계정에 묶기) ----------
+   codes/{3CHO-XXXX-XXXX} : 관리자가 만든 코드. usedBy가 비어 있을 때만 내 uid로 한 번 채울 수 있음
+   ent/{uid}              : { lifetime:true, code } — 규칙이 "그 코드의 usedBy가 나"일 때만 쓰게 막음 */
+function normCode(s){
+  s = String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(s.indexOf('3CHO')===0) s = s.slice(4);
+  return s.length===8 ? '3CHO-'+s.slice(0,4)+'-'+s.slice(4) : null;
+}
+async function checkEnt(){
+  if(!fb || !uid) return;
+  try{ const s = await fb.fs.getDoc(fb.fs.doc(fb.db,'ent',uid)); lsSet(K_LIFE, (s.exists() && s.data().lifetime) ? '1' : null); }
+  catch(e){ console.warn('[3cho cloud] ent', e); }
+  try{ if(typeof renderLife==='function') renderLife(); }catch(_){}
+}
+async function redeemCode(raw){
+  const code = normCode(raw);
+  if(!code) return { ok:false, msg:'코드 모양이 달라요. 3CHO-XXXX-XXXX처럼 생겼어요' };
+  if(!uid || !ready){ lsSet(K_PCODE, code); return { ok:false, need:'login' }; }
+  const { fs, db } = fb;
+  try{
+    const ref = fs.doc(db,'codes',code);
+    const snap = await fs.getDoc(ref);
+    if(!snap.exists()) return { ok:false, msg:'없는 코드예요. 받은 메시지의 코드를 다시 확인해 주세요' };
+    const d = snap.data();
+    if(d.usedBy && d.usedBy!==uid) return { ok:false, msg:'이미 다른 계정에 등록된 코드예요. 문의해 주세요' };
+    const b = fs.writeBatch(db);
+    if(!d.usedBy) b.update(ref, { usedBy: uid, usedAt: fs.serverTimestamp() });
+    b.set(fs.doc(db,'ent',uid), { lifetime:true, code, at: fs.serverTimestamp() });
+    await b.commit();
+    lsSet(K_LIFE, '1'); lsSet(K_PCODE, null);
+    try{ if(typeof statHit==='function') statHit('v.app_life_ok'); }catch(_){}
+    return { ok:true };
+  }catch(e){
+    console.warn('[3cho cloud] redeem', e);
+    return { ok:false, msg:'등록이 안 됐어요. 인터넷을 확인하고 다시 눌러 주세요 ('+String((e&&e.code)||'').replace('firestore/','')+')' };
+  }
+}
+
 /* ---------- 로그인 / 로그아웃 ---------- */
 async function afterLogin(user, fresh){
   const prev = lsGet(K_UID);
@@ -311,6 +351,9 @@ async function afterLogin(user, fresh){
   catch(e){ console.warn('[3cho cloud] pull', e); setBadge('err'); if(fresh) say('서버 연결이 안 됩니다. 잠시 뒤 다시 열어주세요'); return; }
   ready = true;
   await push();
+  await checkEnt();
+  const pc = lsGet(K_PCODE);
+  if(pc){ const r = await redeemCode(pc); lsSet(K_PCODE, null); say(r.ok ? '평생 이용권이 계정에 등록됐어요' : r.msg); try{ if(typeof renderLife==='function') renderLife(); }catch(_){} if(r.ok && !n) return; }
   if(fresh) say(n ? '계정에 있던 기록을 불러왔어요' : '이제 기록이 계정에 저장돼요');
   if(n){ safeReload(fresh ? 700 : 0); }
 }
@@ -340,7 +383,7 @@ async function cloudLogout(){
   try{ await push(); }catch(_){}
   try{ const f = await loadFb(); await f.authM.signOut(f.auth); }catch(_){}
   uid = null; ready = false;
-  [K_UID,K_EMAIL,K_HASH,K_PULL,K_LAST].forEach(k=>lsSet(k,null));
+  [K_UID,K_EMAIL,K_HASH,K_PULL,K_LAST,K_LIFE].forEach(k=>lsSet(k,null));
   renderCloud(); say('로그아웃했습니다');
 }
 async function cloudSyncNow(){
@@ -393,6 +436,10 @@ window.cloudLogin = cloudLogin;
 window.cloudLogout = cloudLogout;
 window.cloudSyncNow = cloudSyncNow;
 window.cloudOpen = cloudOpen;
+window.redeemCode = redeemCode;
+window.normCode = normCode;
+window.lifetimeOn = ()=>lsGet(K_LIFE)==='1';
+window.cloudEmail = ()=>lsGet(K_EMAIL)||'';
 window.cloudOn = ()=>!!lsGet(K_UID);
 window.cloudDirty = ()=>{ if(uid && ready && !applying) schedule(1500); };
 window.cloudBlocking = ()=>applying;

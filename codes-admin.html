@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>평생 이용권 코드 · 관리</title>
+<style>
+body{font-family:-apple-system,"Pretendard","Noto Sans KR",sans-serif;margin:0;background:#f7f7f9;color:#111}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:4px 0 6px} h2{font-size:16px;margin:28px 0 8px}
+.sub{font-size:13px;color:#6c6c70;line-height:1.55}
+.btn{border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;background:#111;color:#fff}
+.btn.gray{background:#e5e5ea;color:#111}.btn.red{background:#ffe5e5;color:#c0392b}
+.card{background:#fff;border-radius:14px;padding:14px;margin:10px 0}
+input{font-size:15px;border:1px solid #ddd;border-radius:8px;padding:8px 10px;box-sizing:border-box}
+.row{background:#fff;border-radius:12px;padding:10px 14px;margin:6px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row .c{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:15px;flex:0 0 auto}
+.row .n{flex:1 1 160px;font-size:13px;color:#444}
+.tag{display:inline-block;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700}
+.tag.free{background:#e8f5ec;color:#0f8a35}.tag.used{background:#eee;color:#666}
+.msg{background:#f2f8f4;border-radius:10px;padding:12px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;margin-top:10px}
+.warn{color:#c0392b;font-weight:700}
+</style></head><body><main>
+<h1>평생 이용권 코드</h1>
+<p class="sub">리틀리에서 한 건 팔릴 때마다 코드를 하나 만들어 구매자에게 보내요. 구매자가 3초식단 더보기 → 평생 이용권에 코드를 넣으면 그 사람 구글 계정에 묶이고, 코드는 다시 못 써요.</p>
+<div id="who" class="sub"></div>
+
+<div class="card" id="mk" style="display:none">
+  <b>새 코드 만들기</b>
+  <p class="sub" style="margin:6px 0 10px">메모에는 리틀리 주문번호나 구매자 이름을 적어 두면 나중에 찾기 쉬워요.</p>
+  <input id="note" placeholder="메모 (예: 리틀리 주문 1234 · 김OO)" style="width:100%;margin-bottom:8px">
+  <div style="display:flex;gap:8px;align-items:center">
+    <input id="cnt" type="number" min="1" max="50" value="1" style="width:80px"> 개
+    <button class="btn" id="go">만들기</button>
+  </div>
+  <div id="out"></div>
+</div>
+
+<h2>코드 목록</h2>
+<div id="list" class="sub">로그인하면 보여요.</div>
+</main>
+<script type="module">
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+const [appM,authM,fs] = await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]);
+const app = appM.initializeApp({apiKey:"AIzaSyD17qEFamnJnI6QareudsE6_Cy7hoQ7THg",authDomain:"chosikdan.firebaseapp.com",projectId:"chosikdan",appId:"1:225285373999:web:3c06f1188ec7c98f2006da"});
+const auth = authM.getAuth(app), db = fs.getFirestore(app);
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const AB = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';           // 헷갈리는 0·O·1·I 뺌
+function newCode(){ const r = crypto.getRandomValues(new Uint8Array(8)); let s=''; for(const b of r) s+=AB[b%32]; return '3CHO-'+s.slice(0,4)+'-'+s.slice(4); }
+function message(code){
+  return `구매해 주셔서 감사해요!\n\n평생 이용권 코드: ${code}\n\n아래 링크를 누르면 코드가 미리 들어가 있어요.\nhttps://3cho.kr/?code=${code}\n\n등록은 구글 로그인 한 번이면 끝나요. 같은 구글로 로그인하면 폰을 바꿔도 그대로예요.`;
+}
+authM.onAuthStateChanged(auth, u=>{
+  if(!u){ $('who').innerHTML='<button class="btn" id="li">구글로 로그인</button>'; $('li').onclick=()=>authM.signInWithPopup(auth,new authM.GoogleAuthProvider()); $('mk').style.display='none'; return; }
+  $('who').innerHTML=`${esc(u.email)}로 로그인 · <button class="btn gray" id="lo">로그아웃</button>`; $('lo').onclick=()=>authM.signOut(auth);
+  $('mk').style.display='';
+  load();
+});
+$('go').onclick = async ()=>{
+  const n = Math.max(1, Math.min(50, +$('cnt').value||1)), note = $('note').value.trim().slice(0,80);
+  const made = [];
+  try{
+    for(let i=0;i<n;i++){
+      let code = newCode();
+      const ref = fs.doc(db,'codes',code);
+      if((await fs.getDoc(ref)).exists()){ i--; continue; }
+      await fs.setDoc(ref, { note, created: fs.serverTimestamp(), usedBy: null });
+      made.push(code);
+    }
+    $('out').innerHTML = made.map(c=>`<div class="msg" id="m_${c}">${esc(message(c))}</div><button class="btn gray" style="margin-top:6px" data-cp="${c}">구매자에게 보낼 문구 복사</button>`).join('');
+    document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{ navigator.clipboard.writeText(message(b.dataset.cp)); b.textContent='복사됨'; });
+    $('note').value=''; load();
+  }catch(e){ $('out').innerHTML = `<p class="warn">만들기 실패: ${esc(e.code||e.message)} — 관리자 계정이 아니거나 Firebase 규칙이 아직 안 바뀌었어요.</p>`; }
+};
+async function load(){
+  try{
+    const qs = await fs.getDocs(fs.query(fs.collection(db,'codes'), fs.orderBy('created','desc'), fs.limit(200)));
+    const rows = []; let used = 0;
+    qs.forEach(d=>{ const x=d.data(); if(x.usedBy) used++;
+      rows.push(`<div class="row"><span class="c">${esc(d.id)}</span><span class="n">${esc(x.note||'')}${x.usedAt?' · '+x.usedAt.toDate().toLocaleDateString('ko-KR')+' 등록':''}</span>
+        ${x.usedBy?'<span class="tag used">등록됨</span>':`<span class="tag free">안 씀</span><button class="btn gray" data-cp2="${esc(d.id)}">문구 복사</button><button class="btn red" data-rm="${esc(d.id)}">지우기</button>`}</div>`); });
+    $('list').innerHTML = rows.length ? `<p class="sub">전체 ${rows.length}개 · 등록 ${used}개</p>`+rows.join('') : '아직 만든 코드가 없어요.';
+    document.querySelectorAll('[data-cp2]').forEach(b=>b.onclick=()=>{ navigator.clipboard.writeText(message(b.dataset.cp2)); b.textContent='복사됨'; });
+    document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{ if(!confirm(b.dataset.rm+' 코드를 지울까요? 아직 안 쓴 코드만 지울 수 있어요.')) return; await fs.deleteDoc(fs.doc(db,'codes',b.dataset.rm)); load(); });
+  }catch(e){ $('list').innerHTML = `<p class="warn">불러오기 실패: ${esc(e.code||e.message)} — 관리자 계정이 아니거나 Firebase 규칙이 아직 안 바뀌었어요.</p>`; }
+}
+</script></body></html>
