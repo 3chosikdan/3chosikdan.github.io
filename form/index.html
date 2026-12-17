@@ -333,11 +333,15 @@ const range=(fr,s,e,fn)=>{const o=[];for(let i=Math.max(0,s);i<=Math.min(fr.leng
 const mx=a=>a.length?Math.max(...a):NaN, mn=a=>a.length?Math.min(...a):NaN;
 const KNEE=['hip','knee','ank'],ELB=['sh','el','wr'];
 const span=f=>{const L=f.w[13],R=f.w[14],m={x:(f.w[11].x+f.w[12].x)/2,y:(f.w[11].y+f.w[12].y)/2,z:(f.w[11].z+f.w[12].z)/2};return ang(L,m,R)};
-const ORDER=['squat','legpress','hack','legext','chest','incline','fly','pulldown','tbar','row','straight','shoulder','lateral','rear','curl','mcurl','icurl','pushdown','lying'];
+const ORDER=['squat','hipthrust','rdl','legpress','hack','legext','chest','incline','fly','pulldown','tbar','row','straight','shoulder','lateral','rear','curl','mcurl','icurl','pushdown','lying'];
 const NEG='내릴 때(네거티브) 1.5~2초 버티면서 천천히';
 /* 기준 각도(str/con, 관절 내각): 2026-12 리서치 반영 — 레그익스텐션 Pedrosa 2022(굴곡 100°→30°), 컬 Pedrosa 2023·Havers 2025(하단 거의 완전 신전), 레터럴 Larsen 2025(외전 0→90°, MediaPipe가 어깨를 ~10° 작게 읽어 80°), 프레스류 바닥 팔꿈치 90°, 로우·풀다운 시작 팔꿈치 거의 폄. 나머지는 코칭 관행.
    lo: 늘어난 지점이 작은 각도인지. str/con: 이완·수축 통과 기준. flip: 시작 자세가 작은 각도. conFirst: 첫 구간이 수축(밀기·당기기) */
 const EX={
+ hipthrust:{part:'하체',name:'힙 쓰러스트',j:['sh','hip','knee'],sw:f=>raw({j:KNEE},f),swLabel:'무릎 각도 변화',flip:true,conFirst:true,strAtB:false,lo:true,str:100,con:170,lean:15,view:'side',
+  cs:'내려갈 때 엉덩이를 충분히 내려 둔근을 늘려주세요',cc:'올라와서 엉덩이를 끝까지 펴고 1초 쥐어짜세요 (허리를 꺾지 말고)',cb:'발 위치를 고정하고 정강이가 세워진 각도를 유지하세요'},
+ rdl:{part:'하체',name:'루마니안 데드리프트',j:['sh','hip','knee'],sw:f=>raw({j:KNEE},f),swLabel:'무릎 각도 변화',flip:false,conFirst:false,strAtB:true,lo:true,str:100,con:165,lean:15,view:'side',
+  cs:'무릎은 살짝만 굽힌 채 엉덩이를 뒤로 빼서 더 깊게 숙이세요 (허리는 펴고)',cc:'올라와서 엉덩이를 끝까지 펴고 똑바로 서세요',cb:'무릎을 더 굽혀 앉지 말고 처음 각도를 유지하세요'},
  legpress:{part:'하체',name:'레그프레스',j:KNEE,lock:172,flip:false,conFirst:false,strAtB:true,lo:true,str:90,con:150,lean:10,
   cs:'엉덩이가 패드에서 뜨지 않는 선까지 무릎을 가슴 쪽으로 더 깊게',cc:'끝까지 밀되 무릎은 잠그지 않게',cb:'엉덩이와 허리를 패드에 붙인 채 고정'},
  hack:{part:'하체',name:'핵스쿼트',j:KNEE,lock:172,flip:false,conFirst:false,strAtB:true,lo:true,str:80,con:150,lean:12,
@@ -386,7 +390,7 @@ function judge(E,fr,r){
  let st,co;
  if(E.strAtB){st=raw(E,fr[r.b]);co=E.lo?Math.min(mx(near(r.s,r.s+2)),mx(near(r.e-2,r.e))):Math.max(mn(near(r.s,r.s+2)),mn(near(r.e-2,r.e)))}
  else{co=raw(E,fr[r.b]);const a=near(r.s,r.s+2),b=near(r.e-2,r.e);st=E.lo?Math.max(mn(a),mn(b)):Math.min(mx(a),mx(b))}
- const L=range(fr,r.s,r.e,lean);r.st=st;r.co=co;r.sway=mx(L)-mn(L);r.ang=near(r.s,r.e);
+ const L=range(fr,r.s,r.e,E.sw||lean);r.st=st;r.co=co;r.sway=mx(L)-mn(L);r.ang=near(r.s,r.e);
  r.maxRaw=mx(r.ang);const Ls=[...L].sort((a,b)=>a-b);r.leanMed=Ls.length?Ls[Ls.length>>1]:0;
  const L0=range(fr,r.s,r.s+2,lean);r.leanDelta=L0.length?Math.max(0,r.leanMed-mn(L0)):0;
 }
@@ -405,7 +409,7 @@ function grade(E,r,B,mine){
  const dS=Math.round(60*clamp((tS-rS)/(tS-zS))),dC=Math.round(15*clamp((tC-rC)/(tC-zC))),dB=Math.round(25*clamp((r.sway-1.5*E.lean)/(1.5*E.lean)));
  r.reach=rS;r.stay=r.ang.length?r.ang.filter(a=>pos(a)>=.75).length/r.ang.length:0;
  return[{label:'늘어난 구간까지 가기',ev:'m',ded:dS,w:60,val:mine?`내 최대의 ${Math.round(rS*100)}%`:`${Math.round(r.st)}°`,cue:E.cs},
-  {label:'몸 고정 (반동 없음)',ev:'w',ded:dB,w:25,val:`${Math.round(r.sway)}° 흔들림`,cue:E.cb},
+  {label:'몸 고정 (반동 없음)',ev:'w',ded:dB,w:25,val:E.swLabel?`${E.swLabel} ${Math.round(r.sway)}°`:`${Math.round(r.sway)}° 흔들림`,cue:E.cb},
   {label:'수축 끝까지 가기',ev:'w',ded:dC,w:15,val:mine?`내 최대의 ${Math.round(rC*100)}%`:`${Math.round(r.co)}°`,cue:E.cc},
   {label:'네거티브 속도',ev:'i',ded:0,w:0,warn:r.ecc<.5,val:`${r.ecc.toFixed(1)}초`,cue:'떨어뜨리듯 내리지 마세요 (0.5~8초 사이면 효과는 비슷해요)'}]
   .concat(E.lock?[{label:E.j.includes('knee')?'무릎 다 펴짐':'팔꿈치 다 펴짐',ev:'i',ded:0,w:0,warn:r.maxRaw>=E.lock,val:`최대 ${Math.round(r.maxRaw)}°`,cue:E.j.includes('knee')?'끝에서 무릎이 거의 일자로 펴졌어요. 살짝 굽힌 채 멈추면 부하가 계속 걸려요':'끝에서 팔꿈치가 거의 일자로 펴졌어요. 살짝 굽힌 채 멈추면 부하가 계속 걸려요'}]:[])
