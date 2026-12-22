@@ -384,7 +384,7 @@ async function cloudLogout(){
   try{ const f = await loadFb(); await f.authM.signOut(f.auth); }catch(_){}
   uid = null; ready = false;
   [K_UID,K_EMAIL,K_HASH,K_PULL,K_LAST,K_LIFE].forEach(k=>lsSet(k,null));
-  renderCloud(); say('로그아웃했습니다');
+  renderCloud(); try{ if(typeof renderLife==='function') renderLife(); }catch(_){} say('로그아웃했습니다');
 }
 async function cloudSyncNow(){
   if(!uid || !ready) return;
