@@ -1,11 +1,11 @@
 // 3초식단 Service Worker — 오프라인 + 데이터 보존(iOS 설치 PWA)
-const CACHE = 'sikdan-v185';
+const CACHE = 'sikdan-v186';
 
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(CACHE).then(c =>
       // 하나가 실패해도 설치는 성공시킨다 (fooddb.js 미업로드 대비)
-      Promise.all(['./', './fooddb.js', './privacy.html', './food.html', './calc.html', './micro.html', './hypert.html', './machines.html', './move.html', './routines.html', './bodymap.js', './moves.js', './rig.js', './shop.html', './affiliate.js', './cloud.js', './gymdb.js', './manifest.json', './favicon.ico', './icon-192.png'].map(u => c.add(new Request(u, { cache: 'no-cache' })).catch(() => {})))   // 브라우저가 10분 들고 있는 옛 파일을 새 저장소에 넣지 않게 서버에 새것인지 묻는다
+      Promise.all(['./', './fooddb.js', './privacy.html', './food.html', './calc.html', './micro.html', './hypert.html', './machines.html', './move.html', './move.js', './routines.html', './bodymap.js', './moves.js', './rig.js', './shop.html', './affiliate.js', './cloud.js', './gymdb.js', './manifest.json', './favicon.ico', './icon-192.png'].map(u => c.add(new Request(u, { cache: 'no-cache' })).catch(() => {})))   // 브라우저가 10분 들고 있는 옛 파일을 새 저장소에 넣지 않게 서버에 새것인지 묻는다
     )
   );
   self.skipWaiting();
@@ -60,7 +60,12 @@ function raceCache(req, ms){
     }).catch(() => {
       clearTimeout(timer);
       caches.match(req, { ignoreSearch: true }).then(hit => {
-        if(!done){ done = true; resolve(hit || new Response('', { status: 504 })); }
+        if(done) return; done = true;
+        if(hit) return resolve(hit);
+        // 인터넷이 없을 때 처음 여는 기구 페이지(move/이름.html)는 저장해 둔 move.html로 보여 준다
+        const u = new URL(req.url), m = u.pathname.match(/\/move\/([a-z0-9-]+)\.html$/);
+        if(m && req.mode === 'navigate'){ u.searchParams.set('t', m[1].replace(/-/g,'_')); return resolve(Response.redirect(new URL('move.html' + u.search, self.registration.scope).href, 302)); }
+        resolve(new Response('', { status: 504 }));
       });
     });
   });

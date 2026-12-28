@@ -7,38 +7,43 @@
   <url><loc>https://3cho.kr/hypert.html</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://3cho.kr/machines.html</loc><changefreq>monthly</changefreq></url>
   <url><loc>https://3cho.kr/move.html</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=rear_delt</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=pec_fly</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=cable_fly</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=incline_press</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=decline_press</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=chest_press</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=dip</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=lat_pulldown</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=high_row</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=tbar_row</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=seated_row</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=pullover</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=assist_pullup</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=back_ext</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=shrug</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=shoulder_press</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=lateral_raise</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=biceps_curl</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=triceps_ext</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=calf</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=lunge</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=leg_press</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=hack_squat</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=leg_ext</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=leg_curl_seated</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=leg_curl_lying</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=hip_thrust</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=glute_kick</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=abduction</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=adduction</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=ab_crunch</loc><changefreq>monthly</changefreq></url>
-  <url><loc>https://3cho.kr/move.html?t=torso_rot</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/squat.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/face-pull.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/dead-bug.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/rear-delt.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/pec-fly.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/cable-fly.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/incline-press.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/decline-press.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/chest-press.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/dip.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/lat-pulldown.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/high-row.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/tbar-row.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/seated-row.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/pullover.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/assist-pullup.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/rdl.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/back-ext45.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/back-ext.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/shrug.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/shoulder-press.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/lateral-raise.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/biceps-curl.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/triceps-ext.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/calf.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/lunge.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/leg-press.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/hack-squat.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/leg-ext.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/leg-curl-seated.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/leg-curl-lying.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/hip-thrust.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/glute-kick.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/abduction.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/adduction.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/ab-crunch.html</loc><changefreq>monthly</changefreq></url>
+  <url><loc>https://3cho.kr/move/torso-rot.html</loc><changefreq>monthly</changefreq></url>
   <url><loc>https://3cho.kr/shop.html</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://3cho.kr/privacy.html</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://3cho.kr/kcal/참치김밥.html</loc><changefreq>weekly</changefreq></url>

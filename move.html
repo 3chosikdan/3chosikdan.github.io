@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>머신 사용법 — 세팅·근육·실수 체크 | 3초식단</title>
-<meta name="description" content="헬스장 머신 32가지 동작의 세팅 방법, 쓰이는 근육, 자주 하는 실수. 32가지 모두 동작 애니메이션과 3D로 확인.">
-<link rel="canonical" href="https://3cho.kr/move.html">
+<meta name="description" content="헬스장 머신 37가지 동작의 세팅 방법, 쓰이는 근육, 자주 하는 실수. 대부분 동작 애니메이션과 3D로 볼 수 있어요.">
 <meta property="og:title" content="머신 사용법 — 3초식단">
 <meta property="og:description" content="세팅·근육·흔한 실수를 머신마다 한 장으로. 동작 애니메이션과 3D까지.">
 <meta property="og:image" content="https://3cho.kr/og-move.png">
 <link rel="icon" href="icon-192.png">
+<script>if(location.search)document.documentElement.classList.add('wait')</script>
 <script>
 (function(){try{var t=(JSON.parse(localStorage.getItem('foodspot')||'{}').theme)||'light';if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();
 </script>
@@ -67,6 +67,7 @@
   .foot { font-size:11px; color:#c7c7cc; margin-top:16px; line-height:1.6; }
   .note { font-size:12.5px; color:#8e8e93; margin:-2px 0 10px; }
   .hide { display:none; }
+  html.wait #app { visibility:hidden; }
   html.dark { color-scheme:dark; }
   html.dark body { background:#000; color:#f2f2f7; }
   html.dark a, html.dark .cap b { color:#f2f2f7; }
@@ -88,154 +89,14 @@
 </head>
 <body>
 <div class="top"><a class="wm" href="./">3초식단<span>.</span></a><span><a class="sub" href="move.html">사용법 전체</a> · <a class="sub" href="machines.html">머신 사전</a></span></div>
-<main id="app"></main>
+<main id="app"><h1>머신 사용법</h1><p class="lead">머신 이름을 치면 세팅 방법, 쓰이는 근육, 자주 하는 실수를 보여줍니다. 대부분의 동작에 애니메이션과 3D가 있어요.</p>
+  <input class="search" id="q" type="search" placeholder="머신 이름 (예: 파나타 슈퍼 하이로우, 펙덱)" aria-label="머신 이름" autocomplete="off">
+  <div id="qr" class="note" style="margin-top:8px;"></div><h2>가슴</h2><div class="grid"><a class="tile" href="move/pec-fly.html">펙덱 플라이<small>머신 42종</small></a><a class="tile" href="move/cable-fly.html">케이블 플라이·크로스오버<small>머신 38종</small></a><a class="tile" href="move/incline-press.html">인클라인 프레스<small>머신 33종</small></a><a class="tile" href="move/decline-press.html">디클라인 프레스<small>머신 15종</small></a><a class="tile" href="move/chest-press.html">체스트 프레스<small>머신 72종</small></a></div><h2>등</h2><div class="grid"><a class="tile" href="move/lat-pulldown.html">랫풀다운<small>머신 62종</small></a><a class="tile" href="move/high-row.html">하이로우<small>머신 18종</small></a><a class="tile" href="move/tbar-row.html">티바로우<small>머신 21종</small></a><a class="tile" href="move/seated-row.html">시티드 로우<small>머신 83종</small></a><a class="tile" href="move/pullover.html">풀오버<small>머신 13종</small></a><a class="tile" href="move/assist-pullup.html">어시스트 풀업·딥<small>머신 20종</small></a><a class="tile" href="move/back-ext.html">백 익스텐션<small>머신 32종</small></a><a class="tile" href="move/shrug.html">슈러그<small>머신 7종</small></a></div><h2>어깨</h2><div class="grid"><a class="tile" href="move/face-pull.html">페이스 풀<small>머신 0종</small></a><a class="tile" href="move/rear-delt.html">리어 델트 플라이<small>머신 29종</small></a><a class="tile" href="move/shoulder-press.html">숄더 프레스<small>머신 44종</small></a><a class="tile" href="move/lateral-raise.html">레터럴 레이즈<small>머신 31종</small></a></div><h2>이두</h2><div class="grid"><a class="tile" href="move/biceps-curl.html">바이셉스 컬<small>머신 49종</small></a></div><h2>삼두</h2><div class="grid"><a class="tile" href="move/dip.html">딥스<small>머신 28종</small></a><a class="tile" href="move/triceps-ext.html">트라이셉스 익스텐션<small>머신 40종</small></a></div><h2>대퇴사두</h2><div class="grid"><a class="tile" href="move/squat.html">스쿼트 (바벨·고블릿)<small>머신 0종</small></a><a class="tile" href="move/leg-press.html">레그프레스<small>머신 66종</small></a><a class="tile" href="move/hack-squat.html">핵스쿼트·펜듈럼<small>머신 75종</small></a><a class="tile" href="move/leg-ext.html">레그 익스텐션<small>머신 40종</small></a></div><h2>햄스트링</h2><div class="grid"><a class="tile" href="move/rdl.html">루마니안 데드리프트<small>머신 0종</small></a><a class="tile" href="move/leg-curl-seated.html">시티드·니링 레그컬<small>머신 43종</small></a><a class="tile" href="move/leg-curl-lying.html">라잉 레그컬<small>머신 32종</small></a></div><h2>둔근</h2><div class="grid"><a class="tile" href="move/back-ext45.html">45도 백 익스텐션<small>머신 0종</small></a><a class="tile" href="move/lunge.html">런지·스플릿 스쿼트<small>머신 10종</small></a><a class="tile" href="move/hip-thrust.html">힙쓰러스트<small>머신 34종</small></a><a class="tile" href="move/glute-kick.html">글루트 킥백<small>머신 38종</small></a><a class="tile" href="move/abduction.html">힙 어브덕션<small>머신 35종</small></a></div><h2>내전</h2><div class="grid"><a class="tile" href="move/adduction.html">힙 어덕션<small>머신 22종</small></a></div><h2>종아리</h2><div class="grid"><a class="tile" href="move/calf.html">카프 레이즈<small>머신 62종</small></a></div><h2>복부</h2><div class="grid"><a class="tile" href="move/dead-bug.html">데드버그<small>머신 0종</small></a><a class="tile" href="move/ab-crunch.html">앱 크런치<small>머신 33종</small></a><a class="tile" href="move/torso-rot.html">토르소 로테이션<small>머신 19종</small></a></div><a class="cta" href="./">운동 탭에서 바로 기록하기</a></main>
 <p class="foot">일반적인 운동 정보이며 의학적 조언이 아닙니다. 통증이 있으면 멈추고 전문가와 상의하세요. 동작 그림은 특정 브랜드 제품이 아닌 같은 계열 머신의 공통 궤적입니다.</p>
 <script src="moves.js?v=4"></script>
 <script src="bodymap.js?v=1"></script>
 <script src="gymdb.js?v=5"></script>
 <script src="rig.js?v=4"></script>
-<script>
-(function(){
-const $ = s=>document.querySelector(s);
-const esc = s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const dark = document.documentElement.classList.contains('dark');
-const MUS = { chest:'가슴', frontdelt:'전면 어깨', sidedelt:'측면 어깨', reardelt:'후면 어깨', lats:'광배근', uppertrap:'승모·능형근', erector:'척추기립근', biceps:'이두', triceps:'삼두', forearm:'전완', abs:'복직근', obliques:'복사근', quads:'대퇴사두', hams:'햄스트링', glutes:'대둔근', glutemed:'중둔근', adductors:'내전근', calves:'종아리' };
-const GROUPS = ['가슴','등','어깨','이두','삼두','대퇴사두','햄스트링','둔근','내전','종아리','복부'];
-/* ---------- 익명 사용 집계(개수만) ---------- */
-function statHit(f){
-  try{
-    if(!/3cho\.kr$|github\.io$/.test(location.hostname)) return;
-    if(/^v\./.test(f)){ const k='3cho:st:'+f; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,'1'); }
-    const d = new Date(Date.now()+9*3600e3).toISOString().slice(0,10).replace(/-/g,'');
-    const P = 'projects/chosikdan/databases/(default)/documents/stats/';
-    const tr = [{ fieldPath:f, increment:{ integerValue:'1' } }];
-    const w = n=>({ update:{ name:P+n, fields:{} }, updateMask:{ fieldPaths:[] }, updateTransforms:tr });
-    fetch('https://firestore.googleapis.com/v1/projects/chosikdan/databases/(default)/documents:commit?key=AIzaSyD17qEFamnJnI6QareudsE6_Cy7hoQ7THg',
-      { method:'POST', keepalive:true, headers:{'Content-Type':'application/json'}, body:JSON.stringify({ writes:[w('all'), w('d'+d)] }) }).catch(()=>{});
-  }catch(_){}
-}
-function mySetupFor(name){
-  if(!name) return null;
-  try{ const n = String(name).replace(/\s+/g,''); const L = JSON.parse(localStorage.getItem('3cho:workout:exercises')||'[]')||[];
-    return L.find(x=>x && String(x.name||'').replace(/\s+/g,'')===n) || null; }catch(_){ return null; }
-}
-/* ---------- 근육 지도 ---------- */
-function muscleSVG(side, p, s){
-  if(window.BODYMAP){ const F = window.BODYMAP.FROM_MOVE; const P = p.map(x=>F[x]), Q = s.map(x=>F[x]);
-    return window.BODYMAP.svg({ view:side, cls:'bodymap mmap', skin: dark?'#2c2c2e':'#ececf0', hair: dark?'#3a3a3c':'#d8d8de', muscle: dark?'#3a3a3c':'#dcdce2',
-      fill: id=> P.indexOf(id)>=0 ? '#30d158' : Q.indexOf(id)>=0 ? '#a8e6b8' : null }); }
-  const col = id=> p.indexOf(id)>=0 ? '#30d158' : s.indexOf(id)>=0 ? '#a8e6b8' : (dark?'#2c2c2e':'#e5e5ea');
-  const base = dark ? '#3a3a3c' : '#d1d1d6';
-  const E = (id,cx,cy,rx,ry,rot)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${col(id)}"${rot?` transform="rotate(${rot} ${cx} ${cy})"`:''}/>`;
-  const pair = (id,cx,cy,rx,ry,rot)=>E(id,cx,cy,rx,ry,rot?rot:0)+E(id,120-cx,cy,rx,ry,rot?-rot:0);
-  let g = `<circle cx="60" cy="18" r="11" fill="${base}"/><rect x="54" y="27" width="12" height="9" rx="3" fill="${base}"/>
-    <path d="M32 44 Q60 36 88 44 L92 70 Q86 104 80 116 L40 116 Q34 104 28 70 Z" fill="${base}"/>
-    <path d="M40 114 L80 114 L82 128 L40 128 Z" fill="${base}"/>
-    <rect x="20" y="46" width="13" height="56" rx="6" fill="${base}" transform="rotate(8 26 46)"/><rect x="87" y="46" width="13" height="56" rx="6" fill="${base}" transform="rotate(-8 94 46)"/>
-    <rect x="15" y="98" width="11" height="40" rx="5" fill="${base}" transform="rotate(6 20 98)"/><rect x="94" y="98" width="11" height="40" rx="5" fill="${base}" transform="rotate(-6 100 98)"/>
-    <rect x="40" y="124" width="18" height="64" rx="8" fill="${base}"/><rect x="62" y="124" width="18" height="64" rx="8" fill="${base}"/>
-    <rect x="42" y="184" width="14" height="46" rx="6" fill="${base}"/><rect x="64" y="184" width="14" height="46" rx="6" fill="${base}"/>`;
-  if(side==='front'){
-    g += pair('frontdelt',37,52,7,8,20) + pair('sidedelt',29,57,4.5,8,10) + pair('chest',49,62,11,8.5) + pair('biceps',27,78,5,12,8) + pair('forearm',21,114,4.6,13,6)
-      + `<rect x="53" y="74" width="14" height="38" rx="5" fill="${col('abs')}"/>` + pair('obliques',44,94,4.5,13) + pair('glutemed',41,121,4,6)
-      + pair('quads',49,152,8.5,26) + pair('adductors',57,140,2.6,13) + pair('calves',49,206,5,14);
-  } else {
-    g += `<path d="M60 38 L76 50 L60 74 L44 50 Z" fill="${col('uppertrap')}"/>` + pair('reardelt',36,53,6.5,7,-20) + pair('sidedelt',29,57,4.5,8,10)
-      + pair('lats',46,84,9,18,12) + pair('triceps',27,78,5,12,8) + pair('forearm',21,114,4.6,13,6)
-      + `<rect x="54.5" y="76" width="4.5" height="38" rx="2" fill="${col('erector')}"/><rect x="61" y="76" width="4.5" height="38" rx="2" fill="${col('erector')}"/>`
-      + pair('glutemed',41,117,4.5,6) + pair('glutes',50,126,9.5,9) + pair('hams',49,158,8,23) + pair('calves',49,203,6,15);
-  }
-  return `<svg viewBox="0 0 120 236" role="img" aria-label="${side==='front'?'앞':'뒤'} 근육 지도">${g}<text x="60" y="234" text-anchor="middle" font-size="9" fill="#8e8e93">${side==='front'?'앞':'뒤'}</text></svg>`;
-}
-/* ---------- 데이터 ---------- */
-const DB = window.GYM_DB || []; const MV = window.MOVES || [];
-const byId = id=>MV.find(m=>m.id===id);
-function machinesOf(id){ const out = []; DB.forEach(b=>b.machines.forEach(m=>{ if(m[4]===id) out.push({ brand:b.ko, name:m[0] }); })); return out; }
-const params = new URLSearchParams(location.search);
-let anim = null, mode = 'ok', view3d = false;
-function stopAnim(){ if(anim && anim.stop) anim.stop(); anim = null; }
-function startAnim(mv){
-  const el = $('#anim'); if(!el || !window.RIG || !RIG.has(mv.id)) return;
-  stopAnim();
-  if(view3d && window.THREE){ anim = RIG.rig3D(el, mv.id, { move:mv, bad:mode==='bad', dark }); }
-  else anim = RIG.rig2D(el, mv.id, { move:mv, bad:mode==='bad', dark });
-  const cap = $('#cap'); if(cap) cap.innerHTML = mode==='bad'
-    ? (()=>{ const bx = mv.x[RIG.badIdx ? RIG.badIdx(mv.id) : 0] || mv.x[0]; return `<b>✗ ${esc(bx[0])}</b><br>→ ${esc(bx[1])}`; })() : `<b>✓ ${esc(mv.cue[0])}</b>`;
-}
-window.setMode = function(m){ if(m==='bad' && window._mv) statHit('bad.'+window._mv.id); mode = m; document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on', b.dataset.m===m)); startAnim(window._mv); };
-window.go3d = function(){ if(window._mv) statHit('d3.'+window._mv.id);
-  const btn = $('#btn3d');
-  if(view3d){ view3d = false; btn.textContent = '3D로 돌려보기'; $('#hint3d').classList.add('hide'); startAnim(window._mv); return; }
-  const done = ()=>{ view3d = true; btn.textContent = '2D로 보기'; $('#hint3d').classList.remove('hide'); startAnim(window._mv); };
-  if(window.THREE) return done();
-  btn.textContent = '3D 불러오는 중…';
-  const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-  sc.onload = done; sc.onerror = ()=>{ btn.textContent = '3D를 불러오지 못했어요'; };
-  document.head.appendChild(sc);
-};
-/* ---------- 화면 ---------- */
-function hub(){ statHit('v.hub');
-  document.title = '머신 사용법 — 세팅·근육·실수 체크 | 3초식단';
-  let h = `<h1>머신 사용법</h1><p class="lead">머신 이름을 치면 세팅 방법, 쓰이는 근육, 자주 하는 실수를 보여줍니다. 대부분의 동작에 애니메이션과 3D가 있어요.</p>
-  <input class="search" id="q" type="search" placeholder="머신 이름 (예: 파나타 슈퍼 하이로우, 펙덱)" aria-label="머신 이름" autocomplete="off">
-  <div id="qr" class="note" style="margin-top:8px;"></div>`;
-  GROUPS.forEach(g=>{ const L = MV.filter(m=>m.grp===g); if(!L.length) return;
-    h += `<h2>${g}</h2><div class="grid">` + L.map(m=>`<a class="tile" href="move.html?t=${m.id}">${esc(m.name)}<small>머신 ${machinesOf(m.id).length}종</small></a>`).join('') + `</div>`; });
-  h += `<a class="cta" href="./">운동 탭에서 바로 기록하기</a>`;
-  $('#app').innerHTML = h;
-  const q = $('#q'); q.addEventListener('input', ()=>{
-    const v = q.value.trim(); const r = $('#qr');
-    if(!v){ r.innerHTML=''; return; }
-    const m = window.moveOf(v);
-    r.innerHTML = m ? `→ <a href="move.html?t=${m.id}&n=${encodeURIComponent(v)}">${esc(m.name)} 사용법 보기</a>` : '아직 분류하지 못한 이름이에요. 아래 목록에서 골라주세요.';
-  });
-  q.addEventListener('keydown', e=>{ if(e.key==='Enter'){ const m = window.moveOf(q.value); if(m) location.href = `move.html?t=${m.id}&n=${encodeURIComponent(q.value.trim())}`; } });
-}
-function detail(mv, asked){
-  window._mv = mv;
-  statHit('v.'+mv.id);
-  document.title = `${mv.name} 사용법 — 세팅·근육·흔한 실수 | 3초식단`;
-  let h = `<h1>${esc(mv.name)}</h1>`;
-  if(asked) h += `<p class="note">'${esc(asked)}'은(는) <b>${esc(mv.name)}</b> 계열이에요. 브랜드가 달라도 세팅과 궤적 원리는 같아요.</p>`;
-  h += `<p class="lead">주로 <b>${mv.p.map(x=>MUS[x]).join(' · ')}</b>${mv.s.length?`, 보조로 ${mv.s.map(x=>MUS[x]).join(' · ')}`:''}을(를) 씁니다.</p>`;
-  if(mv.rig && window.RIG && RIG.has(mv.id)){
-    h += `<div class="stage"><div class="anim" id="anim"></div>
-      <div class="seg"><button type="button" data-m="ok" class="on" onclick="setMode('ok')">✓ 바른 동작</button><button type="button" data-m="bad" class="bad" onclick="setMode('bad')">✗ 흔한 실수</button></div>
-      <div class="cap" id="cap"></div>
-      <button type="button" class="btn3d" id="btn3d" onclick="go3d()">3D로 돌려보기</button>
-      <p class="hint hide" id="hint3d">손가락으로 끌어서 돌려보세요 · 초록 = 주로 쓰는 근육</p></div>`;
-  }
-  h += `<h2>쓰이는 근육</h2><div class="mm">${muscleSVG('front', mv.p, mv.s)}${muscleSVG('back', mv.p, mv.s)}</div>
-    <div class="legend"><span class="dot" style="background:#30d158"></span>주동근 ${mv.p.map(x=>MUS[x]).join(', ')}${mv.s.length?` &nbsp; <span class="dot" style="background:#a8e6b8"></span>보조 ${mv.s.map(x=>MUS[x]).join(', ')}`:''}</div>`;
-  h += `<h2>세팅 체크</h2><ol class="set">${mv.set.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
-  { const ex = mySetupFor(asked); const sf = mv.sf || [];
-    if(ex && String(ex.setup||'').trim()) h += `<div class="myset">내 세팅 · <b>${esc(ex.setup)}</b><br><span style="opacity:.75">운동 탭 카드의 ⚙에서 바꿀 수 있어요.</span></div>`;
-    else if(sf.length) h += `<div class="myset">이 머신은 <b>${sf.map(esc).join(' · ')}</b> 번호만 기억하면 돼요. 맞춘 번호를 운동 탭 카드의 ⚙에 적어두면 다음엔 바로 앉아요.</div>`; }
-  h += `<h2>이렇게 움직여요</h2><div class="cue">${mv.cue.map(x=>'· '+esc(x)).join('<br>')}</div>`;
-  h += `<h2>자주 하는 실수</h2><div class="ox">${mv.x.map(x=>`<div class="x"><b>✗</b> ${esc(x[0])}</div><div class="o"><b>✓</b> ${esc(x[1])}</div>`).join('')}</div>`;
-  // 대체 머신
-  const alts = machinesOf(mv.id); const by = {};
-  alts.forEach(a=>{ (by[a.brand] = by[a.brand]||[]).push(a.name); });
-  const brands = Object.keys(by);
-  h += `<h2>같은 계열 머신 · ${alts.length}종</h2><p class="note">원하는 머신이 없으면 같은 계열로 바꿔도 됩니다.</p>`;
-  const BSLUG = {"해머스트렝스": "hammer-strength", "파나타": "panatta", "짐80": "gym80", "사이벡스": "cybex", "라이프": "life-fitness", "임펄스": "impulse-fitness", "이카리안": "precor-icarian", "뉴텍": "newtech-wellness", "디랙스": "drax", "노틸러스": "nautilus", "아스널": "arsenal-strength", "짐레코": "gymleco", "프라임": "prime-fitness", "호이스트": "hoist-fitness", "프리모션": "freemotion-fitness", "테크노짐": "technogym", "매트릭스": "matrix-fitness", "매그넘": "matrix-magnum", "아틀란티스": "atlantis", "스타트랙": "star-trac", "바디마스터": "body-masters", "플렉스": "flex-fitness", "메덱스": "medx", "부티빌더": "booty-builder", "DHZ": "dhz-fitness", "왓슨": "watson-gym-equipment", "바디솔리드": "body-solid", "시타델": "citadel-strength", "파라마운트": "paramount-fitness"};
-  h += brands.map(b=>`<div class="alt"><div class="bh"><span>${esc(b)}</span>${BSLUG[b]?`<a href="m/${BSLUG[b]}.html" style="font-size:12px;color:#0a8f3c">${esc(b)} 머신 전체 ›</a>`:''}</div><div class="ms">${by[b].map(esc).join(' · ')}</div></div>`).join('');
-  // 같은 부위 다른 동작
-  const sib = MV.filter(m=>m.grp===mv.grp && m.id!==mv.id);
-  if(sib.length) h += `<h2>${mv.grp} 다른 동작</h2><div class="grid">${sib.map(m=>`<a class="tile" href="move.html?t=${m.id}">${esc(m.name)}</a>`).join('')}</div>`;
-  h += `<a class="cta" href="./">이 동작 기록하러 가기 → 운동 탭</a>`;
-  $('#app').innerHTML = h;
-  startAnim(mv);
-}
-function render(){
-  stopAnim();
-  const t = params.get('t'), n = params.get('n');
-  let mv = t ? byId(t) : null;
-  if(!mv && n) mv = window.moveOf(n);
-  if(mv) detail(mv, n); else hub();
-}
-render();
-})();
-</script>
+<script src="move.js?v=1"></script>
 </body>
 </html>
