@@ -222,6 +222,7 @@ document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="view
   .onb-first .onb-go { display:flex; gap:8px; } .onb-first .onb-go button { flex:1; border:none; border-radius:16px; background:#111; color:#fff; font-size:17px; font-weight:800; padding:17px 0; cursor:pointer; }
   html.dark .onb-demo { background:#1c1c1e; } html.dark .onb-demo-ring b, html.dark .onb-demo p b, html.dark .onb-first .onb-q { color:#f2f2f7; } html.dark .onb-demo-ring div, html.dark .onb-demo p { color:#aeaeb2; } html.dark .onb-first .onb-go button { background:#f2f2f7; color:#111; }
   @media (max-height:600px){ .onb-first .onb-top { margin-bottom:12px; } .onb-first h2 { font-size:24px; } .onb-first .onb-sub { margin-bottom:12px; } .onb-demo { padding:12px 10px 10px; } .onb-first .onb-foot { padding-top:14px; } .onb-first.onb-box { padding-bottom:16px; } }
+  .onb-one { display:flex; align-items:center; gap:10px; width:100%; margin-top:8px; border:2px solid #111; border-radius:18px; background:#fff; color:#111; padding:19px 16px; font:inherit; cursor:pointer; text-align:left; } .onb-one span { font-size:18px; font-weight:700; color:#6e6e73; } html.dark .onb-one { background:#1c1c1e; border-color:#f2f2f7; color:#f2f2f7; } html.dark .onb-one span { color:#aeaeb2; }
   .onb-cardbtn { display:block; width:100%; margin-top:10px; border:1.5px solid #d1d1d6; background:none; border-radius:14px; color:inherit; font:inherit; font-size:14.5px; font-weight:800; padding:13px; cursor:pointer; }
   html.dark .onb-cardbtn { border-color:#48484a; }
   .onb-foot.onb-stick { position:sticky; bottom:0; background:#fff; margin:16px -2px 0; padding:12px 2px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -10px 16px -12px rgba(0,0,0,.18); } html.dark .onb-foot.onb-stick { background:#000; }
@@ -311,6 +312,8 @@ document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="view
   .sheet.show { transform:translate(-50%,0); }
   /* 장바구니가 떠 있을 때: 하단 여유를 합계바가 대신한다 (renderCart에서 토글) */
   .sheet.has-cart { padding-bottom:0; }
+  .set-line { width:100%; padding:15px; border-radius:16px; border:1.5px solid #e5e5ea; background:none; font-size:13.5px; font-weight:600; color:#3a3a3c; cursor:pointer; text-align:left; line-height:1.5; } html.dark .set-line { border-color:#3a3a3c; color:#d1d1d6; }
+  .sheet.tall:not(.has-cart) { min-height:85vh; min-height:88dvh; } /* 첫 화면에서 바로 열 때: 검색 칸이 위쪽에 있어야 자판에 안 가린다 */
   .grabber { width:36px; height:5px; border-radius:3px; background:#e5e5ea; margin:0 auto 14px; }
   .sheet-x {
     position:sticky; top:2px; float:right; z-index:5;
@@ -1480,6 +1483,7 @@ html.dark .tip-box{background:#1c1c1e;color:#d1d1d6;}
       <details class="maker-log">
         <summary>최근에 고친 것</summary>
         <ul>
+          <li><b>첫 화면</b> — 질문에 답하지 않아도, 먹은 것 하나만 적으면 바로 시작돼요. 내 칼로리와 운동 루틴을 받는 질문은 아래 버튼으로 옮겼어요</li>
           <li><b>검색에 안 나오던 음식</b> — 채소·과일·고기 부위·해산물 재료 116가지와 치즈·소스·간식 재료 46가지, 스니커즈·프링글스·하겐다즈 같은 제품 52가지, 후무스·팔라펠 같은 외국 음식을 넣었어요. "컬리플라워", "닭똥집", "하이네켄"처럼 다르게 불러도 찾아요. "와인 2잔"도 알아들어요</li>
           <li><b>담은 제품이 사라지던 것</b> — 새우깡처럼 제품을 1개로 담으면 다음 검색에서 안 나오던 걸 고쳤어요. 이제 맨 위에 '최근'으로 나와요</li>
           <li><b>운동 커리큘럼</b> — 입문부터 고급까지 5단계로 이어져요. 여성·남성, 일주일 몇 번 가는지에 따라 루틴이 정해지고, 기간·출석·무게가 다 차면 다음 단계를 알려 드려요. 루틴도 8가지 늘렸어요</li>
@@ -4937,7 +4941,7 @@ function render(){
     sb.innerHTML = '';
   } else {
     sb.classList.remove('hidden');
-    sb.innerHTML = `<button style="width:100%;padding:15px;border-radius:16px;border:1.5px solid #e5e5ea;background:none;font-size:13.5px;font-weight:600;color:#3a3a3c;cursor:pointer;text-align:left;line-height:1.5;" onclick="openSettings()">
+    sb.innerHTML = `<button class="set-line" onclick="openSettings()">
       감량·증량 목표 대비를 보려면 — <b>체지방·활동량 30초 설정</b></button>`;
   }
 
@@ -5427,6 +5431,7 @@ function closeSheet(){
   }
   document.getElementById('overlay').classList.remove('show');
   document.getElementById('sheet').classList.remove('show');
+  setTimeout(()=>{ const sh=document.getElementById('sheet'); if(!sh.classList.contains('show')) sh.classList.remove('tall'); }, 320);
   document.getElementById('settingsSheet').classList.remove('show');
   document.getElementById('guideSheet').classList.remove('show');
   const cal = document.getElementById('calSheet');
@@ -10427,7 +10432,7 @@ const ONB_BF = {
   m: [[12,'12% 안팎','복근이 보여요'],[17,'17% 안팎','복근은 안 보여도 배가 평평해요'],[22,'22% 안팎','뱃살이 잡혀요'],[28,'28% 이상','배가 나왔어요'],[0,'잘 모르겠어요','']]
 };
 const ONB = [
-  { k:'sex', t:'먼저, 누구를 위한 계획인가요?', sub:'성별에 따라 몸이 쓰는 칼로리와 목표가 달라서 먼저 물어봐요.' },
+  { k:'sex', t:'먼저, 누구를 위한 계획인가요?', sub:'성별에 따라 몸이 쓰는 칼로리와 목표가 달라서 먼저 물어봐요.', o:[['f','여성',''],['m','남성','']], row:true },
   { k:'goal', t:'무엇을 하고 싶어요?', sub:'두 개까지 고를 수 있어요. 둘 다면 둘 다에 맞게 계산해요.' },
   { k:'body', t:'몸에 대해 알려 주세요', sub:'칼로리 계산에만 써요. 이 폰에만 저장돼요.' },
   { k:'bf', t:'지금 몸은 어느 쪽에 가까워요?', sub:'대략이면 돼요. 인바디 숫자를 알면 아래에 넣어 주세요.' },
@@ -10494,17 +10499,23 @@ function onbDemo(){
 }
 function onbFirstHtml(a){
   return `<div class="onb-box onb-first">
-    <div class="onb-top"><div class="wordmark">3초식단<span class="wm-dot">.</span></div><button type="button" onclick="onbSkip()">건너뛰기</button></div>
-    <h2>1분만 답하면 내 칼로리와<br>운동 루틴이 나와요</h2>
-    <div class="onb-sub">식단과 운동을 한곳에 적는 앱이에요. 가입 없이 바로 써요.</div>
-    ${onbDemo()}
-    <div class="onb-foot"><div class="onb-q">성별을 고르면 시작해요</div>
-      <div class="onb-go"><button type="button" onclick="onbSex('f')">여성</button><button type="button" onclick="onbSex('m')">남성</button></div></div></div>`;
+    <div class="onb-top"><div class="wordmark">3초식단<span class="wm-dot">.</span></div></div>
+    <h2>오늘 제일 많이 먹은 것,<br>하나만 적어 보세요</h2>
+    <div class="onb-sub">다 안 적어도 괜찮아요. 가입도 없어요.</div>
+    <button type="button" class="onb-one" onclick="onbOne()" aria-label="먹은 것 하나 검색하기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>떡볶이, 치킨, 라떼…</span></button>
+    <div class="onb-foot"><button type="button" class="onb-cardbtn" onclick="onbSurvey()">1분 답하고 내 칼로리와 운동 루틴 받기</button>
+      <button type="button" class="onb-later" onclick="onbPick('lift')">운동만 적을래요</button></div></div>`;
 }
+/* 첫 화면은 하나만 적기. 설문은 그대로 두고 뒤로 옮겼다 */
+function onbOne(){ statHit('v.app_onb_one'); S.trackMode = S.trackMode||'both'; closeOnb(); try{ setHomeMode('diet'); }catch(_){}
+  // 아이폰은 누른 그 순간에 칸을 잡아야 자판이 떠요. 올라오는 중에 잡으면 화면이 튀니까 이때만 창을 바로 세워요
+  const sh=document.getElementById('sheet'), el=document.getElementById('searchInput'); sh.style.transition='none'; openSheet(); sh.classList.add('tall'); void sh.offsetHeight;
+  if(el) el.focus({ preventScroll:true }); setTimeout(()=>{ sh.style.transition=''; }, 60); }
+function onbSurvey(){ statHit('v.app_onb_survey'); window._onb = { i:0, a:{ sex:S.sex||'', goals:[] }, asked:true }; let w=document.getElementById('onbWrap'); if(!w){ w=document.createElement('div'); w.id='onbWrap'; w.className='onb-wrap'; document.body.appendChild(w); } renderOnb(); }
 function onbSex(v){ const a=window._onb.a; if(a.sex!==v){ a.sex=v; a.goals=[]; a.bf=null; } onbNext(); }
 function renderOnb(){
   const w=document.getElementById('onbWrap'); if(!w) return; const o=window._onb, a=o.a, n=ONB.length;
-  if(q0first(o)){ w.innerHTML = onbFirstHtml(a); return; }
+  if(q0first(o) && !o.asked){ w.innerHTML = onbFirstHtml(a); return; }
   const top = `<div class="onb-top">${o.i>0?`<button type="button" onclick="onbBack()" aria-label="이전">‹ 이전</button>`:''}<div class="onb-bar"><i style="width:${Math.round(Math.min(o.i,n)/n*100)}%"></i></div><button type="button" onclick="onbSkip()">건너뛰기</button></div>`;
   if(o.i>=n){ const topR = `<div class="onb-top"><button type="button" onclick="onbBack()" aria-label="이전">‹ 이전</button><div class="onb-bar"><i style="width:100%"></i></div><span></span></div>`; w.innerHTML = `<div class="onb-box">${topR}${onbResultHtml()}</div>`; statHit('v.app_onb_result'); return; }
   const q=ONB[o.i], sx=a.sex||'f'; let h = `<h2>${q.t}</h2><div class="onb-sub">${q.sub||''}</div>`;
