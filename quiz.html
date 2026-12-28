@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>붕어빵 하나, 몇 칼로리일까요? 겨울 간식 칼로리 맞히기 | 3초식단</title>
+<meta name="description" content="붕어빵, 귤, 호떡, 군밤, 군고구마. 다섯 개만 맞혀 보고 친구한테 보내 보세요. 가입 없이 30초면 돼요.">
+<link rel="canonical" href="https://3cho.kr/quiz">
+<meta property="og:type" content="website">
+<meta property="og:title" content="붕어빵 하나, 몇 칼로리일까요?">
+<meta property="og:description" content="겨울 간식 다섯 개만 맞혀 보세요. 30초면 돼요.">
+<meta property="og:image" content="https://3cho.kr/og-quiz.png">
+<meta property="og:url" content="https://3cho.kr/quiz">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://3cho.kr/og-quiz.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon-192.png">
+<link rel="preload" as="image" href="quiz/bungeo.webp">
+<script>(function(){try{var t=(JSON.parse(localStorage.getItem('foodspot')||'{}').theme)||'light';if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; min-width:0; }
+  html { -webkit-text-size-adjust:100%; }
+  body { font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; background:#fff; color:#111; word-break:keep-all; overflow-wrap:break-word; -webkit-tap-highlight-color:transparent; }
+  .app { max-width:480px; margin:0 auto; min-height:100vh; min-height:100dvh; padding:calc(18px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; }
+  .app:not(.res) { height:100vh; height:100dvh; min-height:500px; }
+  .top { flex-shrink:0; display:flex; align-items:center; justify-content:space-between; min-height:30px; }
+  .wm { font-size:20px; font-weight:900; letter-spacing:-1px; text-decoration:none; color:inherit; } .wm span { color:#30d158; }
+  .dots { display:flex; gap:6px; align-items:center; } .dots i { width:8px; height:8px; border-radius:50%; background:#dcdce2; transition:.25s; } .dots i.on { width:22px; border-radius:6px; background:#111; } .dots i.ok { background:#111; }
+  .fr { align-self:flex-start; margin-top:12px; background:#e6f8eb; color:#0a6b2a; font-size:14px; font-weight:700; border-radius:100px; padding:7px 13px; }
+  h1 { font-size:29px; line-height:1.26; font-weight:900; letter-spacing:-1.1px; margin-top:16px; } h1 em { font-style:normal; color:#0a7a2f; font-variant-numeric:tabular-nums; }
+  .sub { color:#6e6e73; font-size:15px; font-weight:600; margin-top:6px; }
+  .pic { position:relative; flex:1 1 0; min-height:92px; max-height:400px; margin:16px 0 16px; border-radius:26px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .pic img { width:min(95%,390px); height:92%; object-fit:contain; animation:in .38s cubic-bezier(.2,.9,.3,1.2) both; } @keyframes in { from { opacity:0; transform:translateY(12px) scale(.94); } }
+  .num { text-align:center; min-height:66px; display:flex; flex-direction:column; justify-content:center; }
+  .num b { font-size:54px; line-height:1; font-weight:900; letter-spacing:-2.4px; font-variant-numeric:tabular-nums; } .num b small { font-size:21px; font-weight:800; letter-spacing:-.5px; color:#6e6e73; margin-left:4px; }
+  .num strong { font-size:25px; line-height:1.3; font-weight:900; letter-spacing:-.8px; } .num span { font-size:16px; line-height:1.45; font-weight:600; color:#3a3a3c; margin-top:3px; }
+  .bar { position:relative; height:76px; margin:4px 0 14px; }
+  .bar input { -webkit-appearance:none; appearance:none; position:absolute; left:0; top:14px; width:100%; height:44px; margin:0; background:none; cursor:pointer; touch-action:pan-y; outline:none; }
+  .bar input::-webkit-slider-runnable-track { height:12px; border-radius:8px; background:linear-gradient(#111,#111) 0/calc(var(--p)*1%) 100% no-repeat,#e5e5ea; }
+  .bar input::-moz-range-track { height:12px; border-radius:8px; background:#e5e5ea; } .bar input::-moz-range-progress { height:12px; border-radius:8px; background:#111; }
+  .bar input::-webkit-slider-thumb { -webkit-appearance:none; width:40px; height:40px; margin-top:-14px; border-radius:50%; background:#fff; border:3px solid #111; box-shadow:0 4px 12px #0003; }
+  .bar input::-moz-range-thumb { width:34px; height:34px; border-radius:50%; background:#fff; border:3px solid #111; box-shadow:0 4px 12px #0003; }
+  .bar input:focus-visible::-webkit-slider-thumb { box-shadow:0 0 0 5px #30d15866; }
+  .ends { position:absolute; left:2px; right:2px; bottom:0; display:flex; justify-content:space-between; font-size:13px; font-weight:600; color:#8e8e93; }
+  .rail { position:absolute; left:0; right:0; top:30px; height:12px; border-radius:8px; background:#e5e5ea; } .rail u { position:absolute; top:0; height:100%; border-radius:8px; background:#30d15859; transition:left .5s .1s,width .5s .1s; }
+  .rail i { position:absolute; top:50%; width:20px; height:20px; margin:-10px 0 0 -10px; border-radius:50%; background:#fff; border:5px solid #111; transition:left .55s cubic-bezier(.3,.9,.3,1); } .rail i.t { border-color:#30d158; width:26px; height:26px; margin:-13px 0 0 -13px; border-width:7px; }
+  .rail label { position:absolute; white-space:nowrap; font-size:14px; font-weight:800; transform:translateX(-50%); } .rail .me { top:-27px; color:#3a3a3c; } .rail .an { top:23px; color:#0a7a2f; }
+  .btn { display:flex; align-items:center; justify-content:center; width:100%; min-height:58px; border:0; border-radius:18px; background:#111; color:#fff; font:inherit; font-size:18px; font-weight:800; letter-spacing:-.3px; cursor:pointer; text-decoration:none; text-align:center; padding:0 16px; transition:transform .1s; } .btn:active { transform:scale(.98); } .btn:disabled { background:#e5e5ea; color:#6e6e73; transform:none; cursor:default; } .btn.w { background:#fff; color:#111; border:2px solid #dcdce2; min-height:54px; font-size:16.5px; margin-top:10px; }
+  .btn:focus-visible, a:focus-visible { outline:3px solid #30d158; outline-offset:3px; }
+  #ok { margin-top:auto; flex-shrink:0; } .num, .bar, h1, .sub, .fr { flex-shrink:0; }
+  /* 결과 */
+  .res h2 { font-size:16px; font-weight:800; color:#6e6e73; margin-top:14px; letter-spacing:-.3px; }
+  .score { font-size:84px; line-height:1; font-weight:900; letter-spacing:-4px; font-variant-numeric:tabular-nums; margin-top:4px; } .score small { font-size:32px; letter-spacing:-1px; margin-left:4px; }
+  .msg { font-size:18px; font-weight:700; letter-spacing:-.4px; margin-top:4px; line-height:1.4; } .msg b { color:#0a7a2f; font-weight:800; }
+  .list { list-style:none; margin:14px 0 12px; } .list li { display:grid; grid-template-columns:48px 1fr auto 62px; align-items:center; gap:12px; padding:5px 0; font-size:16px; font-weight:700; } .list .hd { color:#6e6e73; font-size:13px; font-weight:600; padding:0 0 2px; } .list .hd span { text-align:right; }
+  .list .im { width:48px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; } .list .im img { width:40px; height:30px; object-fit:contain; }
+  .list .g { color:#6e6e73; font-weight:600; text-align:right; font-variant-numeric:tabular-nums; } .list .a { text-align:right; font-weight:800; font-variant-numeric:tabular-nums; }
+  .sum { background:#f2f2f7; border-radius:16px; padding:13px 16px; font-size:15.5px; line-height:1.5; font-weight:600; } .sum b { font-weight:800; }
+  .go { margin-top:auto; padding-top:14px; }
+  .src { font-size:12px; line-height:1.55; color:#8e8e93; margin-top:14px; } .src b { color:#111; font-weight:800; font-size:14px; }
+  .toast { position:fixed; left:50%; top:calc(14px + env(safe-area-inset-top)); box-shadow:0 8px 24px #0003; transform:translateX(-50%); background:#111; color:#fff; font-size:15px; font-weight:700; border-radius:100px; padding:12px 20px; opacity:0; transition:.25s; pointer-events:none; white-space:nowrap; } .toast.on { opacity:1; }
+  @media (max-height:640px) { h1 { font-size:25px; margin-top:10px; } .pic { margin:10px 0 8px; } .bar { margin-bottom:6px; } .btn { min-height:52px; } .num { min-height:58px; } .num b { font-size:46px; } .score { font-size:66px; } .list { margin:8px 0; } .fr { margin-top:8px; } }
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
+  html.dark { color-scheme:dark; } html.dark body { background:#000; color:#f2f2f7; }
+  html.dark .dots i { background:#3a3a3c; } html.dark .dots i.on, html.dark .dots i.ok { background:#f2f2f7; } html.dark .fr { background:#123321; color:#9fe8b4; } html.dark h1 em, html.dark .rail .an, html.dark .msg b { color:#5fe07f; }
+  html.dark .sub, html.dark .num b small, html.dark .ends, html.dark .res h2, html.dark .list .hd, html.dark .list .g { color:#aeaeb2; } html.dark .num span, html.dark .rail .me { color:#d1d1d6; }
+  html.dark .bar input::-webkit-slider-runnable-track { background:linear-gradient(#f2f2f7,#f2f2f7) 0/calc(var(--p)*1%) 100% no-repeat,#3a3a3c; } html.dark .bar input::-webkit-slider-thumb { background:#000; border-color:#f2f2f7; } html.dark .rail { background:#3a3a3c; } html.dark .rail i { background:#000; border-color:#f2f2f7; } html.dark .rail i.t { border-color:#30d158; }
+  html.dark .btn { background:#f2f2f7; color:#000; } html.dark .btn:disabled { background:#2c2c2e; color:#aeaeb2; } html.dark .btn.w { background:#1c1c1e; color:#f2f2f7; border-color:#3a3a3c; } html.dark .sum { background:#1c1c1e; } html.dark .src b { color:#f2f2f7; } html.dark .toast { background:#f2f2f7; color:#000; } html.dark .pic, html.dark .list .im { filter:brightness(.92); }
+</style>
+</head>
+<body>
+<main class="app" id="app"></main>
+<div class="toast" id="toast" role="status"></div>
+<noscript><p style="padding:24px">붕어빵 1개 152kcal, 귤 1개 31kcal, 호떡 1개 286kcal, 군밤 10알 188kcal, 군고구마 1개 244kcal예요.</p></noscript>
+<script>
+/* 겨울 간식 칼로리 맞히기. 값은 앱(index.html)의 음식 값과 같아야 한다.
+   붕어빵·호떡: 식약처 식품영양성분 DB 품목 대표값(100g에 254, 286kcal) × 무게 / 귤·군밤·군고구마: 농촌진흥청 자료 × 무게 */
+const Q = [
+  { id:'bungeo',  n:'붕어빵',   q:'붕어빵 1개는',   s:'팥이 든 60g짜리', k:152, bg:'#FFE7BF', t:'두 개면 밥 한 공기쯤이에요.' },
+  { id:'gyul',    n:'귤',       q:'귤 1개는',       s:'껍질 깐 80g',     k:31,  bg:'#E3F0D2', t:'열 개를 까먹어야 밥 한 공기예요.' },
+  { id:'hotteok', n:'호떡',     q:'호떡 1개는',     s:'100g짜리',        k:286, bg:'#F9DDBB', t:'붕어빵 두 개와 비슷해요.' },
+  { id:'bam',     n:'군밤',     q:'군밤 10알은',    s:'껍질 깐 100g',    k:188, bg:'#EFE2D0', t:'붕어빵 하나보다 조금 높아요.' },
+  { id:'goguma',  n:'군고구마', q:'군고구마 1개는', s:'130g짜리',        k:244, bg:'#EFDDE8', t:'다이어트 간식인데 붕어빵 하나 반이 넘어요.' }
+];
+const MAX = 500, $ = id=>document.getElementById(id), app = $('app');
+const f0 = new URLSearchParams(location.search).get('f'), FR = /^\d{1,3}$/.test(f0||'') && +f0<=100 ? +f0 : null;   // 친구 점수
+let i = 0, hint = 1; const G = [];
+function statHit(f){ try{ if(!/3cho\.kr$/.test(location.hostname)) return; const k='3cho:st:'+f; if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k,'1');
+  const d = new Date(Date.now()+9*3600e3).toISOString().slice(0,10).replace(/-/g,''), P = 'projects/chosikdan/databases/(default)/documents/stats/', tr = [{ fieldPath:f, increment:{ integerValue:'1' } }], w = n=>({ update:{ name:P+n, fields:{} }, updateMask:{ fieldPaths:[] }, updateTransforms:tr });
+  fetch('https://firestore.googleapis.com/v1/projects/chosikdan/databases/(default)/documents:commit?key=AIzaSyD17qEFamnJnI6QareudsE6_Cy7hoQ7THg',{ method:'POST', keepalive:true, headers:{'Content-Type':'application/json'}, body:JSON.stringify({ writes:[w('all'), w('d'+d)] }) }).catch(()=>{}); }catch(_){} }
+const src = id=>(window.QIMG||{})[id] || 'quiz/'+id+'.webp';
+const top_ = ()=>`<div class="top"><a class="wm" href="./">3초식단<span>.</span></a><div class="dots" role="img" aria-label="다섯 문제 중 ${Math.min(i+1,5)}번째">${Q.map((_,n)=>`<i class="${n===i?'on':n<i?'ok':''}"></i>`).join('')}</div></div>`;
+/* 가까울수록 높은 점수. 한 문제 20점, 작은 음식은 조금 너그럽게 */
+const pt = (g,k)=>20*Math.max(0, 1-Math.abs(g-k)/(k*.6+60));
+function ask(){
+  const c = Q[i]; app.className = 'app';
+  app.innerHTML = `${top_()}${FR!=null&&i===0?`<p class="fr">친구는 ${FR}점이에요. 몇 점 나올까요?</p>`:''}<h1 id="h">${c.q}<br>몇 칼로리일까요?</h1><p class="sub">${c.s}</p>
+  <div class="pic" style="background:${c.bg}"><img src="${src(c.id)}" alt="${c.n}" width="400" height="280"></div>
+  <div class="num" id="num"><b><span id="v" style="all:unset">?</span><small>kcal</small></b></div>
+  <div class="bar" id="bar" style="--p:50"><input id="r" type="range" min="0" max="${MAX}" step="5" value="250" aria-label="${c.q} 몇 칼로리일까요" aria-valuetext="아직 안 정함"><div class="ends"><span>0</span><span>${MAX}</span></div></div>
+  <button class="btn" id="ok" type="button" disabled>막대를 밀어 보세요</button>`;
+  const r = $('r'), fill = ()=>$('bar').style.setProperty('--p', r.value/MAX*100); let mv = false;
+  const go = ()=>{ if(!mv){ mv = true; $('ok').disabled = false; $('ok').textContent = '이만큼이에요'; } $('v').textContent = r.value; fill(); r.setAttribute('aria-valuetext', r.value+'칼로리'); };
+  r.addEventListener('input', go); r.addEventListener('pointerdown', ()=>{ hint = 0; });
+  $('ok').onclick = ()=>show(+r.value);
+  if(i===0 && hint && !matchMedia('(prefers-reduced-motion:reduce)').matches){ const t0 = performance.now()+700; (function w(t){ if(mv||!hint||r!==$('r')) return; const u = (t-t0)/1500; if(u<0) return requestAnimationFrame(w); if(u>=1){ r.value = 250; fill(); hint = 0; return; } r.value = 250+70*Math.sin(u*2*Math.PI)*(1-u*.3); fill(); requestAnimationFrame(w); })(performance.now()); }
+}
+function show(g){
+  const c = Q[i], d = g-c.k, W = $('bar').offsetWidth, L = v=>20+(W-40)*Math.max(0,Math.min(1,v/MAX)), a = L(g), b = L(c.k); G[i] = g; statHit('v.qz_q'+(i+1));
+  $('h').innerHTML = `${c.q}<br><em>${c.k}kcal</em>예요`;
+  $('num').innerHTML = `<strong>${Math.abs(d)<=10?'거의 맞혔어요!':Math.abs(d)+'kcal '+(d<0?'적게':'많이')+' 봤어요'}</strong><span>${c.t}</span>`;
+  $('bar').className = 'bar'; $('bar').innerHTML = `<div class="rail"><u style="left:${a}px;width:0"></u><i style="left:${a}px"></i><i class="t" style="left:${a}px"></i><label class="me">내 생각 ${g}</label><label class="an">정답 ${c.k}</label></div>`;
+  const R = $('bar').firstChild, put = (el,x)=>{ const h = el.offsetWidth/2; el.style.left = Math.max(h, Math.min(W-h, x))+'px'; };
+  put(R.querySelector('.me'), a); put(R.querySelector('.an'), b);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ R.querySelector('.t').style.left = b+'px'; const u = R.querySelector('u'); u.style.left = Math.min(a,b)+'px'; u.style.width = Math.abs(a-b)+'px'; }));
+  const k = $('ok'), n = k.cloneNode(false); n.textContent = i<4?'다음':'결과 보기'; const t0 = Date.now(); n.onclick = ()=>{ if(Date.now()-t0<450) return; i++; i<5?ask():end(); scrollTo(0,0); }; k.replaceWith(n); n.focus({preventScroll:true});
+}
+function end(){
+  const S = Math.round(G.reduce((a,g,n)=>a+pt(g,Q[n].k),0)), sg = G.reduce((a,b)=>a+b,0), sk = Q.reduce((a,b)=>a+b.k,0), d = sg-sk; statHit('v.qz_done');
+  const word = S>=90?'눈이 저울이에요.':S>=75?'꽤 정확해요.':S>=50?'절반은 넘겼어요.':'눈대중은 원래 어려워요.';
+  const vs = FR==null?'':S>FR?` 친구보다 <b>${S-FR}점</b> 높아요.`:S<FR?` 친구가 <b>${FR-S}점</b> 높아요.`:' 친구와 <b>똑같아요.</b>';
+  app.className = 'app res';
+  app.innerHTML = `${top_()}<h2>겨울 간식 칼로리 맞히기</h2><p class="score"><span id="sc">${S}</span><small>점</small></p><p class="msg">${word}${vs}</p>
+  <ul class="list"><li class="hd"><span></span><span></span><span>내 생각</span><span>정답</span></li>${Q.map((c,n)=>`<li><span class="im" style="background:${c.bg}"><img src="${src(c.id)}" alt=""></span><span>${c.n}</span><span class="g">${G[n]}</span><span class="a">${c.k}</span></li>`).join('')}</ul>
+  <p class="sum">${Math.abs(d)<30?`다섯 개를 합치면 ${sk}kcal인데, <b>${sg}kcal</b>로 거의 맞혔어요.`:`다섯 개를 합치면 ${sk}kcal인데 ${sg}kcal로 봤어요. <b>${Math.abs(d)}kcal ${d<0?'적게':'많이'} 본 셈이에요.</b>`}</p>
+  <div class="go"><button class="btn" id="sh" type="button">친구한테 보내기</button><a class="btn w" id="ap" href="./?ref=quiz">오늘 먹은 간식 하나만 적어 보기</a></div>
+  <p class="src"><b>3cho.kr/quiz</b><br>식약처와 농촌진흥청 자료에 무게를 곱한 값이에요. 가게와 크기에 따라 달라요.</p>`;
+  $('ap').onclick = ()=>statHit('v.qz_app');
+  $('sh').onclick = async ()=>{ statHit('v.qz_share'); const u = 'https://3cho.kr/quiz?f='+S, t = `겨울 간식 칼로리 맞히기, 나 ${S}점 나왔어. 너는 몇 점 나와?`;
+    try{ if(navigator.share){ await navigator.share({ text:t, url:u }); return; } }catch(e){ if(e && e.name==='AbortError') return; }
+    try{ await navigator.clipboard.writeText(t+'\n'+u); say('복사했어요. 친구한테 붙여 넣으세요'); }catch(_){ prompt('아래 글을 복사해서 친구한테 보내세요', t+' '+u); } };
+}
+function say(m){ const o = $('toast'); o.textContent = m; o.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(()=>o.classList.remove('on'),2200); }
+statHit('v.qz_open'); if(FR!=null) statHit('v.qz_friend'); ask(); Q.slice(1).forEach(c=>{ new Image().src = src(c.id); });
+</script>
+</body>
+</html>
