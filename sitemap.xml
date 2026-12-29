@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://3cho.kr/</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://3cho.kr/food.html</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://3cho.kr/quiz</loc><changefreq>monthly</changefreq></url>
   <url><loc>https://3cho.kr/calc.html</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://3cho.kr/micro.html</loc><changefreq>weekly</changefreq></url>
   <url><loc>https://3cho.kr/hypert.html</loc><changefreq>weekly</changefreq></url>

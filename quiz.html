@@ -132,7 +132,9 @@ function end(){
     try{ await navigator.clipboard.writeText(t+'\n'+u); say('복사했어요. 친구한테 붙여 넣으세요'); }catch(_){ prompt('아래 글을 복사해서 친구한테 보내세요', t+' '+u); } };
 }
 function say(m){ const o = $('toast'); o.textContent = m; o.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(()=>o.classList.remove('on'),2200); }
-statHit('v.qz_open'); if(FR!=null) statHit('v.qz_friend'); ask(); Q.slice(1).forEach(c=>{ new Image().src = src(c.id); });
+statHit('v.qz_open'); if(FR!=null) statHit('v.qz_friend');
+{ const U = navigator.userAgent; if(/Instagram/i.test(U)) statHit('v.qz_in_ig'); else if(/KAKAOTALK/i.test(U)) statHit('v.qz_in_kakao'); }   // 인스타·카톡 안에서 열었는지
+ ask(); Q.slice(1).forEach(c=>{ new Image().src = src(c.id); });
 </script>
 </body>
 </html>
