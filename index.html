@@ -4215,7 +4215,7 @@ function renderMatches(fallbackQ){
       used.add(n.replace(/\s/g,''));
       const [k,p,c,f] = normFood(all[n]);
       const per = servingOf(n, k);
-      return rowHtml({ name:n, emoji:emojiFor(n), tag: SHARED_NAMES.has(n) ? '<span class="mtag">모두가 채운</span>' : SOUP_RE.test(n) ? '<span class="mtag">'+_soupTag(n)+'</span>' : STATE_TAG[n] ? '<span class="mtag">'+STATE_TAG[n]+(STATE_TAG[n]==='밥 별도'?'':' 기준')+'</span>' : '', k, p, c, f,
+      return rowHtml({ name:n, emoji:emojiFor(n), tag: SHARED_NAMES.has(n) ? '<span class="mtag">모두가 채운</span>' : SOUP_RE.test(n) ? '<span class="mtag">'+_soupTag(n)+'</span>' : (PIECE_G[n] && parsed.cnt && parsed.cu==='개') ? '<span class="mtag">'+parsed.cnt+'개</span>' : STATE_TAG[n] ? '<span class="mtag">'+STATE_TAG[n]+(STATE_TAG[n]==='밥 별도'?'':' 기준')+'</span>' : '', k, p, c, f,
         per, unitG: per, unit: UNITS[n] || null, uLabel:'g',
         amt: (qty && per) ? qty : (UNITS[n] ? (DEF_CNT[n]||1) : per || 1),
         mode: per ? ((UNITS[n] && !qty) ? 'unit' : 'g') : 'x',
